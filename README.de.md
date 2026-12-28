@@ -1,19 +1,69 @@
-<img src="logo.png" alt="P-Toucher-Logo" width="128" align="right">
+<p align="center">
+  <img src="docs/img/banner.png" alt="P-Toucher – Labeldruck für Home Assistant" width="100%">
+</p>
 
-# P-Toucher für Home Assistant
+<p align="center">
+  <a href="https://github.com/thommicom/ptoucher/releases"><img src="https://img.shields.io/github/v/release/thommicom/ptoucher?style=for-the-badge&color=f08a24&label=release" alt="Release"></a>
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5?style=for-the-badge" alt="HACS"></a>
+  <a href="https://github.com/thommicom/ptoucher/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/thommicom/ptoucher/validate.yml?style=for-the-badge&label=checks" alt="Prüfungen"></a>
+  <img src="https://img.shields.io/badge/Home%20Assistant-2026.8%2B-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white" alt="Home Assistant 2026.8+">
+  <img src="https://img.shields.io/github/license/thommicom/ptoucher?style=for-the-badge" alt="Lizenz">
+</p>
 
-🇬🇧 [English version](README.md)
+<p align="center">
+  🇬🇧 <a href="README.md">English version</a> ·
+  ⚡ <a href="docs/KURZANLEITUNG.md">Kurzanleitung</a> ·
+  📖 <a href="docs/ANLEITUNG.md">Bebilderte Anleitung</a>
+</p>
 
-**Kennst du das?** Da klebt ein Sensor an der Wand, du hast ihn vor drei Wochen eingebunden – und heute weißt du nicht mehr, ob das „Bewegung Flur 2“ oder „Fenster Bad alt“ ist. Das Label wolltest du „gleich nachher“ schreiben. Nachher ist nie gekommen.
+---
 
-**Damit ist Schluss.** Sobald ein neues Gerät in Home Assistant auftaucht, fragt dich P-Toucher kurz aufs Handy: *„Label drucken?“* Ein Tipp, und dein Brother P-Touch spuckt ein sauberes Label aus – mit Name, Bereich und auf Wunsch einem QR-Code, der direkt zur Geräteseite in Home Assistant führt. Kein Abtippen, kein Zettelchaos, kein Rätselraten mehr.
+### Kennst du das?
 
-Druckt Labels für neue Geräte in Home Assistant auf einem Brother P-Touch – über Bluetooth Classic oder USB.
-Inoffizielles Projekt, nicht mit Brother Industries, Ltd. verbunden und weder von Brother unterstützt noch empfohlen. Alle Angaben ohne Gewähr, Nutzung auf eigenes Risiko.
+Da klebt ein Sensor an der Wand. Vor drei Wochen eingebunden, und heute weißt du nicht mehr, ob das *„Bewegung Flur 2“* war oder *„Fenster Bad alt“*. Die Beschriftung wolltest du „gleich noch“ machen. Gleich kam nie.
 
-⚡ **[Kurzanleitung](docs/KURZANLEITUNG.md)** – das Wichtigste auf einer Seite.
+### Damit ist Schluss.
 
-📖 **[Bebilderte Anleitung](docs/ANLEITUNG.md)** – Einrichtung, mehrere Drucker, Nachfrage bei neuen Geräten, Drucken, Listen, Suche, Einstellungen und Automationen, mit Bildern.
+Sobald ein neues Gerät in Home Assistant auftaucht, fragt dein Handy: **„Label drucken?“** Ein Tipp, und dein Brother P-Touch druckt ein sauberes Label mit Name, Bereich und einem **QR-Code, der direkt die Geräteseite** in Home Assistant öffnet. Handy drauf, und du bist genau da, wo du hinwillst.
+
+Kein Tippen. Keine Klebezettel. Kein Rätselraten.
+
+## ✨ Was P-Toucher kann
+
+| | |
+|---|---|
+| 📱 **Fragt aufs Handy** | Neues Gerät? Eine Push-Nachricht mit Knopf **Drucken**. Oder ganz automatisch drucken. |
+| 🏷️ **Schlaue Gerätelabels** | Name, Bereich, Entitäts-ID und ein QR-Code direkt zur Geräteseite. |
+| 🧵 **Streifen statt Verschnitt** | Mehrere Geräte anhaken, sie kommen als ein Streifen mit Halbschnitt – weniger Band, kein Gefummel. |
+| ✂️ **Eigene Labels & Kabellabels** | Freier Text mit QR-Code (WLAN, Webadressen …) und Kabellabels als Fahne oder zum Umwickeln. |
+| 🖨️ **Mehrere Drucker** | Bluetooth, USB am Server, **USB direkt im Browser** (WebUSB) – beliebig gemischt. |
+| 🔎 **Alles finden** | Live-Suche über Geräte, Entitäten, Bereiche, Hersteller und Modelle. |
+| 🧹 **Räumt selbst auf** | Listen räumen sich auf, Geräte ohne Entität nerven nicht. |
+| 🤖 **Automationen** | `ptoucher.print_text` und Co. – zum Beispiel ein Knopf an der Gefriertruhe, der das Datum druckt. |
+| 🌍 **Fünf Sprachen** | Deutsch, Englisch, Französisch, Spanisch, Italienisch. |
+
+## 🚀 In drei Schritten startklar
+
+1. **Installieren** über HACS (benutzerdefiniertes Repository) oder `custom_components/ptoucher` kopieren.
+2. **Integration hinzufügen** und wählen, wie dein P-Touch angeschlossen ist.
+3. **Handy anhaken** unter *Neue Geräte* – fertig. Das nächste neue Gerät fragt dich von selbst.
+
+## 📸 Ein kurzer Blick
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/01_main.png" alt="P-Toucher-Seite"><br><sub><b>Eigene Seite</b> – neue Geräte, Labels, Suche und eigene Labels.</sub></td>
+    <td width="50%"><img src="docs/img/03_options.png" alt="Druckoptionen"><br><sub><b>Alle Optionen</b> – Drucker, Inhalt, Schrift und Schnitt für einen Druck.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/06_custom.png" alt="Eigenes Label"><br><sub><b>Eigene Labels</b> mit Vorschau.</sub></td>
+    <td><img src="docs/img/05_sections.png" alt="Einstellungen"><br><sub><b>Aufgeräumte Einstellungen</b> – eingeklappte Bereiche, ein ⓘ erklärt jede Option.</sub></td>
+  </tr>
+</table>
+
+> Inoffizielles Projekt, nicht verbunden mit, unterstützt oder gesponsert von Brother Industries, Ltd. Brother und P-Touch sind Marken der Brother Industries, Ltd. Keine Gewährleistung, Nutzung auf eigene Gefahr.
+
+---
 
 ## Anschlusswege
 | Weg | Stand | Einrichtung |
