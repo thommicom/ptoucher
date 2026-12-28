@@ -1,0 +1,989 @@
+"""P-Touch Label: Label fuer neue Geraete drucken."""
+from __future__ import annotations
+
+import asyncio
+import logging
+import re
+import time
+from pathlib import Path
+
+import voluptuous as vol
+import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.network import NoURLAvailableError, get_url
+
+from homeassistant.components import frontend, panel_custom, websocket_api
+from homeassistant.components import persistent_notification as pn
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.storage import Store
+
+from .const import (
+    ACTION_PRINT,
+    ACTION_SKIP,
+    CONF_ADAPTER,
+    CONF_ASK_ON_NEW,
+    CONF_BASE_URL,
+    CONF_FIELDS,
+    CONF_NOTIFY_TARGETS,
+    CONF_PRINTER_MAC,
+    CONF_PRINTER_NAME,
+    CONF_SHOW_SIDEBAR,
+    DEFAULTS,
+    DOMAIN,
+    FIELD_AREA,
+    FIELD_ENTITY,
+    FIELD_NAME,
+    FIELD_QR,
+    NEW_DEVICE_DELAY,
+    RETRY_SECONDS,
+    PANEL_JS_URL,
+    PANEL_URL,
+    SEED_DAYS,
+    SIGNAL_LAST_DEVICE,
+    SIGNAL_UPDATE,
+    LIVE_KEYS,
+    CONF_COPIES,
+    STORE_KEY,
+    ALL_FIELDS,
+    FONTS,
+    LANGUAGES,
+    FONTS_URL,
+)
+from . import msgs, printer
+from .printer import PrinterError, print_label, query_status
+
+_LOGGER = logging.getLogger(__name__)
+
+def _dev_entry_ids(dev) -> list:
+    """Config-Entry-IDs eines Geraets (neue API config_entry_id, alte als Rueckfall)."""
+    if hasattr(type(dev), "config_entry_id") or "config_entry_id" in getattr(dev, "__dict__", {}):
+        cid = getattr(dev, "config_entry_id", None)
+        return [cid] if cid else []
+    return list(getattr(dev, "config_entries", []) or [])
+
+PLATFORMS = ["button", "switch", "number", "sensor", "select"]
+DEFAULT_NAME_RE = re.compile(r"^0x[0-9a-fA-F]{16}$")
+
+
+def _all_devices(reg) -> list:
+    """Alle Geraeteeintraege, ohne die veraltete Mapping-Nutzung von reg.devices."""
+    items = list(reg.devices)
+    if items and isinstance(items[0], str):
+        return [d for d in (reg.async_get(i) for i in items) if d is not None]
+    return items
+
+
+def _manager(hass: HomeAssistant) -> "LabelManager | None":
+    return hass.data.get(DOMAIN)
+
+
+class LabelManager:
+    """Fragt bei neuen Geraeten nach, fuehrt die Liste und druckt Labels."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self.hass = hass
+        self.entry = entry
+        self.opts = {**DEFAULTS, **entry.options}
+        self.last_device: str | None = None
+        self.pending: set[str] = set()
+        self.devices: dict[str, dict] = {}
+        self._store = Store(hass, 1, STORE_KEY)
+        self._lock = asyncio.Lock()
+        self._unsubs = []
+        self.queue: list[dict] = []
+        self._job_no = 0
+        self._wake = asyncio.Event()
+        self.printer_state: dict = {"ok": None, "text": "noch nicht geprueft", "at": 0}
+
+    # ---------- Hilfen ----------
+    @property
+    def targets(self) -> list[str]:
+        raw = self.opts.get(CONF_NOTIFY_TARGETS) or []
+        if isinstance(raw, str):
+            raw = raw.split(",")
+        return [t.strip().removeprefix("notify.") for t in raw if t.strip()]
+
+    def _relevant(self, dev) -> bool:
+        if dev is None or dev.entry_type == dr.DeviceEntryType.SERVICE:
+            return False
+        return not any(i[0] == DOMAIN for i in dev.identifiers)
+
+    def device_info(self, device_id: str):
+        dev = dr.async_get(self.hass).async_get(device_id)
+        if dev is None:
+            return None
+        name = dev.name_by_user or dev.name or "Unbekanntes Geraet"
+        area = "ohne Bereich"
+        if dev.area_id:
+            a = ar.async_get(self.hass).async_get_area(dev.area_id)
+            if a:
+                area = a.name
+        url = f"{self.qr_base().rstrip('/')}/config/devices/device/{device_id}"
+        return dev, name, area, url
+
+    def entity_id_of(self, device_id: str) -> str:
+        ents = [e for e in er.async_entries_for_device(er.async_get(self.hass), device_id)
+                if e.entity_category is None and e.disabled_by is None]
+        if not ents:
+            ents = er.async_entries_for_device(er.async_get(self.hass), device_id)
+        return sorted(e.entity_id for e in ents)[0] if ents else ""
+
+    def _integration(self, dev) -> str:
+        for eid in _dev_entry_ids(dev):
+            e = self.hass.config_entries.async_get_entry(eid)
+            if e:
+                return e.title if e.domain == "mqtt" else e.domain
+        return ""
+
+    async def _save(self) -> None:
+        await self._store.async_save({
+            "devices": self.devices,
+            "queue": self.queue,
+            "job_no": self._job_no,
+        })
+
+    # ---------- Start/Stopp ----------
+    async def async_start(self) -> None:
+        data = await self._store.async_load()
+        if data is None:
+            # Uebernahme aus der frueheren Fassung (Domain ptouch_label)
+            data = await Store(self.hass, 1, "ptouch_label.devices").async_load()
+        if data is None:
+            # erster Start: Geraete der letzten Tage uebernehmen
+            cutoff = time.time() - SEED_DAYS * 86400
+            for dev in _all_devices(dr.async_get(self.hass)):
+                created = getattr(dev, "created_at", None)
+                ts = created.timestamp() if created else 0
+                if ts >= cutoff and self._relevant(dev):
+                    self.devices[dev.id] = {"added": ts, "printed": False, "hidden": False}
+            await self._save()
+        else:
+            self.devices = data.get("devices", {})
+            self.queue = data.get("queue", [])
+            self._job_no = data.get("job_no", 0)
+            for j in self.queue:
+                if j.get("status") == "druckt":
+                    j["status"] = "wartet"
+        self._unsubs.append(
+            self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._on_device)
+        )
+        self._unsubs.append(
+            self.hass.bus.async_listen("mobile_app_notification_action", self._on_action)
+        )
+        self.entry.async_create_background_task(self.hass, self._worker(), "ptoucher_spooler")
+        self.entry.async_create_background_task(self.hass, self._first_check(), "ptoucher_first_check")
+
+    async def _first_check(self) -> None:
+        """Gleich nach dem Start einmal Status und Bandbreite abfragen."""
+        await asyncio.sleep(5)
+        try:
+            await self.check_printer()
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Erste Statusabfrage: %s", err)
+
+    def stop(self) -> None:
+        for u in self._unsubs:
+            u()
+        self._unsubs.clear()
+
+    # ---------- neue Geraete ----------
+    @callback
+    def _on_device(self, event: Event) -> None:
+        action = event.data.get("action")
+        device_id = event.data.get("device_id")
+        if action == "remove" and device_id in self.devices:
+            self.devices.pop(device_id, None)
+            self.hass.async_create_task(self._save())
+            return
+        if action != "create":
+            return
+        self.entry.async_create_background_task(
+            self.hass, self._handle_new(device_id), "ptoucher_new"
+        )
+
+    async def _handle_new(self, device_id: str) -> None:
+        await asyncio.sleep(NEW_DEVICE_DELAY)
+        info = self.device_info(device_id)
+        if info is None or not self._relevant(info[0]):
+            return
+        _dev, name, area, _url = info
+        self.devices[device_id] = {"added": time.time(), "printed": False, "hidden": False}
+        await self._save()
+        self.last_device = device_id
+        async_dispatcher_send(self.hass, SIGNAL_LAST_DEVICE, name)
+        if self.setting("auto_print"):
+            # Vollautomatisch: jedes neue Geraet sofort drucken (Option, Standard aus)
+            self.enqueue(device_id)
+            return
+        if not self.opts.get(CONF_ASK_ON_NEW, True):
+            return
+        self.pending.add(device_id)
+        tag = f"ptouch_{device_id}"
+        lg = msgs.lang_of(self.hass, self.setting("language"))
+        msg = msgs.t(lg, "new", name=name, area=area)
+        if not _dev.name_by_user and DEFAULT_NAME_RE.match(_dev.name or ""):
+            msg += msgs.t(lg, "tip")
+        for target in self.targets:
+            try:
+                await self.hass.services.async_call(
+                    "notify",
+                    target,
+                    {
+                        "title": msgs.t(lg, "title"),
+                        "message": msg,
+                        "data": {
+                            "tag": tag,
+                            "url": f"/{PANEL_URL}",
+                            "clickAction": f"/{PANEL_URL}",
+                            "actions": [
+                                {"action": ACTION_PRINT + device_id, "title": msgs.t(lg, "print")},
+                                {"action": ACTION_SKIP + device_id, "title": msgs.t(lg, "no")},
+                            ],
+                        },
+                    },
+                    blocking=False,
+                )
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Benachrichtigung an %s fehlgeschlagen: %s", target, err)
+        pn.async_create(
+            self.hass,
+            f"{msg}\n\n" + msgs.t(lg, "link", url=PANEL_URL),
+            title=msgs.t(lg, "title"),
+            notification_id=tag,
+        )
+
+    async def _on_action(self, event: Event) -> None:
+        action = event.data.get("action") or ""
+        if action.startswith(ACTION_PRINT):
+            device_id, do_print = action[len(ACTION_PRINT):], True
+        elif action.startswith(ACTION_SKIP):
+            device_id, do_print = action[len(ACTION_SKIP):], False
+        else:
+            return
+        if device_id not in self.pending:
+            return  # schon von einem anderen Geraet beantwortet
+        self.pending.discard(device_id)
+        await self._clear(device_id)
+        if do_print:
+            self.enqueue(device_id)
+
+    async def _clear(self, device_id: str) -> None:
+        tag = f"ptouch_{device_id}"
+        for target in self.targets:
+            try:
+                await self.hass.services.async_call(
+                    "notify",
+                    target,
+                    {"message": "clear_notification", "data": {"tag": tag}},
+                    blocking=False,
+                )
+            except Exception:  # noqa: BLE001
+                pass
+        pn.async_dismiss(self.hass, tag)
+
+    # ---------- Einstellungen ----------
+    def qr_base(self) -> str:
+        """Adresse fuer QR-Codes: eigene Adresse oder interne Adresse von Home Assistant."""
+        if self.setting("url_mode") == "custom" and (self.setting("custom_url") or "").strip():
+            return self.setting("custom_url").strip()
+        try:
+            return get_url(self.hass, allow_external=False, allow_cloud=False)
+        except NoURLAvailableError:
+            return self.opts.get(CONF_BASE_URL) or "http://homeassistant.local:8123"
+
+    def setting(self, key):
+        return self.opts.get(key, DEFAULTS.get(key))
+
+    async def set_option(self, key: str, value) -> None:
+        """Einstellung dauerhaft speichern, ohne die Integration neu zu laden."""
+        self.opts[key] = value
+        self.hass.config_entries.async_update_entry(
+            self.entry, options={**self.entry.options, key: value}
+        )
+        if key == CONF_SHOW_SIDEBAR:
+            frontend.async_remove_panel(self.hass, PANEL_URL, warn_if_unknown=False)
+            await _setup_panel(self.hass, bool(value))
+        self.notify()
+
+    @callback
+    def notify(self) -> None:
+        async_dispatcher_send(self.hass, SIGNAL_UPDATE)
+
+    def print_settings(self) -> dict:
+        return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation")}
+
+    # ---------- Spooler ----------
+    def lines_for(self, device_id: str, fields: list[str], texts: dict | None = None):
+        info = self.device_info(device_id)
+        if info is None:
+            return None
+        _dev, name, area, url = info
+        texts = texts or {}
+        name = (texts.get("name") or "").strip() or name
+        area = (texts.get("area") or "").strip() or area
+        lines = []
+        if FIELD_NAME in fields:
+            lines.append(name)
+        if FIELD_ENTITY in fields:
+            lines.append((texts.get("entity") or "").strip() or self.entity_id_of(device_id))
+        if FIELD_AREA in fields:
+            lines.append(area)
+        return name, lines, (url if FIELD_QR in fields else None)
+
+    def enqueue(self, device_id: str, fields: list[str] | None = None,
+                texts: dict | None = None, opts: dict | None = None,
+                copies: int | None = None) -> dict | None:
+        fields = fields or self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS]
+        res = self.lines_for(device_id, fields, texts)
+        if res is None:
+            return None
+        name, lines, url = res
+        if not lines and not url:
+            return None
+        if device_id in self.pending:
+            self.pending.discard(device_id)
+            self.hass.async_create_task(self._clear(device_id))
+        self._job_no += 1
+        job = {
+            "id": self._job_no,
+            "device_id": device_id,
+            "name": name,
+            "lines": lines,
+            "url": url,
+            "status": "wartet",
+            "error": "",
+            "created": time.time(),
+            "tries": 0,
+            "copies": max(1, min(10, int(copies or self.setting(CONF_COPIES) or 1))),
+            "opts": clean_job_opts(opts),
+        }
+        self.queue.append(job)
+        self._wake.set()
+        self.notify()
+        self.hass.async_create_task(self._save())
+        return job
+
+    def enqueue_test(self) -> dict:
+        self._job_no += 1
+        job = {
+            "id": self._job_no, "device_id": "", "name": "Testlabel",
+            "lines": ["P-Touch Test", time.strftime("%d.%m.%Y %H:%M")],
+            "url": self.qr_base() or None,
+            "status": "wartet", "error": "", "created": time.time(), "tries": 0, "copies": 1,
+        }
+        self.queue.append(job)
+        self._wake.set()
+        self.notify()
+        return job
+
+    def enqueue_custom(self, lines: list[str], qr: str | None, cable: dict | None = None,
+                       copies: int | None = None) -> dict | None:
+        """Eigenes Label: bis zu drei freie Zeilen, optional QR-Code mit eigenem Inhalt.
+        Mit cable={"text", "diameter", "kind"} wird ein Kabellabel gedruckt."""
+        lg = msgs.lang_of(self.hass, self.setting("language"))
+        if cable:
+            text = str(cable.get("text") or "").strip()
+            if not text:
+                return None
+            cable = {"text": text,
+                     "diameter": max(1.0, min(60.0, float(cable.get("diameter") or 6))),
+                     "kind": "wrap" if cable.get("kind") == "wrap" else "flag"}
+            lines, qr, name = [text], None, msgs.t(lg, "cable")
+        else:
+            lines = [l.strip() for l in (lines or []) if l and l.strip()][:3]
+            qr = (qr or "").strip() or None
+            if not lines and not qr:
+                return None
+            name = msgs.t(lg, "custom")
+        self._job_no += 1
+        job = {
+            "id": self._job_no, "device_id": "", "name": name,
+            "lines": lines, "url": qr, "cable": cable,
+            "status": "wartet", "error": "", "created": time.time(), "tries": 0,
+            "copies": max(1, int(copies or self.setting(CONF_COPIES) or 1)),
+        }
+        self.queue.append(job)
+        self._wake.set()
+        self.notify()
+        self.hass.async_create_task(self._save())
+        return job
+
+    def delete_job(self, job_id: int) -> bool:
+        for j in self.queue:
+            if j["id"] == job_id and j["status"] != "druckt":
+                self.queue.remove(j)
+                self.notify()
+                self.hass.async_create_task(self._save())
+                return True
+        return False
+
+    def reprint_job(self, job_id: int) -> None:
+        """Einen erledigten Auftrag mit gleichem Inhalt erneut drucken."""
+        old = next((j for j in self.queue if j["id"] == job_id), None)
+        if old is None:
+            return
+        self._job_no += 1
+        job = {**old, "id": self._job_no, "status": "wartet", "error": "",
+               "created": time.time(), "tries": 0}
+        job.pop("done", None)
+        self.queue.append(job)
+        self._wake.set()
+        self.notify()
+        self.hass.async_create_task(self._save())
+
+    def clear_jobs(self) -> None:
+        """Offene Auftraege loeschen (ausser dem, der gerade druckt)."""
+        self.queue = [j for j in self.queue if j["status"] in ("druckt", "fertig")]
+        self.notify()
+        self.hass.async_create_task(self._save())
+
+    def retry_job(self, job_id: int) -> None:
+        for j in self.queue:
+            if j["id"] == job_id and j["status"] == "Fehler":
+                j["status"] = "wartet"
+                j["error"] = ""
+        self._wake.set()
+
+    async def _worker(self) -> None:
+        while True:
+            job = next((j for j in self.queue if j["status"] == "wartet"), None)
+            if job is None:
+                self._wake.clear()
+                try:
+                    await asyncio.wait_for(self._wake.wait(), RETRY_SECONDS)
+                except asyncio.TimeoutError:
+                    # Keine automatische Wiederholung: fehlgeschlagene Auftraege bleiben
+                    # stehen und werden nur per Hand erneut gedruckt (Hinweis statt Druck).
+                    pass
+                continue
+            job["status"] = "druckt"
+            job["tries"] += 1
+            self.notify()
+            try:
+                async with self._lock:
+                    for _ in range(job.get("copies", 1)):
+                        await self.hass.async_add_executor_job(
+                            print_label,
+                            self.opts[CONF_PRINTER_MAC],
+                            self.opts.get(CONF_ADAPTER) or "",
+                            job["lines"],
+                            job["url"],
+                            {**self.print_settings(), **(job.get("opts") or {})},
+                            job.get("cable"),
+                        )
+            except (PrinterError, OSError) as err:
+                job["status"] = "Fehler"
+                job["error"] = str(err)
+                self.printer_state = {"ok": False, "text": str(err), "at": time.time()}
+                _LOGGER.warning("Druckauftrag %s: %s", job["id"], err)
+                self.notify()
+                if any(t in str(err) for t in printer.TAPE_ERRORS):
+                    await self._tape_alert(str(err))
+                elif "nicht erreichbar" in str(err):
+                    self._unreach_alert(job["id"])
+                continue
+            except Exception as err:  # noqa: BLE001
+                job["status"] = "Fehler"
+                job["error"] = f"Unerwarteter Fehler: {err}"
+                _LOGGER.exception("Druckauftrag %s", job["id"])
+                continue
+            job["status"] = "fertig"
+            job["done"] = time.time()
+            self.notify()
+            self.printer_state = {"ok": True, "text": "zuletzt erfolgreich gedruckt", "at": time.time()}
+            if job["device_id"]:
+                meta = self.devices.setdefault(
+                    job["device_id"], {"added": time.time(), "printed": False, "hidden": False}
+                )
+                meta["printed"] = True
+                meta["printed_at"] = time.time()
+                await self._save()
+            # nur die letzten 100 fertigen behalten
+            done = [j for j in self.queue if j["status"] == "fertig"]
+            for old in done[:-100]:
+                self.queue.remove(old)
+            await self._save()
+
+    def _unreach_alert(self, job_id) -> None:
+        """Hinweis: Drucker nicht erreichbar, Auftrag nicht gedruckt (keine Wiederholung)."""
+        lg = msgs.lang_of(self.hass, self.setting("language"))
+        txt = {
+            "de": ("P-Touch: Drucker nicht erreichbar", "Auftrag {n} wurde nicht gedruckt. Drucker einschalten und in der Warteschlange erneut drucken."),
+            "en": ("P-Touch: printer not reachable", "Job {n} was not printed. Switch the printer on and print it again from the queue."),
+            "fr": ("P-Touch : imprimante injoignable", "La tâche {n} n'a pas été imprimée. Allumez l'imprimante et relancez-la depuis la file d'attente."),
+            "es": ("P-Touch: impresora no disponible", "El trabajo {n} no se imprimió. Enciende la impresora y vuelve a imprimirlo desde la cola."),
+            "it": ("P-Touch: stampante non raggiungibile", "Il lavoro {n} non è stato stampato. Accendi la stampante e ristampalo dalla coda."),
+        }.get(lg) or ("P-Touch: Drucker nicht erreichbar", "Auftrag {n} wurde nicht gedruckt.")
+        pn.async_create(self.hass, txt[1].format(n=job_id) + "\n\n" + msgs.t(lg, "link", url=PANEL_URL),
+                        title=txt[0], notification_id="ptouch_unreach")
+
+    async def _tape_alert(self, err: str) -> None:
+        """Warnung: Band leer, Kassette fehlt oder falsch eingelegt."""
+        lg = msgs.lang_of(self.hass, self.setting("language"))
+        title, text = msgs.t(lg, "tape_t"), msgs.t(lg, "tape", err=err)
+        for target in self.targets:
+            try:
+                await self.hass.services.async_call(
+                    "notify", target,
+                    {"title": title, "message": text,
+                     "data": {"tag": "ptouch_tape", "url": f"/{PANEL_URL}", "clickAction": f"/{PANEL_URL}"}},
+                    blocking=False)
+            except Exception as e:  # noqa: BLE001
+                _LOGGER.warning("Benachrichtigung an %s fehlgeschlagen: %s", target, e)
+        pn.async_create(self.hass, text + "\n\n" + msgs.t(lg, "link", url=PANEL_URL),
+                        title=title, notification_id="ptouch_tape")
+
+    async def check_printer(self) -> dict:
+        if any(j["status"] == "druckt" for j in self.queue):
+            return self.printer_state
+        try:
+            async with self._lock:
+                st = await self.hass.async_add_executor_job(
+                    query_status, self.opts[CONF_PRINTER_MAC], self.opts.get(CONF_ADAPTER) or ""
+                )
+        except (PrinterError, OSError) as err:
+            self.printer_state = {"ok": False, "text": str(err), "at": time.time()}
+        else:
+            txt = f'erreichbar, {st["width_mm"]} mm Band, Modellcode {st["model_code"]:#04x}'
+            if st["errors"]:
+                txt += " – " + ", ".join(st["errors"])
+            self.printer_state = {"ok": not st["errors"], "text": txt, "at": time.time()}
+            self.printer_state["width_mm"] = st["width_mm"]
+            if not st["errors"]:
+                self._wake.set()
+        self.notify()
+        return self.printer_state
+
+    async def print_device(self, device_id: str) -> str | None:
+        return None if self.enqueue(device_id) else "Geraet nicht gefunden"
+
+    async def print_last(self) -> None:
+        if not self.last_device:
+            pn.async_create(self.hass, msgs.t(msgs.lang_of(self.hass, self.setting("language")), "none"), title="P-Touch")
+            return
+        self.enqueue(self.last_device)
+
+    # ---------- Listen fuer die Seite ----------
+    def _row(self, dev, meta: dict | None) -> dict:
+        area_name = ""
+        if dev.area_id:
+            a = ar.async_get(self.hass).async_get_area(dev.area_id)
+            area_name = a.name if a else ""
+        return {
+            "device_id": dev.id,
+            "name": dev.name or "",
+            "name_by_user": dev.name_by_user or "",
+            "default_name": not dev.name_by_user and bool(DEFAULT_NAME_RE.match(dev.name or "")),
+            "area_id": dev.area_id or "",
+            "area_name": area_name,
+            "manufacturer": dev.manufacturer or "",
+            "model": dev.model or "",
+            "integration": self._integration(dev),
+            "entity_id": self.entity_id_of(dev.id),
+            "added": (meta or {}).get("added", 0),
+            "printed": (meta or {}).get("printed", False),
+            "printed_at": (meta or {}).get("printed_at", 0),
+            "hidden": (meta or {}).get("hidden", False),
+            "tracked": meta is not None,
+        }
+
+    def list_devices(self, group: str) -> list[dict]:
+        """group: new (offen), printed (gedruckt), hidden (ausgeblendet)."""
+        reg = dr.async_get(self.hass)
+        out = []
+        for did, meta in self.devices.items():
+            dev = reg.async_get(did)
+            if dev is None:
+                continue
+            hidden, printed = bool(meta.get("hidden")), bool(meta.get("printed"))
+            g = "hidden" if hidden else ("printed" if printed else "new")
+            if g != group:
+                continue
+            out.append(self._row(dev, meta))
+        out.sort(key=lambda d: d["added"], reverse=True)
+        return out
+
+    def search(self, query: str) -> list[dict]:
+        q = query.strip().lower()
+        if not q:
+            return []
+        areas = {a.id: a.name.lower() for a in ar.async_get(self.hass).async_list_areas()}
+        out = []
+        for dev in _all_devices(dr.async_get(self.hass)):
+            if not self._relevant(dev):
+                continue
+            hay = " ".join([dev.name or "", dev.name_by_user or "",
+                            areas.get(dev.area_id or "", "")]).lower()
+            if q in hay:
+                out.append(self._row(dev, self.devices.get(dev.id)))
+            if len(out) >= 300:
+                break
+        out.sort(key=lambda d: (d["area_name"], d["name_by_user"] or d["name"]))
+        return out
+
+    async def set_hidden(self, device_id: str, hidden: bool) -> None:
+        if device_id not in self.devices:
+            self.devices[device_id] = {"added": time.time(), "printed": False, "hidden": hidden}
+        self.devices[device_id]["hidden"] = hidden
+        await self._save()
+
+    def snapshot(self) -> dict:
+        return {
+            "new": self.list_devices("new"),
+            "printed": self.list_devices("printed"),
+            "hidden": self.list_devices("hidden"),
+            "queue": [{k: v for k, v in j.items() if k != "url"}
+                      | {"qr": bool(j["url"]), "qr_text": "" if j["device_id"] else (j["url"] or "")}
+                      for j in self.queue],
+            "printer": {**self.printer_state, "name": self.opts.get(CONF_PRINTER_NAME) or "P-Touch"},
+            "default_fields": self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS],
+            "language": self.setting("language") or "auto",
+        }
+
+
+# ---------- Websocket ----------
+def _need(hass, connection, msg):
+    mgr = _manager(hass)
+    if mgr is None:
+        connection.send_error(msg["id"], "not_loaded", "Integration nicht geladen")
+    return mgr
+
+
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/data"})
+@callback
+def ws_data(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        connection.send_result(msg["id"], mgr.snapshot())
+
+
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/search", vol.Required("query"): str})
+@callback
+def ws_search(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        connection.send_result(msg["id"], mgr.search(msg["query"]))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/print",
+    vol.Required("device_id"): str,
+    vol.Optional("fields"): [str],
+    vol.Optional("texts"): {str: str},
+    vol.Optional("opts"): dict,
+    vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=10)),
+})
+@callback
+def ws_print(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        job = mgr.enqueue(msg["device_id"], msg.get("fields"), msg.get("texts"),
+                          msg.get("opts"), msg.get("copies"))
+        if job:
+            connection.send_result(msg["id"], {"job": job["id"]})
+        else:
+            connection.send_error(msg["id"], "nothing", "Nichts zu drucken")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/print_custom",
+    vol.Optional("lines", default=[]): [str],
+    vol.Optional("qr", default=""): str,
+    vol.Optional("cable"): dict,
+})
+@callback
+def ws_print_custom(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        job = mgr.enqueue_custom(msg["lines"], msg["qr"], msg.get("cable"))
+        if job:
+            connection.send_result(msg["id"], {"job": job["id"]})
+        else:
+            connection.send_error(msg["id"], "nothing", "Nichts zu drucken")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/hide",
+    vol.Required("device_id"): str,
+    vol.Required("hidden"): bool,
+})
+@websocket_api.async_response
+async def ws_hide(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        await mgr.set_hidden(msg["device_id"], msg["hidden"])
+        connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/job",
+    vol.Optional("job_id", default=0): int,
+    vol.Required("action"): vol.In(["delete", "retry", "reprint", "clear"]),
+})
+@callback
+def ws_job(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        if msg["action"] == "delete":
+            mgr.delete_job(msg["job_id"])
+        elif msg["action"] == "clear":
+            mgr.clear_jobs()
+        elif msg["action"] == "reprint":
+            mgr.reprint_job(msg["job_id"])
+        else:
+            mgr.retry_job(msg["job_id"])
+        connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/check"})
+@websocket_api.async_response
+async def ws_check(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        connection.send_result(msg["id"], await mgr.check_printer())
+
+
+def _urls(hass) -> dict:
+    out = {}
+    for key, kw in (("internal", {"allow_external": False, "allow_cloud": False}),
+                    ("external", {"allow_internal": False, "prefer_external": True})):
+        try:
+            out[key] = get_url(hass, **kw)
+        except NoURLAvailableError:
+            out[key] = ""
+    return out
+
+
+ORIENT_KEYS = ["horizontal", "vertical", "stacked"]
+JOB_KEYS = ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation")
+
+
+def clean_job_opts(raw: dict | None) -> dict:
+    """Pro-Auftrag-Optionen pruefen; Unbekanntes und Falsches faellt weg."""
+    out = {}
+    for k, v in (raw or {}).items():
+        try:
+            if k in ("auto_cut", "half_cut", "chain"):
+                out[k] = bool(v)
+            elif k == "font" and v in FONTS:
+                out[k] = v
+            elif k == "orientation" and v in ORIENT_KEYS:
+                out[k] = v
+            elif k == "margin_mm":
+                out[k] = max(1.0, min(30.0, float(v)))
+            elif k == "trail_mm":
+                out[k] = max(0.0, min(30.0, float(v)))
+            elif k == "max_len_mm":
+                out[k] = 0.0 if v in (None, "") else max(0.0, min(1000.0, float(v)))
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+SETTING_KEYS = {
+    "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
+    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str,
+    "default_fields": list, "language": str, "url_mode": str, "custom_url": str,
+}
+
+
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/settings"})
+@callback
+def ws_settings(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        connection.send_result(msg["id"], {
+            "settings": {k: mgr.setting(k) for k in SETTING_KEYS},
+            "urls": _urls(hass),
+            "fonts": [
+                {"id": fid, "label": label, "url": f"{FONTS_URL}/{fname}" if fname else ""}
+                for fid, (label, fname) in FONTS.items()
+            ],
+        })
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/set",
+    vol.Required("key"): vol.In(list(SETTING_KEYS)),
+    vol.Required("value"): vol.Any(bool, int, float, str, list),
+})
+@websocket_api.async_response
+async def ws_set(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        key, value = msg["key"], msg["value"]
+        try:
+            if key == "font":
+                if value not in FONTS:
+                    raise ValueError("unbekannte Schrift")
+            elif key == "orientation":
+                if value not in ORIENT_KEYS:
+                    raise ValueError("unbekannte Ausrichtung")
+            elif key == "url_mode":
+                if value not in ("internal", "custom"):
+                    raise ValueError("unbekannter Modus")
+            elif key == "custom_url":
+                value = str(value).strip()
+            elif key == "language":
+                if value != "auto" and value not in LANGUAGES:
+                    raise ValueError("unbekannte Sprache")
+            elif key == "default_fields":
+                value = [f for f in ALL_FIELDS if f in value]
+                if not value:
+                    raise ValueError("mindestens ein Feld")
+            elif key == "margin_mm":
+                value = max(1.0, min(30.0, float(value)))
+            elif key == "trail_mm":
+                value = max(0.0, min(30.0, float(value)))
+            elif key == "max_len_mm":
+                # leer oder 0 = keine Begrenzung (Standard)
+                value = 0.0 if value in (None, "") else max(0.0, min(1000.0, float(value)))
+            elif key == "copies":
+                value = max(1, min(10, int(value)))
+            else:
+                value = SETTING_KEYS[key](value)
+        except (TypeError, ValueError) as err:
+            connection.send_error(msg["id"], "invalid", str(err))
+            return
+        await mgr.set_option(key, value)
+        connection.send_result(msg["id"], {"ok": True, "value": value})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/preview",
+    vol.Required("font"): str,
+    vol.Optional("lines"): [str],
+    vol.Optional("qr", default=True): bool,
+    vol.Optional("qr_text", default=""): str,
+    vol.Optional("orientation"): vol.In(ORIENT_KEYS),
+    vol.Optional("cable"): dict,
+    vol.Optional("opts"): dict,
+})
+@websocket_api.async_response
+async def ws_preview(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        import base64
+
+        lines = msg.get("lines") if "lines" in msg else ["Küchenlampe", "Küche"]
+        lines = [l for l in lines if l.strip()][:3]
+        if msg["qr_text"].strip():
+            url = msg["qr_text"].strip()
+        else:
+            url = mgr.qr_base() if msg["qr"] else None
+        if not lines and not url:
+            lines = [" "]
+        png = await hass.async_add_executor_job(
+            printer.render_preview, lines, url, msg["font"], 70, 3,
+            msg.get("orientation") or mgr.setting("orientation") or "horizontal",
+            msg.get("cable"), {**mgr.print_settings(), **clean_job_opts(msg.get("opts"))})
+        connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
+
+
+WS_COMMANDS = [ws_data, ws_search, ws_print, ws_print_custom, ws_hide, ws_job, ws_check,
+               ws_settings, ws_set, ws_preview]
+
+
+async def _setup_panel(hass: HomeAssistant, show: bool) -> None:
+    if not hass.data.get(f"{DOMAIN}_static"):
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(
+                    PANEL_JS_URL,
+                    str(Path(__file__).parent / "frontend" / "panel.js"),
+                    False,
+                ),
+                StaticPathConfig(
+                    FONTS_URL,
+                    str(Path(__file__).parent / "fonts"),
+                    True,
+                ),
+            ]
+        )
+        for cmd in WS_COMMANDS:
+            websocket_api.async_register_command(hass, cmd)
+        hass.data[f"{DOMAIN}_static"] = True
+    await panel_custom.async_register_panel(
+        hass,
+        webcomponent_name="ptoucher-panel",
+        frontend_url_path=PANEL_URL,
+        module_url=f"{PANEL_JS_URL}?v={int(time.time())}",
+        sidebar_title="P-Touch" if show else None,
+        sidebar_icon="mdi:label-multiple-outline" if show else None,
+        require_admin=True,
+        config={},
+    )
+
+
+# ---------- Setup ----------
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    mgr = LabelManager(hass, entry)
+    await mgr.async_start()
+    entry.runtime_data = mgr
+    hass.data[DOMAIN] = mgr
+
+    async def _svc_print_device(call: ServiceCall) -> None:
+        mgr.enqueue(call.data["device_id"], call.data.get("fields"))
+
+    async def _svc_print_last(call: ServiceCall) -> None:
+        await mgr.print_last()
+
+    hass.services.async_register(
+        DOMAIN, "print_device", _svc_print_device,
+        schema=vol.Schema({vol.Required("device_id"): str, vol.Optional("fields"): [str]}),
+    )
+    hass.services.async_register(DOMAIN, "print_last", _svc_print_last)
+
+    async def _svc_print_text(call: ServiceCall) -> None:
+        d = call.data
+        mgr.enqueue_custom([d.get("line1", ""), d.get("line2", ""), d.get("line3", "")],
+                           d.get("qr", ""), copies=d.get("copies"))
+
+    async def _svc_print_cable(call: ServiceCall) -> None:
+        d = call.data
+        mgr.enqueue_custom([], None, {"text": d["text"], "diameter": d.get("diameter", 6),
+                                      "kind": d.get("type", "flag")}, copies=d.get("copies"))
+
+    hass.services.async_register(
+        DOMAIN, "print_text", _svc_print_text,
+        schema=vol.Schema({
+            vol.Optional("line1", default=""): cv.string, vol.Optional("line2", default=""): cv.string,
+            vol.Optional("line3", default=""): cv.string, vol.Optional("qr", default=""): cv.string,
+            vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
+        }),
+    )
+    hass.services.async_register(
+        DOMAIN, "print_cable", _svc_print_cable,
+        schema=vol.Schema({
+            vol.Required("text"): cv.string,
+            vol.Optional("diameter", default=6): vol.All(vol.Coerce(float), vol.Range(min=1, max=60)),
+            vol.Optional("type", default="flag"): vol.In(["flag", "wrap"]),
+            vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
+        }),
+    )
+
+    await _setup_panel(hass, mgr.opts.get(CONF_SHOW_SIDEBAR, True))
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_update_listener))
+    return True
+
+
+async def _update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    mgr = entry.runtime_data
+    new = {**DEFAULTS, **entry.options}
+    changed = {k for k in new if new.get(k) != mgr.opts.get(k)}
+    if changed and not changed <= LIVE_KEYS:
+        await hass.config_entries.async_reload(entry.entry_id)
+        return
+    sidebar_changed = CONF_SHOW_SIDEBAR in changed
+    mgr.opts = new
+    if sidebar_changed:
+        frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
+        await _setup_panel(hass, bool(new.get(CONF_SHOW_SIDEBAR, True)))
+    mgr.notify()
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if ok:
+        entry.runtime_data.stop()
+        hass.data.pop(DOMAIN, None)
+        frontend.async_remove_panel(hass, PANEL_URL)
+        hass.services.async_remove(DOMAIN, "print_device")
+        hass.services.async_remove(DOMAIN, "print_last")
+    return ok

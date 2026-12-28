@@ -1,0 +1,500 @@
+"""Einrichtungsassistent fuer P-Touch Label."""
+from __future__ import annotations
+
+import logging
+
+import voluptuous as vol
+
+from homeassistant import config_entries
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import selector
+from homeassistant.helpers.network import NoURLAvailableError, get_url
+
+from . import bt, models
+from .const import (
+    ALL_FIELDS,
+    CONF_ADAPTER,
+    CONF_ASK_ON_NEW,
+    CONF_BASE_URL,
+    CONF_FIELDS,
+    CONF_NOTIFY_TARGETS,
+    CONF_PRINTER_MAC,
+    CONF_PRINTER_NAME,
+    CONF_SHOW_SIDEBAR,
+    DEFAULTS,
+    DOMAIN,
+    DEFAULT_FONT,
+    FONTS,
+    LANGUAGES,
+)
+from .printer import PrinterError, query_status
+
+_LOGGER = logging.getLogger(__name__)
+
+def _dev_entry_ids(dev) -> list:
+    """Config-Entry-IDs eines Geraets (neue API config_entry_id, alte als Rueckfall)."""
+    if hasattr(type(dev), "config_entry_id") or "config_entry_id" in getattr(dev, "__dict__", {}):
+        cid = getattr(dev, "config_entry_id", None)
+        return [cid] if cid else []
+    return list(getattr(dev, "config_entries", []) or [])
+
+
+TXT = {
+    "de": {"paired": "schon gekoppelt", "unpaired": "noch nicht gekoppelt", "rescan": "Nicht dabei – erneut suchen", "m_tested": "getestet", "m_likely": "wahrscheinlich kompatibel", "m_untested": "ungetestet", "m_unknown": "unbekanntes Modell, ohne Gewähr","name": "Gerätename", "entity": "Entitäts-ID", "area": "Bereich", "qr": "QR-Code",
+           "adapter": "Bluetooth-Adapter", "ble": "BLE", "ble_none": "BLE an, aber von keiner Integration genutzt – kann genutzt werden", "free": "BLE aus – kann genutzt werden", "inuse": "in Benutzung",
+           "hint": "Mehrere Adapter machen BLE – auf einen davon kannst du ruhig verzichten.",
+           "used": "Wird gerade für BLE genutzt", "off": " – wird dort abgeschaltet.", "unused": "Wird gerade nicht für BLE genutzt.",
+           "ok": "Gekoppelt und erreichbar, {w} mm Band erkannt.", "note": " Hinweis: "},
+    "en": {"paired": "already paired", "unpaired": "not paired yet", "rescan": "Not listed – search again", "m_tested": "tested", "m_likely": "likely compatible", "m_untested": "untested", "m_unknown": "unknown model, no guarantee","name": "Device name", "entity": "Entity ID", "area": "Area", "qr": "QR code",
+           "adapter": "Bluetooth adapter", "ble": "BLE", "ble_none": "BLE on, but not used by any integration – can be used", "free": "BLE off – can be used", "inuse": "in use",
+           "hint": "Several adapters do BLE – you can safely spare one of them.",
+           "used": "Currently used for BLE", "off": " – will be switched off there.", "unused": "Not used for BLE right now.",
+           "ok": "Paired and reachable, {w} mm tape detected.", "note": " Note: "},
+    "fr": {"paired": "déjà appairée", "unpaired": "pas encore appairée", "rescan": "Absente – rechercher à nouveau", "m_tested": "testée", "m_likely": "probablement compatible", "m_untested": "non testée", "m_unknown": "modèle inconnu, sans garantie","name": "Nom de l'appareil", "entity": "ID d'entité", "area": "Pièce", "qr": "Code QR",
+           "adapter": "Adaptateur Bluetooth", "ble": "BLE", "ble_none": "BLE actif, mais utilisé par aucune intégration – utilisable", "free": "BLE inactif – utilisable", "inuse": "utilisé",
+           "hint": "Plusieurs adaptateurs font du BLE – vous pouvez sans problème vous passer de l'un d'eux.",
+           "used": "Utilisé actuellement pour le BLE", "off": " – y sera désactivé.", "unused": "Pas utilisé pour le BLE en ce moment.",
+           "ok": "Appairée et joignable, ruban de {w} mm détecté.", "note": " Remarque : "},
+    "es": {"paired": "ya emparejada", "unpaired": "aún no emparejada", "rescan": "No aparece – buscar de nuevo", "m_tested": "probada", "m_likely": "probablemente compatible", "m_untested": "sin probar", "m_unknown": "modelo desconocido, sin garantía","name": "Nombre del dispositivo", "entity": "ID de entidad", "area": "Área", "qr": "Código QR",
+           "adapter": "Adaptador Bluetooth", "ble": "BLE", "ble_none": "BLE activo, pero sin uso por ninguna integración – se puede usar", "free": "BLE desactivado – se puede usar", "inuse": "en uso",
+           "hint": "Varios adaptadores hacen BLE – puedes prescindir tranquilamente de uno.",
+           "used": "Se usa ahora para BLE", "off": " – se desactivará allí.", "unused": "No se usa ahora para BLE.",
+           "ok": "Emparejada y accesible, cinta de {w} mm detectada.", "note": " Aviso: "},
+    "it": {"paired": "già associata", "unpaired": "non ancora associata", "rescan": "Non presente – cerca di nuovo", "m_tested": "testata", "m_likely": "probabilmente compatibile", "m_untested": "non testata", "m_unknown": "modello sconosciuto, senza garanzia","name": "Nome dispositivo", "entity": "ID entità", "area": "Area", "qr": "Codice QR",
+           "adapter": "Adattatore Bluetooth", "ble": "BLE", "ble_none": "BLE attivo, ma non usato da alcuna integrazione – utilizzabile", "free": "BLE disattivo – utilizzabile", "inuse": "in uso",
+           "hint": "Più adattatori fanno BLE – puoi tranquillamente rinunciare a uno.",
+           "used": "Usato ora per BLE", "off": " – lì verrà disattivato.", "unused": "Non usato ora per BLE.",
+           "ok": "Associata e raggiungibile, nastro da {w} mm rilevato.", "note": " Nota: "},
+}
+
+
+def _lg(hass: HomeAssistant, setting) -> str:
+    code = setting if setting and setting != "auto" else (hass.config.language or "en")
+    code = str(code).lower()[:2]
+    return code if code in TXT else "en"
+
+
+def _notify_targets(hass: HomeAssistant) -> list[str]:
+    return sorted(s for s in hass.services.async_services().get("notify", {})
+                  if s.startswith("mobile_app_"))
+
+
+def _external_url(hass: HomeAssistant) -> str:
+    try:
+        return get_url(hass, allow_internal=False, prefer_external=True)
+    except NoURLAvailableError:
+        return ""
+
+
+def _default_url(hass: HomeAssistant) -> str:
+    try:
+        return get_url(hass, allow_external=False, allow_cloud=False)
+    except NoURLAvailableError:
+        return "http://homeassistant.local:8123"
+
+
+def _settings_schema(hass: HomeAssistant, v: dict, lang: str = "en") -> vol.Schema:
+    targets = _notify_targets(hass)
+    cur_targets = v.get(CONF_NOTIFY_TARGETS) or []
+    if isinstance(cur_targets, str):
+        cur_targets = [t.strip() for t in cur_targets.split(",") if t.strip()]
+    return vol.Schema(
+        {
+            vol.Required("url_mode", default=v.get("url_mode") or "internal"): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=["internal", "custom"], translation_key="url_mode",
+                                              mode=selector.SelectSelectorMode.LIST)),
+            vol.Optional("custom_url", default=v.get("custom_url") or _external_url(hass)): str,
+            vol.Required(CONF_FIELDS, default=v.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS]):
+                selector.SelectSelector(selector.SelectSelectorConfig(
+                    options=[selector.SelectOptionDict(value=f, label=TXT[lang][f]) for f in ALL_FIELDS],
+                    multiple=True, mode=selector.SelectSelectorMode.LIST)),
+            vol.Required("font", default=v.get("font") or DEFAULT_FONT):
+                selector.SelectSelector(selector.SelectSelectorConfig(
+                    options=[selector.SelectOptionDict(value=k, label=l) for k, (l, _f) in FONTS.items()],
+                    mode=selector.SelectSelectorMode.DROPDOWN)),
+            vol.Required(CONF_ASK_ON_NEW, default=v.get(CONF_ASK_ON_NEW, True)): bool,
+            vol.Required(CONF_SHOW_SIDEBAR, default=v.get(CONF_SHOW_SIDEBAR, True)): bool,
+        }
+    )
+
+
+from .flow_texts import STEPS as _STEPS
+
+
+class _Ph(dict):
+    def __missing__(self, k):
+        return ""
+
+
+def _steptext(lang: str, step: str, **ph) -> dict:
+    """Titel/Text eines Schritts in der gewaehlten Sprache (unabhaengig von der Sprache der Oberflaeche)."""
+    t, d = _STEPS.get(lang, _STEPS["en"]).get(step, ["", ""])
+    ph = _Ph({k: str(v) for k, v in ph.items()})
+    return {"_t": t.format_map(ph), "_d": d.format_map(ph), **ph}
+
+
+class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    VERSION = 1
+
+    def __init__(self) -> None:
+        self._adapters: list[dict] = []
+        self._adapter: dict | None = None
+        self._printers: list[dict] = []
+        self._printer: dict | None = None
+        self._status_text = ""
+        self._lang = "auto"
+
+    # 0) Sprache
+    async def async_step_user(self, user_input=None):
+        detected = (self.hass.config.language or "en").lower()[:2]
+        if detected not in LANGUAGES:
+            detected = "en"
+        if user_input is not None:
+            self._lang = user_input["language"]
+            return await self.async_step_source()
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema({vol.Required("language", default=detected): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[selector.SelectOptionDict(value=k, label=v) for k, v in LANGUAGES.items()],
+                    mode=selector.SelectSelectorMode.DROPDOWN))}),
+            description_placeholders={"detected": LANGUAGES[detected]},
+        )
+
+    # 0b) Weg zum Drucker: Bluetooth oder schon in Home Assistant / Netzwerk
+    async def async_step_source(self, user_input=None):
+        return self.async_show_menu(step_id="source", menu_options=["adapter", "luck"], description_placeholders=_steptext(_lg(self.hass, self._lang), "source"))
+
+    def _ha_printers(self) -> dict[str, str]:
+        """Brother-Geraete, die schon in Home Assistant stecken, mit Netzwerkadresse."""
+        from homeassistant.helpers import device_registry as dr
+        out: dict[str, str] = {}
+        for dev in dr.async_get(self.hass).devices.values():
+            if "brother" not in (dev.manufacturer or "").lower():
+                continue
+            host = None
+            for eid in _dev_entry_ids(dev):
+                e = self.hass.config_entries.async_get_entry(eid)
+                if e and e.domain != DOMAIN:
+                    host = e.data.get("host") or e.data.get("ip_address") or host
+            if host:
+                name = dev.name_by_user or dev.name or dev.model or "Brother"
+                out[f"tcp:{host}:9100"] = f"{name} ({dev.model or '?'}, {host})"
+        return out
+
+    async def _mdns_printers(self) -> dict[str, str]:
+        """Label-Drucker im WLAN/Netzwerk per mDNS suchen (Brother, PT-, QL-)."""
+        import asyncio
+        out: dict[str, str] = {}
+        try:
+            from homeassistant.components import zeroconf as hz
+            from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo
+            aiozc = await hz.async_get_async_instance(self.hass)
+            names: set = set()
+
+            def _seen(zeroconf, service_type, name, state_change):  # noqa: ARG001
+                names.add((service_type, name))
+
+            types = ["_pdl-datastream._tcp.local.", "_printer._tcp.local.", "_ipp._tcp.local."]
+            browser = AsyncServiceBrowser(aiozc.zeroconf, types, handlers=[_seen])
+            await asyncio.sleep(4)
+            await browser.async_cancel()
+            for stype, name in names:
+                if not any(k in name.upper() for k in ("BROTHER", "PT-", "PT_", "QL-")):
+                    continue
+                info = AsyncServiceInfo(stype, name)
+                if await info.async_request(aiozc.zeroconf, 2000):
+                    addrs = info.parsed_addresses()
+                    if addrs:
+                        out.setdefault(f"tcp:{addrs[0]}:9100", f"{name.split('.')[0]} ({addrs[0]}, WLAN)")
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("mDNS-Suche nicht moeglich: %s", err)
+        return out
+
+    # 1c) Auf gut Glueck: Netzwerk, USB, schon in Home Assistant
+    async def async_step_luck(self, user_input=None):
+        from .transport import usb_candidates
+        found = self._ha_printers()
+        for k, v in (await self._mdns_printers()).items():
+            found.setdefault(k, v)
+        for k in usb_candidates():
+            found.setdefault(k, f"USB {k[4:]}")
+        if user_input is not None:
+            target = user_input.get("device") or ""
+            host = (user_input.get("host") or "").strip()
+            if host:
+                target = host if host.startswith(("tcp:", "usb:")) else f"tcp:{host}" + ("" if ":" in host else ":9100")
+            if target:
+                self._adapter = {"address": "", "hci": "", "path": ""}
+                self._printer = {"address": target, "name": found.get(target, "P-Touch").split(" (")[0], "path": ""}
+                return await self.async_step_check()
+        schema = {}
+        if found:
+            schema[vol.Optional("device")] = selector.SelectSelector(selector.SelectSelectorConfig(
+                options=[selector.SelectOptionDict(value=k, label=v) for k, v in found.items()],
+                mode=selector.SelectSelectorMode.LIST))
+        schema[vol.Optional("host")] = str
+        return self.async_show_form(step_id="luck", data_schema=vol.Schema(schema),
+                                    description_placeholders=_steptext(_lg(self.hass, self._lang), "luck", count=len(found)))
+
+    # 1) Adapter waehlen
+    async def async_step_adapter(self, user_input=None):
+        errors = {}
+        try:
+            self._adapters = await bt.list_adapters()
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("Bluetooth-Adapter nicht lesbar: %s", err)
+            return await self.async_step_manual()
+        if not self._adapters:
+            return self.async_abort(reason="no_adapter")
+        used = self._ha_used_adapters()
+        if user_input is not None:
+            self._adapter = next(a for a in self._adapters if a["path"] == user_input["adapter"])
+            return await self.async_step_confirm_adapter()
+        T = TXT[_lg(self.hass, self._lang)]
+        titles = {}
+        for e in self.hass.config_entries.async_entries("bluetooth"):
+            if e.unique_id:
+                t = (e.title or "").replace(f"({e.unique_id})", "").strip()
+                titles[e.unique_id.upper()] = t
+        usage = self._adapter_usage()
+        ble = [a for a in self._adapters if (a["address"] or "").upper() in used]
+        options = []
+        for a in self._adapters:
+            mac = (a["address"] or "").upper()
+            label = f'{a["hci"]} – {titles.get(mac) or a["name"] or T["adapter"]} ({a["address"]})'
+            if mac in used:
+                users = usage.get(mac) or []
+                label += (f' · {T["ble"]}: ' + ", ".join(users) + f' – {T["inuse"]}') if users else f' · {T["ble_none"]}'
+            else:
+                label += f' · {T["free"]}'
+            options.append(selector.SelectOptionDict(value=a["path"], label=label))
+        hint = (
+            T["hint"]
+            if len(ble) >= 2 else ""
+        )
+        return self.async_show_form(
+            step_id="adapter",
+            data_schema=vol.Schema({vol.Required("adapter"): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.LIST))}),
+            description_placeholders=_steptext(_lg(self.hass, self._lang), "adapter", hint=hint),
+            errors=errors,
+        )
+
+    def _adapter_usage(self) -> dict[str, list[str]]:
+        """Adapter-MAC -> Integrationen, deren BLE-Geraete gerade darueber empfangen werden."""
+        out: dict[str, set] = {}
+        try:
+            from homeassistant.components import bluetooth
+            from homeassistant.helpers import device_registry as dr
+            from homeassistant.loader import async_get_loaded_integration
+            reg = dr.async_get(self.hass)
+            for info in bluetooth.async_discovered_service_info(self.hass, connectable=False):
+                src = (info.source or "").upper()
+                dev = reg.async_get_device(connections={(dr.CONNECTION_BLUETOOTH, info.address)})
+                if not dev:
+                    continue
+                for eid in _dev_entry_ids(dev):
+                    entry = self.hass.config_entries.async_get_entry(eid)
+                    if not entry or entry.domain == "bluetooth":
+                        continue
+                    try:
+                        name = async_get_loaded_integration(self.hass, entry.domain).name
+                    except Exception:  # noqa: BLE001
+                        name = entry.domain
+                    out.setdefault(src, set()).add(name)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Adapter-Nutzung nicht ermittelbar: %s", err)
+        return {k: sorted(v) for k, v in out.items()}
+
+    def _ha_used_adapters(self) -> dict[str, str]:
+        """Adresse -> Config-Entry-ID der Adapter, die HA fuer Bluetooth (BLE) nutzt."""
+        used = {}
+        for e in self.hass.config_entries.async_entries("bluetooth"):
+            if e.disabled_by is None and e.unique_id:
+                used[e.unique_id.upper()] = e.entry_id
+        return used
+
+    # 1b) Hinweis Bluetooth Classic + ausdrueckliche Zustimmung
+    async def async_step_confirm_adapter(self, user_input=None):
+        used = self._ha_used_adapters()
+        in_use = self._adapter["address"].upper() in used
+        T = TXT[_lg(self.hass, self._lang)]
+        users = self._adapter_usage().get(self._adapter["address"].upper(), [])
+        if user_input is not None:
+            if not user_input.get("accept"):
+                return self.async_abort(reason="declined")
+            if in_use:
+                await self.hass.config_entries.async_set_disabled_by(
+                    used[self._adapter["address"].upper()],
+                    config_entries.ConfigEntryDisabler.USER,
+                )
+            return await self.async_step_pair()
+        extra = (
+            (T["used"] + (f" ({', '.join(users)})" if users else "") + T["off"])
+            if in_use
+            else T["unused"]
+        )
+        return self.async_show_form(
+            step_id="confirm_adapter",
+            data_schema=vol.Schema({vol.Required("accept", default=False): bool}),
+            description_placeholders=_steptext(_lg(self.hass, self._lang), "confirm_adapter",
+                adapter=f'{self._adapter["hci"]} ({self._adapter["address"]})', extra=extra),
+        )
+
+    # 2) Anleitung + Suche
+    async def async_step_pair(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            try:
+                self._printers = await bt.scan_printers(self._adapter["path"])
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Suche fehlgeschlagen: %s", err)
+                errors["base"] = "scan_failed"
+            else:
+                if len(self._printers) == 1:
+                    return await self._auto_pair(self._printers[0])
+                if self._printers:
+                    return await self.async_step_select_printer()
+                return await self.async_step_not_found()
+        else:
+            try:
+                known = await bt.known_printers(self._adapter["path"])
+            except Exception:  # noqa: BLE001
+                known = []
+            paired = [p for p in known if p["paired"]]
+            if len(paired) == 1:
+                # Schon gekoppelt: nur noch vertrauen und direkt pruefen
+                self._printers = known
+                return await self._auto_pair(paired[0])
+            if paired:
+                self._printers = known
+                return await self.async_step_select_printer()
+        return self.async_show_form(
+            step_id="pair",
+            data_schema=vol.Schema({}),
+            errors=errors,
+            description_placeholders=_steptext(_lg(self.hass, self._lang), "pair", adapter=f'{self._adapter["hci"]} ({self._adapter["address"]})'),
+        )
+
+    async def _auto_pair(self, p):
+        """Genau ein Drucker: gekoppelt -> weiter, sonst automatisch koppeln."""
+        self._printer = p
+        try:
+            await bt.pair(p["path"])
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("Automatische Kopplung fehlgeschlagen: %s", err)
+            return await self.async_step_select_printer()
+        return await self.async_step_check()
+
+    # 2b) Nichts gefunden: erneut suchen oder abbrechen
+    async def async_step_not_found(self, user_input=None):
+        return self.async_show_menu(step_id="not_found", menu_options=["pair", "cancel_setup"], description_placeholders=_steptext(_lg(self.hass, self._lang), "not_found"))
+
+    async def async_step_cancel_setup(self, user_input=None):
+        return self.async_abort(reason="cancelled")
+
+    # 3) Drucker waehlen, koppeln
+    async def async_step_select_printer(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            if user_input["printer"] == "__rescan__":
+                return await self.async_step_pair({})
+            self._printer = next(p for p in self._printers if p["path"] == user_input["printer"])
+            try:
+                await bt.pair(self._printer["path"])
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Kopplung fehlgeschlagen: %s", err)
+                errors["base"] = "pair_failed"
+            else:
+                return await self.async_step_check()
+        T = TXT[_lg(self.hass, self._lang)]
+
+        def _lbl(p):
+            m = models.match(p["name"])
+            st = T["m_" + models.MODELS[m]["status"]] if m else T["m_unknown"]
+            return f'{p["name"]} ({p["address"]}) – {T["paired"] if p["paired"] else T["unpaired"]} – {st}'
+
+        options = [selector.SelectOptionDict(value=p["path"], label=_lbl(p)) for p in self._printers]
+        options.append(selector.SelectOptionDict(value="__rescan__", label=T["rescan"]))
+        return self.async_show_form(
+            step_id="select_printer",
+            data_schema=vol.Schema({vol.Required("printer"): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.LIST))}),
+            errors=errors,
+            description_placeholders=_steptext(_lg(self.hass, self._lang), "select_printer"),
+        )
+
+    # 4) Verbindung pruefen
+    async def async_step_check(self, user_input=None):
+        errors = {}
+        if user_input is not None and user_input.get("skip"):
+            return await self.async_step_settings()
+        try:
+            st = await self.hass.async_add_executor_job(
+                query_status, self._printer["address"], self._adapter["address"]
+            )
+        except (PrinterError, OSError) as err:
+            errors["base"] = "cannot_connect"
+            self._status_text = str(err)
+        else:
+            T = TXT[_lg(self.hass, self._lang)]
+            extra = (T["note"] + ", ".join(st["errors"])) if st["errors"] else ""
+            self._status_text = T["ok"].format(w=st["width_mm"]) + extra
+            if user_input is not None:
+                return await self.async_step_settings()
+        return self.async_show_form(
+            step_id="check",
+            data_schema=vol.Schema({vol.Optional("skip", default=False): bool}),
+            errors=errors,
+            description_placeholders=_steptext(_lg(self.hass, self._lang), "check", status=self._status_text, printer=self._printer["name"]),
+        )
+
+    # Ersatz, falls D-Bus nicht erreichbar
+    async def async_step_manual(self, user_input=None):
+        if user_input is not None:
+            self._adapter = {"address": user_input[CONF_ADAPTER], "hci": "", "path": ""}
+            self._printer = {"address": user_input[CONF_PRINTER_MAC], "name": "P-Touch", "path": ""}
+            return await self.async_step_check()
+        return self.async_show_form(
+            step_id="manual",
+            data_schema=vol.Schema({
+                vol.Required(CONF_ADAPTER): str,
+                vol.Required(CONF_PRINTER_MAC): str,
+            }),
+            description_placeholders=_steptext(_lg(self.hass, self._lang), "manual"),
+        )
+
+    # 5) Meldungen, QR-Adresse, Felder
+    async def async_step_settings(self, user_input=None):
+        if user_input is not None:
+            return self.async_create_entry(
+                title=self._printer["name"],
+                data={},
+                options={
+                    CONF_ADAPTER: self._adapter["address"],
+                    CONF_PRINTER_MAC: self._printer["address"],
+                    CONF_PRINTER_NAME: self._printer["name"],
+                    "language": self._lang,
+                    **user_input,
+                },
+            )
+        return self.async_show_form(step_id="settings", data_schema=_settings_schema(self.hass, {}, _lg(self.hass, self._lang)),
+                                    description_placeholders=_steptext(_lg(self.hass, self._lang), "settings"))
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return PtouchOptionsFlow()
+
+
+class PtouchOptionsFlow(config_entries.OptionsFlow):
+    async def async_step_init(self, user_input=None):
+        cur = {**DEFAULTS, **self.config_entry.options}
+        if user_input is not None:
+            return self.async_create_entry(data={**cur, **user_input})
+        schema = _settings_schema(self.hass, cur, _lg(self.hass, cur.get("language"))).extend({
+            vol.Required(CONF_ADAPTER, default=cur[CONF_ADAPTER]): str,
+            vol.Required(CONF_PRINTER_MAC, default=cur[CONF_PRINTER_MAC]): str,
+        })
+        return self.async_show_form(step_id="init", data_schema=schema)

@@ -1,0 +1,450 @@
+"""Brother PT-P710BT: Label rendern und per Bluetooth (RFCOMM) drucken."""
+from __future__ import annotations
+
+import socket
+import time
+
+import segno
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+# Pin-Tabellen und Modelle stehen in models.py
+from .models import WIDTHS_128 as TAB  # noqa: E402
+from .transport import TransportError, open_transport  # noqa: E402
+
+ERR1 = {
+    0x01: "kein Band eingelegt",
+    0x04: "Abschneiden fehlgeschlagen",
+    0x08: "Akku schwach",
+    0x10: "Band falsch eingelegt",
+    0x20: "Drucker belegt",
+    0x80: "Ueberhitzt",
+}
+TAPE_ERRORS = ("kein Band eingelegt", "Band falsch eingelegt", "falsche Bandbreite",
+               "Bandende", "Abdeckung offen")
+
+ERR2 = {
+    0x01: "falsche Bandbreite",
+    0x04: "Bandende",
+    0x10: "Abdeckung offen",
+    0x20: "Ueberhitzt",
+}
+
+FONT_DIR = Path(__file__).parent / "fonts"
+FONT_FILES = {
+    "dejavu_sans": "dejavu_sans.ttf",
+    "dejavu_condensed": "dejavu_condensed.ttf",
+    "dejavu_serif": "dejavu_serif.ttf",
+    "dejavu_mono": "dejavu_mono.ttf",
+    "poppins": "poppins.ttf",
+    "inter": "inter.otf",
+}
+FONT_PATHS = [
+    "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+]
+
+
+class PrinterError(Exception):
+    """Fehler am Drucker."""
+
+
+def _font(size: int, font: str | None = None):
+    if font == "system":
+        # Verhalten wie vor der Schriftauswahl: System-DejaVu, sonst Pillow-Standardschrift
+        paths = list(FONT_PATHS)
+    else:
+        paths = [str(FONT_DIR / FONT_FILES.get(font or "", "dejavu_sans.ttf")),
+                 str(FONT_DIR / "dejavu_sans.ttf")] + FONT_PATHS
+    for path in paths:
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            continue
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def _fit(draw, text, size, max_w, font=None):
+    """Schrift verkleinern bzw. Text kuerzen, bis er in max_w passt."""
+    while size > 10:
+        f = _font(size, font)
+        if draw.textlength(text, font=f) <= max_w:
+            return text, f
+        size -= 1
+    f = _font(size, font)
+    while len(text) > 1 and draw.textlength(text + "...", font=f) > max_w:
+        text = text[:-1]
+    return text + "...", f
+
+
+def _qr_image(url, size):
+    qr = segno.make(url, error="l", micro=False)
+    n = qr.symbol_size(scale=1, border=0)[0]
+    scale = max(1, size // n)
+    qs = n * scale
+    img = Image.new("L", (qs, qs), 255)
+    d = ImageDraw.Draw(img)
+    for r, row in enumerate(qr.matrix):
+        for c, dark in enumerate(row):
+            if dark:
+                d.rectangle((c * scale, r * scale, c * scale + scale - 1, r * scale + scale - 1), fill=0)
+    return img
+
+
+def render_vertical(lines, url, height=70, font=None):
+    """Vertikal: Text laeuft quer zum Band (Zeilen untereinander, QR oben)."""
+    lines = [l for l in lines if l][:3]
+    width = height
+    tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
+    parts = []
+    if url:
+        parts.append(("img", _qr_image(url, width - 4)))
+    for t in lines:
+        tt, f = _fit(tmp, t, int(height * 0.34), width - 4, font)
+        parts.append(("txt", (tt, f, tmp.textbbox((0, 0), tt, font=f))))
+    if not parts:
+        parts.append(("img", Image.new("L", (width, 10), 255)))
+    gap, margin = 8, 4
+
+    def ph(p):
+        return p[1].height if p[0] == "img" else p[1][2][3] - p[1][2][1]
+
+    total = margin * 2 + sum(ph(p) for p in parts) + gap * (len(parts) - 1)
+    img = Image.new("L", (width, total), 255)
+    d = ImageDraw.Draw(img)
+    y = margin
+    for kind, val in parts:
+        if kind == "img":
+            img.paste(val, ((width - val.width) // 2, y))
+            y += val.height + gap
+        else:
+            tt, f, box = val
+            w = box[2] - box[0]
+            d.text(((width - w) // 2 - box[0], y - box[1]), tt, font=f, fill=0)
+            y += (box[3] - box[1]) + gap
+    img = img.rotate(90, expand=True)
+    return img.point(lambda v: 0 if v < 128 else 255).convert("1")
+
+
+def render_stacked(lines, url, height=70, font=None):
+    """Senkrecht: Buchstaben aufrecht untereinander (Band hochkant gelesen).
+    Mehrere Zeilen werden als Spalten nebeneinander gesetzt, QR oben."""
+    lines = [l.strip() for l in lines if l and l.strip()][:3]
+    width = height
+    tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
+    parts = []
+    if url:
+        parts.append(_qr_image(url, width - 4))
+    if lines:
+        n = len(lines)
+        colw = (width - 4) // n
+        size = max(6, colw)
+        while size > 6:
+            f = _font(size, font)
+            widest = max(tmp.textbbox((0, 0), ch, font=f)[2] - tmp.textbbox((0, 0), ch, font=f)[0]
+                         for t in lines for ch in t if not ch.isspace())
+            if widest <= colw - 2:
+                break
+            size -= 1
+        f = _font(size, font)
+        asc, desc = f.getmetrics()
+        step = asc + desc
+        sp = step // 2
+        cols = []
+        for t in lines:
+            hgt = sum(sp if ch.isspace() else step for ch in t)
+            cols.append((t, hgt))
+        colh = max(h for _t, h in cols)
+        block = Image.new("L", (width, colh), 255)
+        d = ImageDraw.Draw(block)
+        x0 = (width - colw * n) // 2
+        for i, (t, _h) in enumerate(cols):
+            y = 0
+            cx = x0 + i * colw + colw // 2
+            for ch in t:
+                if ch.isspace():
+                    y += sp
+                    continue
+                bb = d.textbbox((0, 0), ch, font=f)
+                d.text((cx - (bb[2] - bb[0]) // 2 - bb[0], y), ch, font=f, fill=0)
+                y += step
+        parts.append(block)
+    if not parts:
+        parts.append(Image.new("L", (width, 10), 255))
+    gap, margin = 8, 4
+    total = margin * 2 + sum(p.height for p in parts) + gap * (len(parts) - 1)
+    img = Image.new("L", (width, total), 255)
+    y = margin
+    for p in parts:
+        img.paste(p, ((width - p.width) // 2, y))
+        y += p.height + gap
+    img = img.rotate(90, expand=True)
+    return img.point(lambda v: 0 if v < 128 else 255).convert("1")
+
+
+DOTS_MM = 180 / 25.4
+
+
+def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag"):
+    """Kabellabel. flag: Text | Wickelzone (Umfang) | Text, zum Fahne-Kleben.
+    wrap: Text wiederholt ueber Umfang + 10 mm, zum Umwickeln."""
+    import math
+
+    text = (text or "").strip() or " "
+    tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
+    t, f = _fit(tmp, text, int(height * 0.62), 1500, font)
+    box = tmp.textbbox((0, 0), t, font=f)
+    tw, th = box[2] - box[0], box[3] - box[1]
+    circ = max(1, round(math.pi * max(1.0, float(diameter_mm)) * DOTS_MM))
+    m = 6
+    if kind == "wrap":
+        width = max(tw + 2 * m, circ + round(10 * DOTS_MM))
+        img = Image.new("L", (width, height), 255)
+        d = ImageDraw.Draw(img)
+        x = m
+        while x < width:
+            d.text((x - box[0], (height - th) // 2 - box[1]), t, font=f, fill=0)
+            x += tw + round(4 * DOTS_MM)
+    else:
+        width = m + tw + m + circ + m + tw + m
+        img = Image.new("L", (width, height), 255)
+        d = ImageDraw.Draw(img)
+        y = (height - th) // 2 - box[1]
+        d.text((m - box[0], y), t, font=f, fill=0)
+        d.text((width - m - tw - box[0], y), t, font=f, fill=0)
+        a, b = 2 * m + tw, 2 * m + tw + circ
+        for x in (a, b):
+            d.line((x, 0, x, height // 6), fill=0)
+            d.line((x, height - height // 6, x, height), fill=0)
+    return img.point(lambda v: 0 if v < 128 else 255).convert("1")
+
+
+def fit_length(img, max_dots: int, height: int):
+    """Inhalt gleichmaessig verkleinern, bis er in max_dots passt (0 = aus)."""
+    if max_dots <= 0 or img.width <= max_dots:
+        return img
+    f = max_dots / img.width
+    nw, nh = max(1, int(img.width * f)), max(1, int(img.height * f))
+    small = img.convert("L").resize((nw, nh), Image.LANCZOS)
+    out = Image.new("L", (nw, height), 255)
+    out.paste(small, (0, (height - nh) // 2))
+    return out.point(lambda v: 0 if v < 140 else 255).convert("1")
+
+
+def max_content_dots(settings: dict | None) -> int:
+    s = settings or {}
+    mx = float(s.get("max_len_mm") or 0)
+    if mx <= 0:
+        return 0
+    rest = mx - 2 * float(s.get("margin_mm") or 0) - float(s.get("trail_mm") or 0)
+    return max(round(5 * DOTS_MM), round(rest * DOTS_MM))
+
+
+def render_job(lines, url, height=70, font=None, orientation="horizontal", cable=None):
+    if cable:
+        return render_cable(cable.get("text", ""), height, font,
+                            cable.get("diameter", 6.0), cable.get("kind", "flag"))
+    return render_any(lines, url, height, font, orientation)
+
+
+def render_any(lines, url, height=70, font=None, orientation="horizontal"):
+    if orientation == "vertical":
+        return render_vertical(lines, url, height, font)
+    if orientation == "stacked":
+        return render_stacked(lines, url, height, font)
+    return render_label(lines, url, height, font)
+
+
+def render_label(lines: list[str], url: str | None, height: int = 70,
+                 font: str | None = None) -> Image.Image:
+    """Bis zu drei Textzeilen links, optional QR-Code rechts ueber volle Hoehe."""
+    lines = [l for l in lines if l] or [" "]
+    qs = 0
+    qr_img = None
+    if url:
+        qr = segno.make(url, error="l", micro=False)
+        n = qr.symbol_size(scale=1, border=0)[0]
+        scale = max(1, height // n)
+        qs = n * scale
+        qr_img = Image.new("L", (qs, qs), 255)
+        qd = ImageDraw.Draw(qr_img)
+        for r, row in enumerate(qr.matrix):
+            for c, dark in enumerate(row):
+                if dark:
+                    qd.rectangle(
+                        (c * scale, r * scale, c * scale + scale - 1, r * scale + scale - 1),
+                        fill=0,
+                    )
+
+    sizes = {1: [0.62], 2: [0.46, 0.36], 3: [0.36, 0.28, 0.28]}[min(len(lines), 3)]
+    lines = lines[:3]
+    tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
+    fitted = [_fit(tmp, t, int(height * s), 700, font) for t, s in zip(lines, sizes)]
+    text_w = int(max(tmp.textlength(t, font=f) for t, f in fitted))
+
+    margin, gap = 4, 10
+    width = margin + text_w + (gap + qs if qs else 0) + margin
+    img = Image.new("L", (width, height), 255)
+    d = ImageDraw.Draw(img)
+    # Zeilen gleichmaessig ueber die Hoehe verteilen
+    heights = [int(height * s) for s in sizes]
+    free = max(0, height - sum(heights))
+    step = free / (len(lines) + 1) if len(lines) > 1 else free / 2
+    y = step if len(lines) > 1 else free / 2
+    for (t, f), h in zip(fitted, heights):
+        d.text((margin, int(y)), t, font=f, fill=0)
+        y += h + step
+    if qr_img is not None:
+        img.paste(qr_img, (width - margin - qs, (height - qs) // 2))
+    return img.point(lambda v: 0 if v < 128 else 255).convert("1")
+
+
+def _raster(img: Image.Image, offset: int) -> list[bytes]:
+    w, h = img.size
+    px = img.load()
+    lines = []
+    for x in range(w):
+        val = 0
+        for y in range(h):
+            if px[x, y] == 0:
+                val |= 1 << (offset + (h - 1 - y))
+        if val == 0:
+            lines.append(b"Z")
+        else:
+            lines.append(b"G\x11\x00\x0f" + val.to_bytes(16, "big"))
+    return lines
+
+
+def _read_status(sock: socket.socket, timeout: float) -> bytes:
+    sock.settimeout(timeout)
+    buf = b""
+    while len(buf) < 32:
+        chunk = sock.recv(32 - len(buf))
+        if not chunk:
+            raise PrinterError("Verbindung getrennt")
+        buf += chunk
+    return buf
+
+
+def _check_errors(st: bytes) -> None:
+    msgs = [t for b, t in ERR1.items() if st[8] & b]
+    msgs += [t for b, t in ERR2.items() if st[9] & b]
+    if msgs:
+        raise PrinterError(", ".join(msgs))
+
+
+def _open(target: str, adapter: str):
+    """Verbindung ueber transport.py (Bluetooth, Netzwerk, USB)."""
+    try:
+        return open_transport(target, adapter)
+    except TransportError as err:
+        raise PrinterError(f"Drucker nicht erreichbar ({err})") from err
+
+
+def print_label(mac: str, adapter: str, lines: list[str], url: str | None,
+                settings: dict | None = None, cable: dict | None = None) -> None:
+    """Blockierend: Label drucken. Laeuft im Executor."""
+    sock = _open(mac, adapter)
+    try:
+
+        sock.sendall(b"\x00" * 100 + b"\x1b@" + b"\x1biS")
+        st = _read_status(sock, 10)
+        _check_errors(st)
+        width_mm = st[10]
+        if width_mm not in TAB:
+            raise PrinterError(f"unbekannte Bandbreite {width_mm} mm")
+        offset, pins = TAB[width_mm]
+
+        img = render_job(lines, url, pins, (settings or {}).get("font"),
+                         (settings or {}).get("orientation") or "horizontal", cable)
+        if not cable:
+            img = fit_length(img, max_content_dots(settings), pins)
+        # Zusaetzlicher Leerraum am Ende, um den festen Vorlauf vorne auszugleichen
+        trail = round(float((settings or {}).get("trail_mm") or 0) * 180 / 25.4)
+        if trail > 0:
+            padded = Image.new("1", (img.width + trail, img.height), 1)
+            padded.paste(img, (0, 0))
+            img = padded
+        lines = _raster(img, offset)
+        n = len(lines)
+
+        data = b"\x1bia\x01"
+        data += b"\x1biz" + bytes([0x84, 0, width_mm, 0]) + n.to_bytes(4, "little") + b"\x00\x00"
+        s = settings or {}
+        mode = 0x40 if s.get("auto_cut", True) else 0x00
+        adv = 0x00
+        if not s.get("chain", False):
+            adv |= 0x08
+        if s.get("half_cut", False):
+            adv |= 0x04
+        margin = max(0, min(255, round(float(s.get("margin_mm", 2.0)) * 180 / 25.4)))
+        data += b"\x1biM" + bytes([mode])
+        data += b"\x1biK" + bytes([adv])
+        data += b"\x1bid" + bytes([margin, 0])
+        data += b"M\x02"
+        data += b"".join(lines)
+        data += b"\x1a"
+        sock.sendall(data)
+
+        deadline = time.monotonic() + 40
+        while time.monotonic() < deadline:
+            st = _read_status(sock, 40)
+            if st[18] == 0x02:
+                _check_errors(st)
+                raise PrinterError("Druckfehler")
+            if st[18] == 0x01:
+                return
+        raise PrinterError("keine Fertigmeldung vom Drucker")
+    finally:
+        sock.close()
+
+
+def query_status(mac: str, adapter: str) -> dict:
+    """Blockierend: Status abfragen (Bandbreite, Fehler)."""
+    sock = _open(mac, adapter)
+    try:
+        sock.sendall(b"\x00" * 100 + b"\x1b@" + b"\x1biS")
+        st = _read_status(sock, 10)
+        errors = [t for b, t in ERR1.items() if st[8] & b]
+        errors += [t for b, t in ERR2.items() if st[9] & b]
+        return {"width_mm": st[10], "errors": errors, "model_code": st[4], "media_type": st[11]}
+    finally:
+        sock.close()
+
+
+def render_preview(lines: list[str], url: str | None, font: str | None,
+                   height: int = 70, scale: int = 3, orientation: str = "horizontal",
+                   cable: dict | None = None, settings: dict | None = None) -> bytes:
+    """PNG-Vorschau eines Labels (fuer die Einstellungsseite)."""
+    import io
+
+    img = render_job(lines, url, height, font, orientation, cable)
+    if not cable:
+        img = fit_length(img, max_content_dots(settings), height)
+    img = img.convert("L")
+    if settings:
+        # Raender und Schnitt in der Vorschau sichtbar machen
+        m = max(0, round(float(settings.get("margin_mm") or 0) * DOTS_MM))
+        t = max(0, round(float(settings.get("trail_mm") or 0) * DOTS_MM))
+        framed = Image.new("L", (m + img.width + m + t, height), 255)
+        framed.paste(img, (m, 0))
+        dr = ImageDraw.Draw(framed)
+        w = framed.width - 1
+        dr.line((0, 0, w, 0), fill=170)
+        dr.line((0, height - 1, w, height - 1), fill=170)
+        for x in (0, w):
+            if settings.get("half_cut"):
+                for y in range(0, height, 6):
+                    dr.line((x, y, x, min(height - 1, y + 2)), fill=120)
+            else:
+                dr.line((x, 0, x, height - 1), fill=120)
+        img = framed
+    img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()

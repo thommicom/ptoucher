@@ -1,0 +1,862 @@
+// P-Touch Label – Seitenleiste "P-Touch"
+const FIELDS = [
+  ["name", "Name"],
+  ["entity", "Entitäts-ID"],
+  ["area", "Bereich"],
+  ["qr", "QR-Code"],
+];
+
+
+const TR = {"en":{"Neue Geräte":"New devices","Gedruckt":"Printed","Suche":"Search","Ausgeblendet":"Hidden","Eigenes Label":"Custom label","Warteschlange":"Queue","Einstellungen":"Settings","Name":"Name","Bereich":"Area","Hersteller / Modell":"Manufacturer / model","Integration":"Integration","Hinzugefügt":"Added","Label drucken":"Print label","Erneut drucken":"Print again","Gerät":"Device","Ausblenden":"Hide","Einblenden":"Unhide","Jetzt drucken":"Print now","Abbrechen":"Cancel","Aufs Label:":"On the label:","Entitäts-ID":"Entity ID","QR-Code":"QR code","Eine Namensänderung hier benennt das Gerät in Home Assistant um.":"Changing the name here renames the device in Home Assistant.","Abweichender Text nur fürs Label (leer = wie oben):":"Different text for the label only (empty = as above):","– kein Bereich –":"– no area –","nur Standardname – gegebenenfalls umbenennen":"default name only – rename if needed","Keine neuen Geräte.":"No new devices.","Noch keine gedruckten Geräte.":"No printed devices yet.","Keine ausgeblendeten Geräte.":"No hidden devices.","Keine Treffer.":"No results.","Suchbegriff eingeben.":"Enter a search term.","Suchen":"Search","10 weitere anzeigen":"Show 10 more","Status prüfen":"Check status","Die Warteschlange ist leer.":"The queue is empty.","Warteschlange leeren":"Clear queue","Nr.":"No.","Inhalt":"Content","Status":"Status","Zeit":"Time","Erneut":"Retry","Löschen":"Delete","wartet":"waiting","druckt":"printing","fertig":"done","Fehler":"error","Schriftart":"Font","Ausrichtung":"Orientation","Standardmäßig aufs Label":"On the label by default","Schneiden und Band":"Cutting and tape","Allgemein":"General","Automatisch abschneiden":"Cut automatically","Halbschnitt (Trägerband bleibt ganz)":"Half cut (backing stays intact)","Kettendruck (Band sparen, letztes Label nicht abschneiden)":"Chain printing (save tape, last label not cut)","Rand vorn und hinten (mm)":"Margin front and back (mm)","Kopien pro Druck":"Copies per print","Zusätzlicher Rand hinten zum Zentrieren (mm)":"Extra trailing margin for centering (mm)","Der Drucker lässt vorne immer etwas Band frei (Abstand Druckkopf–Messer). Den gleichen Wert hier eintragen, dann sitzt der Inhalt mittig.":"The printer always leaves some blank tape at the front (print head to cutter). Enter the same value here to center the content.","Bei neuen Geräten nachfragen":"Ask when new devices appear","In der Seitenleiste anzeigen":"Show in sidebar","So sieht das Label aus (12-mm-Band, Beispiel):":"This is how the label looks (12 mm tape, example):","Horizontal (Text entlang des Bands)":"Horizontal (text along the tape)","Vertikal (Text quer zum Band)":"Vertical (text across the tape)","Bis zu drei Zeilen freier Text, wahlweise mit QR-Code (z. B. eine Webadresse oder ein WLAN-Code).":"Up to three lines of free text, optionally with a QR code (e.g. a web address or a Wi-Fi code).","Zeile 1":"Line 1","Zeile 2":"Line 2","Zeile 3":"Line 3","QR-Code dazu":"Add QR code","QR-Inhalt":"QR content","Vorschau":"Preview","Drucken":"Print","Zuletzt gedruckt":"Recently printed","Auswahl aufheben":"Clear selection","Alle auswählen":"Select all","Lade Einstellungen ...":"Loading settings ...","Gespeichert.":"Saved.","Prüfe Drucker ...":"Checking printer ...","Drucker":"Printer","Name oder Bereich, z. B. Küche":"Name or area, e.g. kitchen","Bitte Text oder QR-Inhalt eingeben.":"Please enter text or QR content.","Mindestens ein Feld muss aktiv bleiben.":"At least one field must stay enabled.","Bitte mindestens ein Feld auswählen.":"Please select at least one field.","Erneut in die Warteschlange gestellt.":"Queued again.","Ausgeblendet. Zu finden unter „Ausgeblendet“.":"Hidden. You can find it under “Hidden”.","Wieder eingeblendet.":"Shown again.","Alle offenen Aufträge aus der Warteschlange löschen?":"Delete all open jobs from the queue?","Sprache":"Language","Automatisch (Home Assistant)":"Automatic (Home Assistant)","Name hier ändern = Umbenennung in Home Assistant; nur fürs Label ändern geht im Druckdialog oder unter „Eigenes Label“.":"Changing the name here renames it in Home Assistant; to change it for the label only, use the print dialog or “Custom label”.","⟳ Status prüfen":"⟳ Check status","Adresse im QR-Code":"Address in the QR code","Interne Adresse von Home Assistant (Standard)":"Internal Home Assistant address (default)","Eigene Adresse":"Custom address","Vorgefüllt mit der externen Adresse von Home Assistant.":"Prefilled with Home Assistant's external address.","Erneut versuchen":"Retry","Kabellabel":"Cable label","Fahne: Text an beiden Enden, die Mitte wird ums Kabel gelegt und die Enden zusammengeklebt. Umwickeln: Text wiederholt, das Label wird ums Kabel gewickelt.":"Flag: text at both ends, the middle goes around the cable and the ends are stuck together. Wrap: text repeated, the label is wrapped around the cable.","Text":"Text","Kabeldurchmesser (mm)":"Cable diameter (mm)","Art":"Type","Fahne":"Flag","Umwickeln":"Wrap","Bitte Text fürs Kabellabel eingeben.":"Please enter text for the cable label.","Maximale Labellänge (mm)":"Maximum label length (mm)","leer = ohne Begrenzung":"empty = no limit","Leer lassen = Labels wie bisher. Mit Zahl wird der Inhalt verkleinert, bis das Label samt Rändern höchstens so lang ist.":"Leave empty = labels as before. With a number, the content is shrunk until the label including margins is at most that long.","Senkrecht (Buchstaben untereinander)":"Stacked (letters one below the other)","Alle Optionen ▾":"All options ▾","Optionen ausblenden ▴":"Hide options ▴","Aufs Label":"On the label","Schrift und Ausrichtung":"Font and orientation","Mit diesen Optionen drucken":"Print with these options","Vorbelegt mit den Einstellungen. Gilt nur für diesen Druck.":"Prefilled from the settings. Applies to this print only.","Speichern":"Save","Ungespeicherte Änderungen":"Unsaved changes","Änderungen wurden übernommen.":"Changes have been applied.","Ungespeicherte Änderungen verwerfen?":"Discard unsaved changes?","Standard wie früher (keine eigene Schrift gewählt)":"Default as before (no font chosen)","Änderungen sind noch nicht gespeichert – bitte „Speichern“ drücken.":"Changes are not saved yet – please press “Save”.","Gedruckt am":"Printed on","Textfeld leer = wird so gedruckt, wie es grau darin steht.":"Empty text field = printed as shown in grey.","Neue Geräte sofort automatisch drucken":"Print new devices automatically right away","Achtung: Dann wird für jedes neue Gerät sofort und ohne Nachfrage ein Label gedruckt. Nur einschalten, wenn dir das klar ist – sonst kostet es viel Band.":"Warning: a label is then printed immediately and without asking for every new device. Only turn this on if you really mean it – otherwise it uses a lot of tape."},"fr":{"Neue Geräte":"Nouveaux appareils","Gedruckt":"Imprimés","Suche":"Recherche","Ausgeblendet":"Masqués","Eigenes Label":"Étiquette libre","Warteschlange":"File d'attente","Einstellungen":"Paramètres","Name":"Nom","Bereich":"Pièce","Hersteller / Modell":"Fabricant / modèle","Integration":"Intégration","Hinzugefügt":"Ajouté","Label drucken":"Imprimer l'étiquette","Erneut drucken":"Réimprimer","Gerät":"Appareil","Ausblenden":"Masquer","Einblenden":"Afficher","Jetzt drucken":"Imprimer maintenant","Abbrechen":"Annuler","Aufs Label:":"Sur l'étiquette :","Entitäts-ID":"ID d'entité","QR-Code":"Code QR","Eine Namensänderung hier benennt das Gerät in Home Assistant um.":"Modifier le nom ici renomme l'appareil dans Home Assistant.","Abweichender Text nur fürs Label (leer = wie oben):":"Texte différent uniquement pour l'étiquette (vide = comme ci-dessus) :","– kein Bereich –":"– aucune pièce –","nur Standardname – gegebenenfalls umbenennen":"nom par défaut – renommer si besoin","Keine neuen Geräte.":"Aucun nouvel appareil.","Noch keine gedruckten Geräte.":"Aucun appareil imprimé pour l'instant.","Keine ausgeblendeten Geräte.":"Aucun appareil masqué.","Keine Treffer.":"Aucun résultat.","Suchbegriff eingeben.":"Saisir un terme de recherche.","Suchen":"Rechercher","10 weitere anzeigen":"Afficher 10 de plus","Status prüfen":"Vérifier l'état","Die Warteschlange ist leer.":"La file d'attente est vide.","Warteschlange leeren":"Vider la file d'attente","Nr.":"N°","Inhalt":"Contenu","Status":"État","Zeit":"Heure","Erneut":"Réessayer","Löschen":"Supprimer","wartet":"en attente","druckt":"impression","fertig":"terminé","Fehler":"erreur","Schriftart":"Police","Ausrichtung":"Orientation","Standardmäßig aufs Label":"Sur l'étiquette par défaut","Schneiden und Band":"Coupe et ruban","Allgemein":"Général","Automatisch abschneiden":"Couper automatiquement","Halbschnitt (Trägerband bleibt ganz)":"Demi-coupe (support intact)","Kettendruck (Band sparen, letztes Label nicht abschneiden)":"Impression en chaîne (économise le ruban, dernière étiquette non coupée)","Rand vorn und hinten (mm)":"Marge avant et arrière (mm)","Kopien pro Druck":"Copies par impression","Zusätzlicher Rand hinten zum Zentrieren (mm)":"Marge arrière supplémentaire pour centrer (mm)","Der Drucker lässt vorne immer etwas Band frei (Abstand Druckkopf–Messer). Den gleichen Wert hier eintragen, dann sitzt der Inhalt mittig.":"L'imprimante laisse toujours un peu de ruban vierge à l'avant (tête – lame). Indiquez la même valeur ici pour centrer le contenu.","Bei neuen Geräten nachfragen":"Demander pour les nouveaux appareils","In der Seitenleiste anzeigen":"Afficher dans la barre latérale","So sieht das Label aus (12-mm-Band, Beispiel):":"Aperçu de l'étiquette (ruban 12 mm, exemple) :","Horizontal (Text entlang des Bands)":"Horizontal (texte le long du ruban)","Vertikal (Text quer zum Band)":"Vertical (texte en travers du ruban)","Bis zu drei Zeilen freier Text, wahlweise mit QR-Code (z. B. eine Webadresse oder ein WLAN-Code).":"Jusqu'à trois lignes de texte libre, avec code QR en option (p. ex. une adresse web ou un code Wi-Fi).","Zeile 1":"Ligne 1","Zeile 2":"Ligne 2","Zeile 3":"Ligne 3","QR-Code dazu":"Ajouter un code QR","QR-Inhalt":"Contenu du QR","Vorschau":"Aperçu","Drucken":"Imprimer","Zuletzt gedruckt":"Imprimés récemment","Auswahl aufheben":"Annuler la sélection","Alle auswählen":"Tout sélectionner","Lade Einstellungen ...":"Chargement des paramètres ...","Gespeichert.":"Enregistré.","Prüfe Drucker ...":"Vérification de l'imprimante ...","Drucker":"Imprimante","Name oder Bereich, z. B. Küche":"Nom ou pièce, p. ex. cuisine","Bitte Text oder QR-Inhalt eingeben.":"Veuillez saisir un texte ou un contenu QR.","Mindestens ein Feld muss aktiv bleiben.":"Au moins un champ doit rester actif.","Bitte mindestens ein Feld auswählen.":"Veuillez choisir au moins un champ.","Erneut in die Warteschlange gestellt.":"Remis en file d'attente.","Ausgeblendet. Zu finden unter „Ausgeblendet“.":"Masqué. Visible sous « Masqués ».","Wieder eingeblendet.":"Affiché à nouveau.","Alle offenen Aufträge aus der Warteschlange löschen?":"Supprimer toutes les tâches en attente ?","Sprache":"Langue","Automatisch (Home Assistant)":"Automatique (Home Assistant)","Name hier ändern = Umbenennung in Home Assistant; nur fürs Label ändern geht im Druckdialog oder unter „Eigenes Label“.":"Modifier le nom ici le renomme dans Home Assistant ; pour l'étiquette seulement, passez par la fenêtre d'impression ou « Étiquette libre ».","⟳ Status prüfen":"⟳ Vérifier l'état","Adresse im QR-Code":"Adresse dans le code QR","Interne Adresse von Home Assistant (Standard)":"Adresse interne de Home Assistant (par défaut)","Eigene Adresse":"Adresse personnalisée","Vorgefüllt mit der externen Adresse von Home Assistant.":"Préremplie avec l'adresse externe de Home Assistant.","Erneut versuchen":"Réessayer","Kabellabel":"Étiquette de câble","Fahne: Text an beiden Enden, die Mitte wird ums Kabel gelegt und die Enden zusammengeklebt. Umwickeln: Text wiederholt, das Label wird ums Kabel gewickelt.":"Drapeau : texte aux deux extrémités, le milieu entoure le câble et les extrémités sont collées. Enroulé : texte répété, l'étiquette s'enroule autour du câble.","Text":"Texte","Kabeldurchmesser (mm)":"Diamètre du câble (mm)","Art":"Type","Fahne":"Drapeau","Umwickeln":"Enroulé","Bitte Text fürs Kabellabel eingeben.":"Veuillez saisir un texte pour l'étiquette de câble.","Maximale Labellänge (mm)":"Longueur maximale de l'étiquette (mm)","leer = ohne Begrenzung":"vide = sans limite","Leer lassen = Labels wie bisher. Mit Zahl wird der Inhalt verkleinert, bis das Label samt Rändern höchstens so lang ist.":"Laisser vide = étiquettes comme avant. Avec un nombre, le contenu est réduit jusqu'à ce que l'étiquette, marges comprises, ne dépasse pas cette longueur.","Senkrecht (Buchstaben untereinander)":"Empilé (lettres les unes sous les autres)","Alle Optionen ▾":"Toutes les options ▾","Optionen ausblenden ▴":"Masquer les options ▴","Aufs Label":"Sur l'étiquette","Schrift und Ausrichtung":"Police et orientation","Mit diesen Optionen drucken":"Imprimer avec ces options","Vorbelegt mit den Einstellungen. Gilt nur für diesen Druck.":"Prérempli avec les paramètres. Valable pour cette impression uniquement.","Speichern":"Enregistrer","Ungespeicherte Änderungen":"Modifications non enregistrées","Änderungen wurden übernommen.":"Les modifications ont été appliquées.","Ungespeicherte Änderungen verwerfen?":"Abandonner les modifications non enregistrées ?","Standard wie früher (keine eigene Schrift gewählt)":"Par défaut comme avant (aucune police choisie)","Änderungen sind noch nicht gespeichert – bitte „Speichern“ drücken.":"Les modifications ne sont pas encore enregistrées – appuyez sur « Enregistrer ».","Gedruckt am":"Imprimé le","Textfeld leer = wird so gedruckt, wie es grau darin steht.":"Champ vide = imprimé tel qu'affiché en gris.","Neue Geräte sofort automatisch drucken":"Imprimer automatiquement les nouveaux appareils","Achtung: Dann wird für jedes neue Gerät sofort und ohne Nachfrage ein Label gedruckt. Nur einschalten, wenn dir das klar ist – sonst kostet es viel Band.":"Attention : une étiquette est alors imprimée immédiatement et sans demande pour chaque nouvel appareil. N'activez cette option qu'en connaissance de cause – sinon elle consomme beaucoup de ruban."},"es":{"Neue Geräte":"Dispositivos nuevos","Gedruckt":"Impresos","Suche":"Buscar","Ausgeblendet":"Ocultos","Eigenes Label":"Etiqueta propia","Warteschlange":"Cola","Einstellungen":"Ajustes","Name":"Nombre","Bereich":"Área","Hersteller / Modell":"Fabricante / modelo","Integration":"Integración","Hinzugefügt":"Añadido","Label drucken":"Imprimir etiqueta","Erneut drucken":"Imprimir de nuevo","Gerät":"Dispositivo","Ausblenden":"Ocultar","Einblenden":"Mostrar","Jetzt drucken":"Imprimir ahora","Abbrechen":"Cancelar","Aufs Label:":"En la etiqueta:","Entitäts-ID":"ID de entidad","QR-Code":"Código QR","Eine Namensänderung hier benennt das Gerät in Home Assistant um.":"Cambiar el nombre aquí renombra el dispositivo en Home Assistant.","Abweichender Text nur fürs Label (leer = wie oben):":"Texto distinto solo para la etiqueta (vacío = como arriba):","– kein Bereich –":"– sin área –","nur Standardname – gegebenenfalls umbenennen":"solo nombre por defecto – renombrar si hace falta","Keine neuen Geräte.":"No hay dispositivos nuevos.","Noch keine gedruckten Geräte.":"Aún no hay dispositivos impresos.","Keine ausgeblendeten Geräte.":"No hay dispositivos ocultos.","Keine Treffer.":"Sin resultados.","Suchbegriff eingeben.":"Introduce un término de búsqueda.","Suchen":"Buscar","10 weitere anzeigen":"Mostrar 10 más","Status prüfen":"Comprobar estado","Die Warteschlange ist leer.":"La cola está vacía.","Warteschlange leeren":"Vaciar cola","Nr.":"N.º","Inhalt":"Contenido","Status":"Estado","Zeit":"Hora","Erneut":"Reintentar","Löschen":"Eliminar","wartet":"en espera","druckt":"imprimiendo","fertig":"hecho","Fehler":"error","Schriftart":"Fuente","Ausrichtung":"Orientación","Standardmäßig aufs Label":"En la etiqueta por defecto","Schneiden und Band":"Corte y cinta","Allgemein":"General","Automatisch abschneiden":"Cortar automáticamente","Halbschnitt (Trägerband bleibt ganz)":"Medio corte (el soporte queda entero)","Kettendruck (Band sparen, letztes Label nicht abschneiden)":"Impresión en cadena (ahorra cinta, la última etiqueta no se corta)","Rand vorn und hinten (mm)":"Margen delante y detrás (mm)","Kopien pro Druck":"Copias por impresión","Zusätzlicher Rand hinten zum Zentrieren (mm)":"Margen trasero adicional para centrar (mm)","Der Drucker lässt vorne immer etwas Band frei (Abstand Druckkopf–Messer). Den gleichen Wert hier eintragen, dann sitzt der Inhalt mittig.":"La impresora siempre deja algo de cinta en blanco delante (cabezal – cuchilla). Introduce el mismo valor aquí para centrar el contenido.","Bei neuen Geräten nachfragen":"Preguntar por dispositivos nuevos","In der Seitenleiste anzeigen":"Mostrar en la barra lateral","So sieht das Label aus (12-mm-Band, Beispiel):":"Así se ve la etiqueta (cinta de 12 mm, ejemplo):","Horizontal (Text entlang des Bands)":"Horizontal (texto a lo largo de la cinta)","Vertikal (Text quer zum Band)":"Vertical (texto a lo ancho de la cinta)","Bis zu drei Zeilen freier Text, wahlweise mit QR-Code (z. B. eine Webadresse oder ein WLAN-Code).":"Hasta tres líneas de texto libre, con código QR opcional (p. ej. una dirección web o un código wifi).","Zeile 1":"Línea 1","Zeile 2":"Línea 2","Zeile 3":"Línea 3","QR-Code dazu":"Añadir código QR","QR-Inhalt":"Contenido QR","Vorschau":"Vista previa","Drucken":"Imprimir","Zuletzt gedruckt":"Impresos recientemente","Auswahl aufheben":"Quitar selección","Alle auswählen":"Seleccionar todo","Lade Einstellungen ...":"Cargando ajustes ...","Gespeichert.":"Guardado.","Prüfe Drucker ...":"Comprobando impresora ...","Drucker":"Impresora","Name oder Bereich, z. B. Küche":"Nombre o área, p. ej. cocina","Bitte Text oder QR-Inhalt eingeben.":"Introduce texto o contenido QR.","Mindestens ein Feld muss aktiv bleiben.":"Al menos un campo debe quedar activo.","Bitte mindestens ein Feld auswählen.":"Selecciona al menos un campo.","Erneut in die Warteschlange gestellt.":"Puesto de nuevo en la cola.","Ausgeblendet. Zu finden unter „Ausgeblendet“.":"Oculto. Lo encuentras en «Ocultos».","Wieder eingeblendet.":"Mostrado de nuevo.","Alle offenen Aufträge aus der Warteschlange löschen?":"¿Eliminar todos los trabajos pendientes de la cola?","Sprache":"Idioma","Automatisch (Home Assistant)":"Automático (Home Assistant)","Name hier ändern = Umbenennung in Home Assistant; nur fürs Label ändern geht im Druckdialog oder unter „Eigenes Label“.":"Cambiar el nombre aquí lo renombra en Home Assistant; solo para la etiqueta, usa el diálogo de impresión o «Etiqueta propia».","⟳ Status prüfen":"⟳ Comprobar estado","Adresse im QR-Code":"Dirección en el código QR","Interne Adresse von Home Assistant (Standard)":"Dirección interna de Home Assistant (por defecto)","Eigene Adresse":"Dirección propia","Vorgefüllt mit der externen Adresse von Home Assistant.":"Rellenada con la dirección externa de Home Assistant.","Erneut versuchen":"Reintentar","Kabellabel":"Etiqueta de cable","Fahne: Text an beiden Enden, die Mitte wird ums Kabel gelegt und die Enden zusammengeklebt. Umwickeln: Text wiederholt, das Label wird ums Kabel gewickelt.":"Bandera: texto en ambos extremos, el centro rodea el cable y los extremos se pegan. Envolver: texto repetido, la etiqueta se enrolla alrededor del cable.","Text":"Texto","Kabeldurchmesser (mm)":"Diámetro del cable (mm)","Art":"Tipo","Fahne":"Bandera","Umwickeln":"Envolver","Bitte Text fürs Kabellabel eingeben.":"Introduce texto para la etiqueta de cable.","Maximale Labellänge (mm)":"Longitud máxima de etiqueta (mm)","leer = ohne Begrenzung":"vacío = sin límite","Leer lassen = Labels wie bisher. Mit Zahl wird der Inhalt verkleinert, bis das Label samt Rändern höchstens so lang ist.":"Vacío = etiquetas como hasta ahora. Con un número, el contenido se reduce hasta que la etiqueta con márgenes no supere esa longitud.","Senkrecht (Buchstaben untereinander)":"Apilado (letras una debajo de otra)","Alle Optionen ▾":"Todas las opciones ▾","Optionen ausblenden ▴":"Ocultar opciones ▴","Aufs Label":"En la etiqueta","Schrift und Ausrichtung":"Fuente y orientación","Mit diesen Optionen drucken":"Imprimir con estas opciones","Vorbelegt mit den Einstellungen. Gilt nur für diesen Druck.":"Rellenado con los ajustes. Solo para esta impresión.","Speichern":"Guardar","Ungespeicherte Änderungen":"Cambios sin guardar","Änderungen wurden übernommen.":"Los cambios se han aplicado.","Ungespeicherte Änderungen verwerfen?":"¿Descartar los cambios sin guardar?","Standard wie früher (keine eigene Schrift gewählt)":"Predeterminada como antes (sin fuente elegida)","Änderungen sind noch nicht gespeichert – bitte „Speichern“ drücken.":"Los cambios aún no se han guardado – pulsa «Guardar».","Gedruckt am":"Impreso el","Textfeld leer = wird so gedruckt, wie es grau darin steht.":"Campo vacío = se imprime como aparece en gris.","Neue Geräte sofort automatisch drucken":"Imprimir automáticamente los dispositivos nuevos","Achtung: Dann wird für jedes neue Gerät sofort und ohne Nachfrage ein Label gedruckt. Nur einschalten, wenn dir das klar ist – sonst kostet es viel Band.":"Atención: se imprimirá una etiqueta al instante y sin preguntar para cada dispositivo nuevo. Actívalo solo si lo tienes claro; si no, gasta mucha cinta."},"it":{"Neue Geräte":"Nuovi dispositivi","Gedruckt":"Stampati","Suche":"Cerca","Ausgeblendet":"Nascosti","Eigenes Label":"Etichetta libera","Warteschlange":"Coda","Einstellungen":"Impostazioni","Name":"Nome","Bereich":"Area","Hersteller / Modell":"Produttore / modello","Integration":"Integrazione","Hinzugefügt":"Aggiunto","Label drucken":"Stampa etichetta","Erneut drucken":"Ristampa","Gerät":"Dispositivo","Ausblenden":"Nascondi","Einblenden":"Mostra","Jetzt drucken":"Stampa ora","Abbrechen":"Annulla","Aufs Label:":"Sull'etichetta:","Entitäts-ID":"ID entità","QR-Code":"Codice QR","Eine Namensänderung hier benennt das Gerät in Home Assistant um.":"Modificare il nome qui rinomina il dispositivo in Home Assistant.","Abweichender Text nur fürs Label (leer = wie oben):":"Testo diverso solo per l'etichetta (vuoto = come sopra):","– kein Bereich –":"– nessuna area –","nur Standardname – gegebenenfalls umbenennen":"solo nome predefinito – rinomina se serve","Keine neuen Geräte.":"Nessun nuovo dispositivo.","Noch keine gedruckten Geräte.":"Ancora nessun dispositivo stampato.","Keine ausgeblendeten Geräte.":"Nessun dispositivo nascosto.","Keine Treffer.":"Nessun risultato.","Suchbegriff eingeben.":"Inserisci un termine di ricerca.","Suchen":"Cerca","10 weitere anzeigen":"Mostra altri 10","Status prüfen":"Verifica stato","Die Warteschlange ist leer.":"La coda è vuota.","Warteschlange leeren":"Svuota coda","Nr.":"N.","Inhalt":"Contenuto","Status":"Stato","Zeit":"Ora","Erneut":"Riprova","Löschen":"Elimina","wartet":"in attesa","druckt":"in stampa","fertig":"fatto","Fehler":"errore","Schriftart":"Carattere","Ausrichtung":"Orientamento","Standardmäßig aufs Label":"Sull'etichetta per impostazione predefinita","Schneiden und Band":"Taglio e nastro","Allgemein":"Generale","Automatisch abschneiden":"Taglia automaticamente","Halbschnitt (Trägerband bleibt ganz)":"Mezzo taglio (supporto intatto)","Kettendruck (Band sparen, letztes Label nicht abschneiden)":"Stampa a catena (risparmia nastro, ultima etichetta non tagliata)","Rand vorn und hinten (mm)":"Margine davanti e dietro (mm)","Kopien pro Druck":"Copie per stampa","Zusätzlicher Rand hinten zum Zentrieren (mm)":"Margine posteriore aggiuntivo per centrare (mm)","Der Drucker lässt vorne immer etwas Band frei (Abstand Druckkopf–Messer). Den gleichen Wert hier eintragen, dann sitzt der Inhalt mittig.":"La stampante lascia sempre un po' di nastro vuoto davanti (testina – lama). Inserisci qui lo stesso valore per centrare il contenuto.","Bei neuen Geräten nachfragen":"Chiedi per nuovi dispositivi","In der Seitenleiste anzeigen":"Mostra nella barra laterale","So sieht das Label aus (12-mm-Band, Beispiel):":"Ecco come appare l'etichetta (nastro da 12 mm, esempio):","Horizontal (Text entlang des Bands)":"Orizzontale (testo lungo il nastro)","Vertikal (Text quer zum Band)":"Verticale (testo di traverso al nastro)","Bis zu drei Zeilen freier Text, wahlweise mit QR-Code (z. B. eine Webadresse oder ein WLAN-Code).":"Fino a tre righe di testo libero, con codice QR opzionale (ad es. un indirizzo web o un codice Wi-Fi).","Zeile 1":"Riga 1","Zeile 2":"Riga 2","Zeile 3":"Riga 3","QR-Code dazu":"Aggiungi codice QR","QR-Inhalt":"Contenuto QR","Vorschau":"Anteprima","Drucken":"Stampa","Zuletzt gedruckt":"Stampati di recente","Auswahl aufheben":"Annulla selezione","Alle auswählen":"Seleziona tutto","Lade Einstellungen ...":"Caricamento impostazioni ...","Gespeichert.":"Salvato.","Prüfe Drucker ...":"Verifica stampante ...","Drucker":"Stampante","Name oder Bereich, z. B. Küche":"Nome o area, ad es. cucina","Bitte Text oder QR-Inhalt eingeben.":"Inserisci testo o contenuto QR.","Mindestens ein Feld muss aktiv bleiben.":"Almeno un campo deve restare attivo.","Bitte mindestens ein Feld auswählen.":"Seleziona almeno un campo.","Erneut in die Warteschlange gestellt.":"Rimesso in coda.","Ausgeblendet. Zu finden unter „Ausgeblendet“.":"Nascosto. Lo trovi in «Nascosti».","Wieder eingeblendet.":"Mostrato di nuovo.","Alle offenen Aufträge aus der Warteschlange löschen?":"Eliminare tutti i lavori in attesa dalla coda?","Sprache":"Lingua","Automatisch (Home Assistant)":"Automatico (Home Assistant)","Name hier ändern = Umbenennung in Home Assistant; nur fürs Label ändern geht im Druckdialog oder unter „Eigenes Label“.":"Modificare il nome qui lo rinomina in Home Assistant; solo per l'etichetta, usa la finestra di stampa o «Etichetta libera».","⟳ Status prüfen":"⟳ Verifica stato","Adresse im QR-Code":"Indirizzo nel codice QR","Interne Adresse von Home Assistant (Standard)":"Indirizzo interno di Home Assistant (predefinito)","Eigene Adresse":"Indirizzo personalizzato","Vorgefüllt mit der externen Adresse von Home Assistant.":"Precompilato con l'indirizzo esterno di Home Assistant.","Erneut versuchen":"Riprova","Kabellabel":"Etichetta per cavi","Fahne: Text an beiden Enden, die Mitte wird ums Kabel gelegt und die Enden zusammengeklebt. Umwickeln: Text wiederholt, das Label wird ums Kabel gewickelt.":"Bandiera: testo alle due estremità, il centro avvolge il cavo e le estremità si incollano. Avvolgente: testo ripetuto, l'etichetta si avvolge intorno al cavo.","Text":"Testo","Kabeldurchmesser (mm)":"Diametro del cavo (mm)","Art":"Tipo","Fahne":"Bandiera","Umwickeln":"Avvolgente","Bitte Text fürs Kabellabel eingeben.":"Inserisci il testo per l'etichetta del cavo.","Maximale Labellänge (mm)":"Lunghezza massima etichetta (mm)","leer = ohne Begrenzung":"vuoto = nessun limite","Leer lassen = Labels wie bisher. Mit Zahl wird der Inhalt verkleinert, bis das Label samt Rändern höchstens so lang ist.":"Vuoto = etichette come prima. Con un numero, il contenuto viene ridotto finché l'etichetta, margini inclusi, non supera quella lunghezza.","Senkrecht (Buchstaben untereinander)":"Impilato (lettere una sotto l'altra)","Alle Optionen ▾":"Tutte le opzioni ▾","Optionen ausblenden ▴":"Nascondi opzioni ▴","Aufs Label":"Sull'etichetta","Schrift und Ausrichtung":"Carattere e orientamento","Mit diesen Optionen drucken":"Stampa con queste opzioni","Vorbelegt mit den Einstellungen. Gilt nur für diesen Druck.":"Precompilato con le impostazioni. Vale solo per questa stampa.","Speichern":"Salva","Ungespeicherte Änderungen":"Modifiche non salvate","Änderungen wurden übernommen.":"Le modifiche sono state applicate.","Ungespeicherte Änderungen verwerfen?":"Scartare le modifiche non salvate?","Standard wie früher (keine eigene Schrift gewählt)":"Predefinito come prima (nessun carattere scelto)","Änderungen sind noch nicht gespeichert – bitte „Speichern“ drücken.":"Le modifiche non sono ancora salvate – premi «Salva».","Gedruckt am":"Stampato il","Textfeld leer = wird so gedruckt, wie es grau darin steht.":"Campo vuoto = stampato come mostrato in grigio.","Neue Geräte sofort automatisch drucken":"Stampa subito automaticamente i nuovi dispositivi","Achtung: Dann wird für jedes neue Gerät sofort und ohne Nachfrage ein Label gedruckt. Nur einschalten, wenn dir das klar ist – sonst kostet es viel Band.":"Attenzione: verrà stampata subito e senza chiedere un'etichetta per ogni nuovo dispositivo. Attivala solo se ne sei consapevole, altrimenti consuma molto nastro."}};
+const TR_RE = {"en":[["^Neue Geräte \\((\\d+)\\)$","New devices ($1)"],["^Gedruckt \\((\\d+)\\)$","Printed ($1)"],["^Ausgeblendet \\((\\d+)\\)$","Hidden ($1)"],["^Warteschlange \\((\\d+)\\)$","Queue ($1)"],["^Ausgewählte drucken \\((\\d+)\\)$","Print selected ($1)"],["^(\\d+) von (\\d+)$","$1 of $2"],["^Druckauftrag (\\d+) ist in der Warteschlange\\.$","Print job $1 is in the queue."],["^(\\d+) von (\\d+) Labels sind in der Warteschlange\\.$","$1 of $2 labels are in the queue."],["^(\\d+) Treffer\\.$","$1 results."],["^Entität: ","Entity: "],["^Bereich: ","Area: "],["^ohne Bereich$","no area"],["^Alle fehlgeschlagenen erneut versuchen \\((\\d+)\\)$","Retry all failed ($1)"],["^Ausgewählte erneut versuchen \\((\\d+)\\)$","Retry selected ($1)"],["^Erneut versuchen \\((\\d+)\\)$","Retry ($1)"],["^Standard: ","Default: "],["^Speichern fehlgeschlagen: ","Saving failed: "],["^Druckauftrag (\\d+) wurde gedruckt\\.$","Print job $1 has been printed."],["^Drucker nicht erreichbar – Auftrag (\\d+) wurde nicht gedruckt\\..*$","Printer not reachable – job $1 was not printed. Switch the printer on and press “Retry” in the queue."],["^Auftrag (\\d+) fehlgeschlagen: ","Job $1 failed: "]],"fr":[["^Neue Geräte \\((\\d+)\\)$","Nouveaux appareils ($1)"],["^Gedruckt \\((\\d+)\\)$","Imprimés ($1)"],["^Ausgeblendet \\((\\d+)\\)$","Masqués ($1)"],["^Warteschlange \\((\\d+)\\)$","File d'attente ($1)"],["^Ausgewählte drucken \\((\\d+)\\)$","Imprimer la sélection ($1)"],["^(\\d+) von (\\d+)$","$1 sur $2"],["^Druckauftrag (\\d+) ist in der Warteschlange\\.$","La tâche $1 est dans la file d'attente."],["^(\\d+) von (\\d+) Labels sind in der Warteschlange\\.$","$1 étiquettes sur $2 sont dans la file d'attente."],["^(\\d+) Treffer\\.$","$1 résultats."],["^Name: ","Nom : "],["^Entität: ","Entité : "],["^Bereich: ","Pièce : "],["^ohne Bereich$","sans pièce"],["^Alle fehlgeschlagenen erneut versuchen \\((\\d+)\\)$","Réessayer toutes les tâches échouées ($1)"],["^Ausgewählte erneut versuchen \\((\\d+)\\)$","Réessayer la sélection ($1)"],["^Erneut versuchen \\((\\d+)\\)$","Réessayer ($1)"],["^Standard: ","Par défaut : "],["^Speichern fehlgeschlagen: ","Échec de l'enregistrement : "],["^Druckauftrag (\\d+) wurde gedruckt\\.$","La tâche $1 a été imprimée."],["^Drucker nicht erreichbar – Auftrag (\\d+) wurde nicht gedruckt\\..*$","Imprimante injoignable – la tâche $1 n'a pas été imprimée. Allumez l'imprimante et appuyez sur « Réessayer » dans la file d'attente."],["^Auftrag (\\d+) fehlgeschlagen: ","Échec de la tâche $1 : "]],"es":[["^Neue Geräte \\((\\d+)\\)$","Dispositivos nuevos ($1)"],["^Gedruckt \\((\\d+)\\)$","Impresos ($1)"],["^Ausgeblendet \\((\\d+)\\)$","Ocultos ($1)"],["^Warteschlange \\((\\d+)\\)$","Cola ($1)"],["^Ausgewählte drucken \\((\\d+)\\)$","Imprimir selección ($1)"],["^(\\d+) von (\\d+)$","$1 de $2"],["^Druckauftrag (\\d+) ist in der Warteschlange\\.$","El trabajo $1 está en la cola."],["^(\\d+) von (\\d+) Labels sind in der Warteschlange\\.$","$1 de $2 etiquetas están en la cola."],["^(\\d+) Treffer\\.$","$1 resultados."],["^Name: ","Nombre: "],["^Entität: ","Entidad: "],["^Bereich: ","Área: "],["^ohne Bereich$","sin área"],["^Alle fehlgeschlagenen erneut versuchen \\((\\d+)\\)$","Reintentar todos los fallidos ($1)"],["^Ausgewählte erneut versuchen \\((\\d+)\\)$","Reintentar seleccionados ($1)"],["^Erneut versuchen \\((\\d+)\\)$","Reintentar ($1)"],["^Standard: ","Por defecto: "],["^Speichern fehlgeschlagen: ","Error al guardar: "],["^Druckauftrag (\\d+) wurde gedruckt\\.$","El trabajo $1 se ha impreso."],["^Drucker nicht erreichbar – Auftrag (\\d+) wurde nicht gedruckt\\..*$","Impresora no disponible – el trabajo $1 no se imprimió. Enciende la impresora y pulsa «Reintentar» en la cola."],["^Auftrag (\\d+) fehlgeschlagen: ","Falló el trabajo $1: "]],"it":[["^Neue Geräte \\((\\d+)\\)$","Nuovi dispositivi ($1)"],["^Gedruckt \\((\\d+)\\)$","Stampati ($1)"],["^Ausgeblendet \\((\\d+)\\)$","Nascosti ($1)"],["^Warteschlange \\((\\d+)\\)$","Coda ($1)"],["^Ausgewählte drucken \\((\\d+)\\)$","Stampa selezionati ($1)"],["^(\\d+) von (\\d+)$","$1 di $2"],["^Druckauftrag (\\d+) ist in der Warteschlange\\.$","Il lavoro $1 è in coda."],["^(\\d+) von (\\d+) Labels sind in der Warteschlange\\.$","$1 etichette su $2 sono in coda."],["^(\\d+) Treffer\\.$","$1 risultati."],["^Name: ","Nome: "],["^Entität: ","Entità: "],["^Bereich: ","Area: "],["^ohne Bereich$","senza area"],["^Alle fehlgeschlagenen erneut versuchen \\((\\d+)\\)$","Riprova tutti i falliti ($1)"],["^Ausgewählte erneut versuchen \\((\\d+)\\)$","Riprova selezionati ($1)"],["^Erneut versuchen \\((\\d+)\\)$","Riprova ($1)"],["^Standard: ","Predefinito: "],["^Speichern fehlgeschlagen: ","Salvataggio non riuscito: "],["^Druckauftrag (\\d+) wurde gedruckt\\.$","Il lavoro $1 è stato stampato."],["^Drucker nicht erreichbar – Auftrag (\\d+) wurde nicht gedruckt\\..*$","Stampante non raggiungibile – il lavoro $1 non è stato stampato. Accendi la stampante e premi «Riprova» nella coda."],["^Auftrag (\\d+) fehlgeschlagen: ","Lavoro $1 non riuscito: "]]};
+let LANG = "de";
+function tr(t) {
+  const k = t.trim();
+  const d = TR[LANG];
+  if (!k || !d) return t;
+  if (d[k]) return t.replace(k, d[k]);
+  for (const [re, rpl] of TR_RE[LANG] || []) { const r = new RegExp(re); if (r.test(k)) return t.replace(k, k.replace(r, rpl)); }
+  return t;
+}
+function translateTree(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (w.nextNode()) nodes.push(w.currentNode);
+  for (const n of nodes) {
+    if (n.parentNode && n.parentNode.nodeName === "STYLE") continue;
+    const v = tr(n.nodeValue);
+    if (v !== n.nodeValue) n.nodeValue = v;
+  }
+  root.querySelectorAll("[placeholder],[title]").forEach((el) => {
+    for (const a of ["placeholder", "title"]) if (el.hasAttribute(a)) el.setAttribute(a, tr(el.getAttribute(a)));
+  });
+}
+
+class PtouchLabelPanel extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._tab = "new";
+    this._data = { new: [], printed: [], hidden: [], queue: [], printer: {}, default_fields: ["name", "area", "qr"] };
+    this._search = [];
+    this._query = "";
+    this._open = null; // Geraet mit offenen Druckoptionen
+    this._newLimit = 10;
+    this._msg = "";
+    this._loaded = false;
+    this._cfg = null;      // Einstellungen + Schriften
+    this._fontOpen = false;
+    this._preview = "";
+    this._sel = new Set();
+    this._qsel = new Set();
+    this._custom = { l1: "", l2: "", l3: "", qrOn: false, qr: "" };
+    this._cprev = "";
+    this._cable = { text: "", dia: 6, kind: "flag" };
+    this._kprev = "";
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (!this._loaded) {
+      this._loaded = true;
+      this._load();
+      this._timer = setInterval(() => {
+        const busy = this.shadowRoot.activeElement || this._open || this._sel.size || this._qsel.size;
+        if (this._tab === "settings" || this._tab === "custom") return;
+        if (!busy || this._tab === "queue") this._load();
+      }, 4000);
+    }
+  }
+  set narrow(v) { this._narrow = v; }
+  set panel(v) { this._panel = v; }
+  disconnectedCallback() { clearInterval(this._timer); this._loaded = false; }
+
+  async _load() {
+    try {
+      this._data = await this._hass.callWS({ type: "ptoucher/data" });
+    } catch (e) {
+      this._msg = "Daten konnten nicht geladen werden: " + (e.message || e);
+    }
+    this._render();
+  }
+
+  async _watchJob(id) {
+    for (let i = 0; i < 40; i++) {
+      await new Promise((res) => setTimeout(res, 1500));
+      let d;
+      try { d = await this._hass.callWS({ type: "ptoucher/data" }); } catch (e) { return; }
+      const j = (d.queue || []).find((x) => x.id === id);
+      if (!j) return;
+      if (j.status === "fertig" || j.status === "Fehler") {
+        this._data = d;
+        this._msg = j.status === "fertig" ? `Druckauftrag ${id} wurde gedruckt.`
+          : ((j.error || "").includes("nicht erreichbar")
+            ? `Drucker nicht erreichbar – Auftrag ${id} wurde nicht gedruckt. Drucker einschalten und in der Warteschlange „Erneut“ drücken.`
+            : `Auftrag ${id} fehlgeschlagen: ${j.error}`);
+        this._render();
+        return;
+      }
+    }
+  }
+
+  async _runSearch() {
+    const inp = this.shadowRoot.querySelector("#q");
+    this._query = inp ? inp.value : this._query;
+    try {
+      this._search = await this._hass.callWS({ type: "ptoucher/search", query: this._query });
+      this._msg = `${this._search.length} Treffer.`;
+    } catch (e) {
+      this._msg = "Suche fehlgeschlagen: " + (e.message || e);
+    }
+    this._render();
+  }
+
+  _lang() {
+    const set = this._data && this._data.language;
+    const sys = (this._hass && this._hass.config && this._hass.config.language) || "de";
+    const l = String(set && set !== "auto" ? set : sys).toLowerCase().slice(0, 2);
+    return ["de", "en", "fr", "es", "it"].includes(l) ? l : "en";
+  }
+
+  _en() {
+    LANG = this._lang();
+    return LANG !== "de";
+  }
+
+  _esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  _areas() {
+    const a = Object.values(this._hass.areas || {});
+    a.sort((x, y) => (x.name || "").localeCompare(y.name || "", "de"));
+    return a;
+  }
+
+  _allRows() {
+    return [...this._data.new, ...(this._data.printed || []), ...this._data.hidden, ...this._search];
+  }
+
+  async _save(id, quiet) {
+    const root = this.shadowRoot;
+    const inp = root.querySelector(`input.name[data-id="${id}"]`);
+    if (!inp) return;
+    const row = this._allRows().find((r) => r.device_id === id);
+    const name = inp.value.trim();
+    const upd = { type: "config/device_registry/update", device_id: id };
+    upd.name_by_user = name && name !== row.name ? name : null;
+    if ((upd.name_by_user || "") === (row.name_by_user || "")) return;
+    try {
+      await this._hass.callWS(upd);
+      if (!quiet) this._msg = "Gespeichert.";
+    } catch (e) {
+      this._msg = "Speichern fehlgeschlagen: " + (e.message || e);
+    }
+  }
+
+  async _print(id) {
+    await this._save(id, true);
+    try {
+      const r = await this._hass.callWS({ type: "ptoucher/print", device_id: id });
+      this._msg = `Druckauftrag ${r.job} ist in der Warteschlange.`; this._watchJob(r.job);
+    } catch (e) {
+      this._msg = "Druckauftrag fehlgeschlagen: " + (e.message || e);
+    }
+    this._open = null;
+    await this._load();
+    if (this._tab === "search") await this._runSearch();
+  }
+
+  async _hide(id, hidden) {
+    await this._hass.callWS({ type: "ptoucher/hide", device_id: id, hidden });
+    this._msg = hidden ? "Ausgeblendet. Zu finden unter „Ausgeblendet“." : "Wieder eingeblendet.";
+    await this._load();
+  }
+
+  async _job(id, action) {
+    await this._hass.callWS({ type: "ptoucher/job", job_id: id, action });
+    await this._load();
+  }
+
+  async _check() {
+    this._msg = "Prüfe Drucker ...";
+    this._render();
+    try {
+      await this._hass.callWS({ type: "ptoucher/check" });
+      this._msg = "";
+    } catch (e) {
+      this._msg = "Prüfung fehlgeschlagen: " + (e.message || e);
+    }
+    await this._load();
+  }
+
+  async _loadSettings() {
+    try {
+      this._cfg = await this._hass.callWS({ type: "ptoucher/settings" });
+      for (const f of this._cfg.fonts) {
+        const fam = "ptl_" + f.id;
+        if (f.url && ![...document.fonts].some((x) => x.family === fam)) {
+          const ff = new FontFace(fam, `url(${f.url})`);
+          document.fonts.add(ff);
+          ff.load().then(() => this._tab === "settings" && this._render()).catch(() => {});
+        }
+      }
+      await this._loadPreview();
+    } catch (e) {
+      this._msg = "Einstellungen konnten nicht geladen werden: " + (e.message || e);
+    }
+    this._render();
+  }
+
+  async _loadPreview() {
+    try {
+      const st = { ...this._cfg.settings, ...(this._draft || {}) };
+      const f = st.default_fields || ["name", "area", "qr"];
+      const lines = [];
+      if (f.includes("name")) lines.push("Küchenlampe");
+      if (f.includes("entity")) lines.push("light.kuechenlampe");
+      if (f.includes("area")) lines.push("Küche");
+      const r = await this._hass.callWS({ type: "ptoucher/preview", font: st.font, lines, qr: f.includes("qr"),
+        orientation: st.orientation || "horizontal",
+        opts: { max_len_mm: st.max_len_mm || 0, margin_mm: st.margin_mm ?? 2, trail_mm: st.trail_mm || 0, half_cut: !!st.half_cut } });
+      this._preview = "data:image/png;base64," + r.png;
+    } catch (e) {
+      this._preview = "";
+    }
+  }
+
+  _stage(key, value, rerender = false) {
+    this._draft = this._draft || {};
+    if (JSON.stringify(this._cfg.settings[key]) === JSON.stringify(value)) delete this._draft[key];
+    else this._draft[key] = value;
+    if (key === "url_mode" && value === "custom" && !this._cfg.settings.custom_url && !this._draft.custom_url
+        && (this._cfg.urls || {}).external) this._draft.custom_url = this._cfg.urls.external;
+    this._msg = "";
+    this._render();
+    if (["font", "orientation", "max_len_mm", "margin_mm", "trail_mm", "half_cut", "auto_cut", "default_fields"].includes(key)) this._loadPreview().then(() => this._render());
+  }
+
+  async _saveSettings() {
+    const d = { ...(this._draft || {}) };
+    const keys = Object.keys(d);
+    if (!keys.length) return;
+    const errs = [];
+    for (const key of keys) {
+      try {
+        const r = await this._hass.callWS({ type: "ptoucher/set", key, value: d[key] });
+        this._cfg.settings[key] = r.value;
+        delete this._draft[key];
+        if (key === "language" && this._data) this._data.language = r.value;
+      } catch (e) {
+        errs.push(e.message || String(e));
+      }
+    }
+    if (keys.includes("font") || keys.includes("orientation") || keys.includes("max_len_mm")) await this._loadPreview();
+    this._msg = errs.length ? "Speichern fehlgeschlagen: " + errs.join("; ") : "Änderungen wurden übernommen.";
+    this._render();
+  }
+
+  async _set(key, value) {
+    try {
+      const r = await this._hass.callWS({ type: "ptoucher/set", key, value });
+      this._cfg.settings[key] = r.value;
+      this._msg = "Gespeichert.";
+      if (key === "font" || key === "orientation") await this._loadPreview();
+      if (key === "language" && this._data) this._data.language = r.value;
+      if (key === "url_mode" && r.value === "custom" && !this._cfg.settings.custom_url && (this._cfg.urls || {}).external) {
+        await this._set("custom_url", this._cfg.urls.external); return;
+      }
+    } catch (e) {
+      this._msg = "Speichern fehlgeschlagen: " + (e.message || e);
+    }
+    this._render();
+  }
+
+  _settingsHtml() {
+    if (!this._cfg) return '<div class="empty">Lade Einstellungen ...</div>';
+    const st = { ...this._cfg.settings, ...(this._draft || {}) };
+    const fonts = this._cfg.fonts;
+    const cur = fonts.find((f) => f.id === st.font) || fonts[0];
+    const sample = "Küchenlampe – Küche";
+    const fontList = this._fontOpen ? `<div class="fontlist">${fonts.map((f) => `
+        <div class="fontopt ${f.id === cur.id ? "on" : ""}" data-font="${this._esc(f.id)}">
+          <span class="fs" style="font-family:'ptl_${this._esc(f.id)}'">${sample}</span>
+          <span class="sub">${this._esc(f.label)}</span>
+        </div>`).join("")}</div>` : "";
+    const chk = (k, l) => `<label class="row"><input type="checkbox" data-set="${k}" ${st[k] ? "checked" : ""}/> ${l}</label>`;
+    const def = st.default_fields || [];
+    const dirty = Object.keys(this._draft || {}).length > 0;
+    const saveBar = `<div class="savebar"><button data-act="savesettings" class="primary" ${dirty ? "" : "disabled"}>Speichern</button>
+        ${dirty ? '<span class="unsaved">Änderungen sind noch nicht gespeichert – bitte „Speichern“ drücken.</span>' : ""}</div>`;
+    return `${saveBar}<div class="settings">
+      <section>
+        <h3>Schriftart</h3>
+        <div class="fontsel">
+          <button class="fontbtn" data-act="fonttoggle">
+            <span class="fs" style="font-family:'ptl_${this._esc(cur.id)}'">${sample}</span>
+            <span class="sub">${this._esc(cur.label)} ▾</span>
+          </button>
+          ${fontList}
+        </div>
+        <label class="row" style="margin-top:12px">Ausrichtung
+          <select data-setsel="orientation">
+            <option value="horizontal" ${!["vertical", "stacked"].includes(st.orientation) ? "selected" : ""}>Horizontal (Text entlang des Bands)</option>
+            <option value="vertical" ${st.orientation === "vertical" ? "selected" : ""}>Vertikal (Text quer zum Band)</option>
+            <option value="stacked" ${st.orientation === "stacked" ? "selected" : ""}>Senkrecht (Buchstaben untereinander)</option>
+          </select></label>
+        <div class="sub" style="margin-top:10px">So sieht das Label aus (12-mm-Band, Beispiel):</div>
+        ${this._preview ? `<img class="preview" src="${this._preview}" alt="Vorschau"/>` : ""}
+      </section>
+      <section>
+        <h3>Standardmäßig aufs Label</h3>
+        ${FIELDS.map(([k, l]) => `<label class="row"><input type="checkbox" data-field="${k}" value="${k}" ${def.includes(k) ? "checked" : ""}/> ${l}</label>`).join("")}
+      </section>
+      <section>
+        <h3>Schneiden und Band</h3>
+        ${chk("auto_cut", "Automatisch abschneiden")}
+        ${chk("half_cut", "Halbschnitt (Trägerband bleibt ganz)")}
+        ${chk("chain", "Kettendruck (Band sparen, letztes Label nicht abschneiden)")}
+        <label class="row">Rand vorn und hinten (mm)
+          <input type="number" min="1" max="30" step="0.5" data-num="margin_mm" value="${this._esc(st.margin_mm)}"/></label>
+        <label class="row">Zusätzlicher Rand hinten zum Zentrieren (mm)
+          <input type="number" min="0" max="30" step="0.5" data-num="trail_mm" value="${this._esc(st.trail_mm ?? 0)}"/></label>
+        <div class="sub">Der Drucker lässt vorne immer etwas Band frei (Abstand Druckkopf–Messer). Den gleichen Wert hier eintragen, dann sitzt der Inhalt mittig.</div>
+        <label class="row">Maximale Labellänge (mm)
+          <input type="number" min="0" max="1000" step="1" data-num="max_len_mm" placeholder="leer = ohne Begrenzung" value="${st.max_len_mm ? this._esc(st.max_len_mm) : ""}"/></label>
+        <div class="sub">Leer lassen = Labels wie bisher. Mit Zahl wird der Inhalt verkleinert, bis das Label samt Rändern höchstens so lang ist.</div>
+        <label class="row">Kopien pro Druck
+          <input type="number" min="1" max="10" step="1" data-num="copies" value="${this._esc(st.copies)}"/></label>
+      </section>
+      <section>
+        <h3>QR-Code</h3>
+        <label class="row">Adresse im QR-Code
+          <select data-setsel="url_mode">
+            <option value="internal" ${(st.url_mode || "internal") === "internal" ? "selected" : ""}>Interne Adresse von Home Assistant (Standard)</option>
+            <option value="custom" ${st.url_mode === "custom" ? "selected" : ""}>Eigene Adresse</option>
+          </select></label>
+        ${st.url_mode === "custom"
+          ? `<label class="row">Eigene Adresse <input class="curl" value="${this._esc(st.custom_url || (this._cfg.urls || {}).external || "")}" /></label>
+             <div class="sub">Vorgefüllt mit der externen Adresse von Home Assistant.</div>`
+          : `<div class="sub">${this._esc((this._cfg.urls || {}).internal || "")}</div>`}
+      </section>
+      <section>
+        <h3>Allgemein</h3>
+        <label class="row">Sprache
+          <select data-setsel="language">
+            ${[["auto", "Automatisch (Home Assistant)"], ["de", "Deutsch"], ["en", "English"], ["fr", "Français"], ["es", "Español"], ["it", "Italiano"]]
+              .map(([v, l]) => `<option value="${v}" ${(st.language || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}
+          </select></label>
+        ${chk("ask_on_new", "Bei neuen Geräten nachfragen")}
+        ${chk("auto_print", "Neue Geräte sofort automatisch drucken")}
+        <div class="unsaved">Achtung: Dann wird für jedes neue Gerät sofort und ohne Nachfrage ein Label gedruckt. Nur einschalten, wenn dir das klar ist – sonst kostet es viel Band.</div>
+        ${chk("show_sidebar", "In der Seitenleiste anzeigen")}
+      </section>
+    </div>${saveBar}`;
+  }
+
+  _readCustom() {
+    const r = this.shadowRoot;
+    const v = (id) => (r.querySelector("#" + id) || {}).value;
+    if (!r.querySelector("#cl1")) return;
+    this._custom = { l1: v("cl1") || "", l2: v("cl2") || "", l3: v("cl3") || "",
+      qrOn: !!(r.querySelector("#cqron") || {}).checked, qr: v("cqr") || "" };
+  }
+
+  _readCable() {
+    const r = this.shadowRoot;
+    if (!r.querySelector("#ktext")) return;
+    this._cable = { text: r.querySelector("#ktext").value || "",
+      dia: Number(r.querySelector("#kdia").value) || 6, kind: r.querySelector("#kkind").value || "flag" };
+  }
+
+  _cablePayload() {
+    return { text: this._cable.text.trim(), diameter: this._cable.dia, kind: this._cable.kind };
+  }
+
+  async _cablePreview() {
+    this._readCustom(); this._readCable();
+    const c = this._cablePayload();
+    if (!c.text) { this._kprev = ""; this._msg = "Bitte Text fürs Kabellabel eingeben."; this._render(); return; }
+    try {
+      const font = (this._cfg && this._cfg.settings.font) || "dejavu_sans";
+      const r = await this._hass.callWS({ type: "ptoucher/preview", font, lines: [c.text], qr: false, cable: c });
+      this._kprev = "data:image/png;base64," + r.png; this._msg = "";
+    } catch (e) { this._msg = "Vorschau fehlgeschlagen: " + (e.message || e); }
+    this._render();
+  }
+
+  async _cablePrint() {
+    this._readCustom(); this._readCable();
+    const c = this._cablePayload();
+    if (!c.text) { this._msg = "Bitte Text fürs Kabellabel eingeben."; this._render(); return; }
+    try {
+      const r = await this._hass.callWS({ type: "ptoucher/print_custom", lines: [], qr: "", cable: c });
+      this._msg = `Druckauftrag ${r.job} ist in der Warteschlange.`; this._watchJob(r.job);
+    } catch (e) { this._msg = "Druckauftrag fehlgeschlagen: " + (e.message || e); }
+    await this._load();
+  }
+
+  _customPayload() {
+    const c = this._custom;
+    return { lines: [c.l1, c.l2, c.l3].filter((x) => x.trim()), qr: c.qrOn ? c.qr.trim() : "" };
+  }
+
+  async _customPreview() {
+    this._readCustom();
+    const p = this._customPayload();
+    if (!p.lines.length && !p.qr) { this._cprev = ""; this._msg = "Bitte Text oder QR-Inhalt eingeben."; this._render(); return; }
+    try {
+      const font = (this._cfg && this._cfg.settings.font) || "dejavu_sans";
+      const r = await this._hass.callWS({ type: "ptoucher/preview", font, lines: p.lines, qr: false, qr_text: p.qr });
+      this._cprev = "data:image/png;base64," + r.png;
+      this._msg = "";
+    } catch (e) {
+      this._msg = "Vorschau fehlgeschlagen: " + (e.message || e);
+    }
+    this._render();
+  }
+
+  async _customPrint() {
+    this._readCustom();
+    const p = this._customPayload();
+    if (!p.lines.length && !p.qr) { this._msg = "Bitte Text oder QR-Inhalt eingeben."; this._render(); return; }
+    try {
+      const r = await this._hass.callWS({ type: "ptoucher/print_custom", lines: p.lines, qr: p.qr });
+      this._msg = `Druckauftrag ${r.job} ist in der Warteschlange.`; this._watchJob(r.job);
+    } catch (e) {
+      this._msg = "Druckauftrag fehlgeschlagen: " + (e.message || e);
+    }
+    await this._load();
+  }
+
+  _customHtml() {
+    const c = this._custom;
+    const done = (this._data.queue || []).filter((j) => !j.device_id && j.name === "Eigenes Label" && j.status === "fertig")
+      .slice(-10).reverse();
+    return `<div class="settings">
+      <section>
+        <h3>Eigenes Label</h3>
+        <div class="sub">Bis zu drei Zeilen freier Text, wahlweise mit QR-Code (z. B. eine Webadresse oder ein WLAN-Code).</div>
+        <label class="row">Zeile 1 <input id="cl1" class="wide" value="${this._esc(c.l1)}"/></label>
+        <label class="row">Zeile 2 <input id="cl2" class="wide" value="${this._esc(c.l2)}"/></label>
+        <label class="row">Zeile 3 <input id="cl3" class="wide" value="${this._esc(c.l3)}"/></label>
+        <label class="row"><input type="checkbox" id="cqron" ${c.qrOn ? "checked" : ""}/> QR-Code dazu</label>
+        <label class="row">QR-Inhalt <input id="cqr" class="wide" placeholder="z. B. https://..." value="${this._esc(c.qr)}"/></label>
+        <div style="margin-top:8px">
+          <button data-act="cprev">Vorschau</button>
+          <button data-act="cprint" class="primary">Drucken</button>
+        </div>
+        ${this._cprev ? `<img class="preview" src="${this._cprev}" alt="Vorschau"/>` : ""}
+      </section>
+      <section>
+        <h3>Kabellabel</h3>
+        <div class="sub">Fahne: Text an beiden Enden, die Mitte wird ums Kabel gelegt und die Enden zusammengeklebt. Umwickeln: Text wiederholt, das Label wird ums Kabel gewickelt.</div>
+        <label class="row">Text <input id="ktext" class="wide" value="${this._esc(this._cable.text)}"/></label>
+        <label class="row">Kabeldurchmesser (mm) <input id="kdia" type="number" min="1" max="60" step="0.5" value="${this._esc(this._cable.dia)}"/></label>
+        <label class="row">Art <select id="kkind">
+          <option value="flag" ${this._cable.kind === "flag" ? "selected" : ""}>Fahne</option>
+          <option value="wrap" ${this._cable.kind === "wrap" ? "selected" : ""}>Umwickeln</option></select></label>
+        <div style="margin-top:8px">
+          <button data-act="kprev">Vorschau</button>
+          <button data-act="kprint" class="primary">Drucken</button>
+        </div>
+        ${this._kprev ? `<img class="preview" src="${this._kprev}" alt="Vorschau"/>` : ""}
+      </section>
+      ${done.length ? `<section><h3>Zuletzt gedruckt</h3>
+        <table><tbody>${done.map((j) => `<tr><td>${this._esc(j.lines.join(" · "))}${j.qr_text ? " · QR: " + this._esc(j.qr_text) : ""}</td>
+          <td class="btns"><button data-act="reprint" data-job="${j.id}">Erneut drucken</button></td></tr>`).join("")}</tbody></table>
+      </section>` : ""}
+    </div>`;
+  }
+
+  _rowHtml(r) {
+    const areas = this._areas();
+    const id = this._esc(r.device_id);
+    const shown = r.name_by_user || r.name;
+    const opts = ['<option value="">– kein Bereich –</option>'].concat(areas.map((a) =>
+      `<option value="${this._esc(a.area_id)}" ${a.area_id === r.area_id ? "selected" : ""}>${this._esc(a.name)}</option>`)).join("");
+    const added = r.added ? new Date(r.added * 1000).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "";
+    const printedAt = r.printed_at ? new Date(r.printed_at * 1000).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "";
+    const open = this._open === r.device_id;
+    const def = this._data.default_fields || ["name", "area", "qr"];
+    const hideBtn = r.hidden
+      ? `<button data-act="unhide" data-id="${id}" class="flat">Einblenden</button>`
+      : (r.tracked ? `<button data-act="hide" data-id="${id}" class="flat" title="Ausblenden">Ausblenden</button>` : "");
+    return `
+      <tr class="${r.default_name ? "warn" : ""}">
+        <td class="c"><input type="checkbox" class="sel" data-id="${id}" ${this._sel.has(r.device_id) ? "checked" : ""}/></td>
+        <td><b>${this._esc(shown)}</b>
+          ${r.default_name ? '<div class="hint">nur Standardname – gegebenenfalls umbenennen</div>' : ""}
+          ${r.entity_id ? `<div class="sub"><a href="#" data-ent="${this._esc(r.entity_id)}">${this._esc(r.entity_id)}</a></div>` : ""}</td>
+        <td>${this._esc(r.area_name || "")}</td>
+        <td>${this._esc(r.manufacturer)}<br><span class="sub">${this._esc(r.model)}</span></td>
+        <td>${this._esc(r.integration)}</td>
+        ${this._tab === "hidden" ? "" : `<td>${this._esc(this._tab === "printed" ? printedAt : added)}</td>`}
+        <td class="c">${r.printed ? "✔" : ""}</td>
+        <td class="btns">
+          <button data-act="opts" data-id="${id}" class="primary">${r.printed ? "Erneut drucken" : "Label drucken"}</button>
+          <a href="/config/devices/device/${id}">Gerät</a>
+          ${hideBtn}
+        </td>
+      </tr>
+      ${open ? `<tr class="opts"><td colspan="${this._tab === "hidden" ? 7 : 8}">${this._optsHtml(r, id, shown)}</td></tr>` : ""}`;
+  }
+
+  _initJo(r) {
+    const st = (this._cfg && this._cfg.settings) || {};
+    this._jo = {
+      fields: [...(this._data.default_fields || ["name", "area", "qr"])],
+      t_name: "", t_entity: "", t_area: "",
+      font: st.font || "dejavu_sans", orientation: st.orientation || "horizontal",
+      auto_cut: !!st.auto_cut, half_cut: !!st.half_cut, chain: !!st.chain,
+      margin_mm: st.margin_mm ?? 2, trail_mm: st.trail_mm ?? 0, max_len_mm: st.max_len_mm || "",
+      copies: st.copies || 1,
+    };
+    this._joMore = false;
+  }
+
+  _optsHtml(r, id, shown) {
+    const jo = this._jo || {};
+    const st = (this._cfg && this._cfg.settings) || {};
+    const fonts = (this._cfg && this._cfg.fonts) || [];
+    const fl = (k) => (FIELDS.find(([f]) => f === k) || [k, k])[1];
+    const oriL = { horizontal: "Horizontal (Text entlang des Bands)", vertical: "Vertikal (Text quer zum Band)", stacked: "Senkrecht (Buchstaben untereinander)" };
+    const fontL = (fonts.find((f) => f.id === st.font) || {}).label || st.font || "";
+    const defs = (this._data.default_fields || []).map(fl).join(", ");
+    const summary = `${defs} · ${fontL} · ${oriL[st.orientation] || oriL.horizontal} · ${st.copies || 1} ×`;
+    const ck = (k, l) => `<label class="row chk"><input type="checkbox" class="jo" data-k="${k}" ${jo[k] ? "checked" : ""}/> ${l}</label>`;
+    const num = (k, l, min, max, step, ph = "") => `<label class="row">${l}
+        <input type="number" class="jo" data-k="${k}" min="${min}" max="${max}" step="${step}" placeholder="${ph}" value="${this._esc(jo[k] ?? "")}"/></label>`;
+    const more = this._joMore ? `
+      <div class="jomore">
+        <section><h4>Aufs Label</h4>
+          ${FIELDS.map(([k, l]) => {
+            const ph = { name: shown, entity: r.entity_id || "", area: r.area_name || "" }[k];
+            return `<div class="jfrow"><label><input type="checkbox" class="jof" value="${k}" ${(jo.fields || []).includes(k) ? "checked" : ""}/> ${l}</label>${
+              k === "qr" ? "" : `<input class="jo" data-k="t_${k}" placeholder="${this._esc(ph)}" value="${this._esc(jo["t_" + k])}"/>`}</div>`;
+          }).join("")}
+          <div class="sub">Textfeld leer = wird so gedruckt, wie es grau darin steht.</div>
+        </section>
+        <section><h4>Schrift und Ausrichtung</h4>
+          <label class="row">Schriftart <select class="jo" data-k="font">${fonts.map((f) =>
+            `<option value="${this._esc(f.id)}" ${f.id === jo.font ? "selected" : ""}>${this._esc(f.label)}</option>`).join("")}</select></label>
+          <label class="row">Ausrichtung <select class="jo" data-k="orientation">${Object.entries(oriL).map(([k, l]) =>
+            `<option value="${k}" ${k === jo.orientation ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        </section>
+        <section><h4>Schneiden und Band</h4>
+          ${ck("auto_cut", "Automatisch abschneiden")}
+          ${ck("half_cut", "Halbschnitt (Trägerband bleibt ganz)")}
+          ${ck("chain", "Kettendruck (Band sparen, letztes Label nicht abschneiden)")}
+          ${num("margin_mm", "Rand vorn und hinten (mm)", 1, 30, 0.5)}
+          ${num("trail_mm", "Zusätzlicher Rand hinten zum Zentrieren (mm)", 0, 30, 0.5)}
+          ${num("max_len_mm", "Maximale Labellänge (mm)", 0, 1000, 1, "leer = ohne Begrenzung")}
+          ${num("copies", "Kopien pro Druck", 1, 10, 1)}
+        </section>
+        <div class="sub">Vorbelegt mit den Einstellungen. Gilt nur für diesen Druck.</div>
+        <button data-act="printjo" data-id="${id}" class="primary">Mit diesen Optionen drucken</button>
+      </div>` : "";
+    return `
+      ${this._joMore ? "" : `<div class="jostd"><button data-act="print" data-id="${id}" class="primary">Jetzt drucken</button>
+        <span class="sub">Standard: ${this._esc(summary)}</span></div>`}
+      <div style="margin-top:8px"><button data-act="jomore" data-id="${id}" class="flat">${this._joMore ? "Optionen ausblenden ▴" : "Alle Optionen ▾"}</button>
+        <button data-act="close" data-id="${id}" class="flat">Abbrechen</button></div>
+      ${more}`;
+  }
+
+  async _printJo(id) {
+    const jo = this._jo || {};
+    if (!(jo.fields || []).length) { this._msg = "Bitte mindestens ein Feld auswählen."; this._render(); return; }
+    const texts = {};
+    for (const k of ["name", "entity", "area"]) if ((jo["t_" + k] || "").trim()) texts[k] = jo["t_" + k].trim();
+    const opts = {
+      font: jo.font, orientation: jo.orientation, auto_cut: !!jo.auto_cut, half_cut: !!jo.half_cut, chain: !!jo.chain,
+      margin_mm: Number(jo.margin_mm), trail_mm: Number(jo.trail_mm || 0),
+      max_len_mm: jo.max_len_mm === "" ? 0 : Number(jo.max_len_mm),
+    };
+    await this._save(id, true);
+    try {
+      const r = await this._hass.callWS({ type: "ptoucher/print", device_id: id, fields: jo.fields, texts, opts,
+        copies: Math.max(1, Math.min(10, Number(jo.copies) || 1)) });
+      this._msg = `Druckauftrag ${r.job} ist in der Warteschlange.`; this._watchJob(r.job);
+    } catch (e) {
+      this._msg = "Druckauftrag fehlgeschlagen: " + (e.message || e);
+    }
+    this._open = null;
+    await this._load();
+    if (this._tab === "search") await this._runSearch();
+  }
+
+  async _printSelected() {
+    const ids = [...this._sel];
+    if (!ids.length) return;
+    let ok = 0;
+    for (const id of ids) {
+      try { await this._hass.callWS({ type: "ptoucher/print", device_id: id }); ok++; } catch (e) { /* weiter */ }
+    }
+    this._msg = `${ok} von ${ids.length} Labels sind in der Warteschlange.`;
+    this._sel.clear();
+    await this._load();
+    if (this._tab === "search") await this._runSearch();
+  }
+
+  _selBar() {
+    if (!this._sel.size) return "";
+    return `<div class="more"><button data-act="printsel" class="primary">Ausgewählte drucken (${this._sel.size})</button>
+      <button data-act="clearsel" class="flat">Auswahl aufheben</button></div>`;
+  }
+
+  _table(rows, empty) {
+    if (!rows.length) return `<div class="empty">${empty}</div>`;
+    const all = rows.length && rows.every((r) => this._sel.has(r.device_id));
+    return `<table><thead><tr><th class="c"><input type="checkbox" class="selall" ${all ? "checked" : ""} title="Alle auswählen"/></th><th>Name</th><th>Bereich</th><th>Hersteller / Modell</th><th>Integration</th>
+      ${this._tab === "hidden" ? "" : `<th>${this._tab === "printed" ? "Gedruckt am" : "Hinzugefügt"}</th>`}<th>Gedruckt</th><th></th></tr></thead>
+      <tbody>${rows.map((r) => this._rowHtml(r)).join("")}</tbody></table>`;
+  }
+
+  _queueHtml() {
+    const q = (this._data.queue || []).filter((j) => j.status !== "fertig");
+    if (!q.length) return '<div class="empty">Die Warteschlange ist leer.</div>';
+    const failed = q.filter((j) => j.status === "Fehler");
+    for (const id of [...this._qsel]) if (!q.some((j) => j.id === id && j.status !== "druckt")) this._qsel.delete(id);
+    return `<div class="more">
+        <button data-act="retrysel" class="primary" ${this._qsel.size ? "" : "disabled"}>Erneut versuchen${this._qsel.size ? ` (${this._qsel.size})` : ""}</button>
+        <button data-act="clear" class="outline">Warteschlange leeren</button></div>
+      <table><thead><tr><th class="c"><input type="checkbox" class="qselall" title="Alle auswählen" ${q.filter((j) => j.status !== "druckt").every((j) => this._qsel.has(j.id)) && this._qsel.size ? "checked" : ""}/></th><th>Nr.</th><th>Gerät</th><th>Inhalt</th><th>Status</th><th>Zeit</th><th></th></tr></thead><tbody>
+      ${q.slice().reverse().map((j) => `
+        <tr>
+          <td class="c">${j.status !== "druckt" ? `<input type="checkbox" class="qsel" data-job="${j.id}" ${this._qsel.has(j.id) ? "checked" : ""}/>` : ""}</td>
+          <td>${j.id}</td>
+          <td>${this._esc(j.name)}</td>
+          <td>${this._esc(j.lines.join(" · "))}${j.qr ? " · QR" : ""}</td>
+          <td class="st-${this._esc(j.status)}">${this._esc(j.status)}${j.error ? `<div class="sub">${this._esc(j.error)}</div>` : ""}</td>
+          <td>${new Date((j.done || j.created) * 1000).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}</td>
+          <td class="btns">
+            ${j.status === "Fehler" ? `<button data-act="retry" data-job="${j.id}">Erneut</button>` : ""}
+            ${j.status !== "druckt" ? `<button data-act="del" data-job="${j.id}" class="flat">Löschen</button>` : ""}
+          </td>
+        </tr>`).join("")}
+      </tbody></table>`;
+  }
+
+  async _retryMany(ids) {
+    for (const id of ids) await this._hass.callWS({ type: "ptoucher/job", job_id: id, action: "retry" });
+    this._qsel.clear();
+    this._msg = "Erneut in die Warteschlange gestellt.";
+    await this._load();
+  }
+
+  _render() {
+    const d = this._data;
+    const p = d.printer || {};
+    const pending = (d.queue || []).filter((j) => j.status !== "fertig").length;
+    const tabs = [
+      ["new", `Neue Geräte (${d.new.length})`],
+      ["printed", `Gedruckt (${(d.printed || []).length})`],
+      ["search", "Suche"],
+      ["hidden", `Ausgeblendet (${d.hidden.length})`],
+      ["custom", "Eigenes Label"],
+      ["queue", `Warteschlange (${pending})`],
+      ["settings", "Einstellungen"],
+    ];
+    let body = "";
+    if (this._tab === "new") {
+      const shown = d.new.slice(0, this._newLimit);
+      body = this._table(shown, "Keine neuen Geräte.");
+      if (d.new.length > this._newLimit) {
+        body += `<div class="more"><button data-act="more">10 weitere anzeigen</button>
+          <span class="sub">${shown.length} von ${d.new.length}</span></div>`;
+      }
+    }
+    else if (this._tab === "printed") body = this._table(d.printed || [], "Noch keine gedruckten Geräte.");
+    else if (this._tab === "hidden") body = this._table(d.hidden, "Keine ausgeblendeten Geräte.");
+    else if (this._tab === "queue") body = this._queueHtml();
+    else if (this._tab === "settings") body = this._settingsHtml();
+    else if (this._tab === "custom") body = this._customHtml();
+    else body = `<div class="search"><input id="q" placeholder="Name oder Bereich, z. B. Küche" value="${this._esc(this._query)}"/>
+        <button data-act="search" class="primary">Suchen</button></div>
+        ${this._table(this._search, this._query ? "Keine Treffer." : "Suchbegriff eingeben.")}`;
+
+    const dot = p.ok === true ? "ok" : p.ok === false ? "bad" : "unk";
+    const when = p.at ? " (" + new Date(p.at * 1000).toLocaleTimeString("de-DE") + ")" : "";
+
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display:block; padding:16px; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif);
+                color: var(--primary-text-color); background: var(--primary-background-color); min-height:100vh; box-sizing:border-box; }
+        h1 { font-size: 22px; font-weight: 400; margin: 4px 0 8px; }
+        .printer { display:flex; align-items:center; gap:8px; margin-bottom: 10px; color: var(--secondary-text-color); }
+        .dot { width:10px; height:10px; border-radius:50%; background: var(--disabled-text-color, #999); }
+        .dot.ok { background: var(--success-color, #4caf50); } .dot.bad { background: var(--error-color, #db4437); }
+        .tabs { display:flex; gap:4px; margin-bottom: 10px; flex-wrap: wrap; }
+        .tabs button { border-radius: 18px; }
+        .tabs button.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+        .msg { margin: 0 0 10px; color: var(--secondary-text-color); min-height: 1.2em; }
+        .card { background: var(--card-background-color); border-radius: 12px; overflow-x:auto;
+                box-shadow: var(--ha-card-box-shadow, 0 1px 3px rgba(0,0,0,.2)); }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { padding: 8px 10px; border-bottom: 1px solid var(--divider-color); text-align:left; vertical-align: middle; }
+        th { font-weight: 500; color: var(--secondary-text-color); font-size: 13px; }
+        tr.warn td:first-child { border-left: 4px solid var(--warning-color, orange); }
+        tr.opts td { background: var(--secondary-background-color); }
+        tr.opts label { margin-right: 12px; white-space: nowrap; }
+        input, select { font: inherit; padding: 6px; border-radius: 6px; border: 1px solid var(--divider-color);
+                        background: var(--primary-background-color); color: var(--primary-text-color); }
+        input.name, select { min-width: 160px; }
+        .savebar { display:flex; gap:10px; align-items:center; margin:8px 0; }
+        .unsaved { color: var(--warning-color, #db8b00); font-weight: 500; }
+        .jostd { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+        .jomore { display:flex; flex-wrap:wrap; gap:16px; margin-top:10px; align-items:flex-start; }
+        .jomore section { flex:1; min-width:260px; }
+        .jomore h4 { margin:4px 0 6px; }
+        tr.opts .jomore label.row { display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:normal; margin:4px 0; }
+        .jomore input.jo:not([type]) { width:100%; box-sizing:border-box; margin:3px 0; }
+        tr.opts .jomore label.row.chk { justify-content:flex-start; }
+        .jfrow { display:flex; align-items:center; gap:10px; margin:4px 0; }
+        .jfrow label { flex:0 0 130px; white-space:nowrap; }
+        .jfrow input.jo { flex:1; margin:0; }
+        .jomore > .sub, .jomore > button { flex-basis:100%; }
+        .txts { margin: 8px 0; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+        .txts input { min-width: 140px; }
+        .search { display:flex; gap:8px; padding: 12px; }
+        .search input { flex: 1; }
+        .hint { font-size: 12px; color: var(--warning-color, orange); margin-top: 2px; }
+        .sub { font-size: 12px; color: var(--secondary-text-color); }
+        .c { text-align:center; }
+        .btns { white-space: nowrap; }
+        .st-Fehler { color: var(--error-color, #db4437); } .st-fertig { color: var(--success-color, #4caf50); }
+        button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--divider-color);
+                 background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; margin-right: 4px; }
+        button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+        button.flat { border: none; background: none; color: var(--secondary-text-color); }
+        button.outline { background: none; color: var(--primary-color); border: 1px solid var(--primary-color); font-weight: 500; }
+        a { color: var(--primary-color); margin-right: 6px; }
+        .more { padding: 10px; display:flex; gap:10px; align-items:center; }
+        .empty { padding: 24px; color: var(--secondary-text-color); }
+        .settings { padding: 8px 16px 16px; }
+        .settings section { margin: 8px 0 18px; }
+        .settings h3 { font-size: 15px; font-weight: 500; margin: 10px 0 8px; }
+        label.row { display:flex; align-items:center; gap:8px; margin: 6px 0; }
+        label.row input[type=number] { width: 80px; }
+        input.wide { flex: 1; max-width: 420px; }
+        .fontsel { position: relative; display:inline-block; min-width: 320px; }
+        .fontbtn { display:flex; flex-direction:column; align-items:flex-start; width:100%; padding: 8px 12px; }
+        .fs { font-size: 22px; line-height: 1.3; }
+        .fontlist { position:absolute; z-index:5; left:0; right:0; top:100%; margin-top:4px; max-height: 360px; overflow-y:auto;
+                    background: var(--card-background-color); border:1px solid var(--divider-color); border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+        .fontopt { padding: 8px 12px; cursor:pointer; display:flex; flex-direction:column; border-bottom:1px solid var(--divider-color); }
+        .fontopt:hover { background: var(--secondary-background-color); }
+        .fontopt.on { border-left: 4px solid var(--primary-color); }
+        img.preview { display:block; margin-top:6px; max-width:100%; background:#fff; border:1px solid var(--divider-color);
+                      border-radius:4px; padding:6px; image-rendering: pixelated; }
+        .note { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--primary-color); background: var(--secondary-background-color); font-size: 0.9em; }
+</style>
+      <h1>P-Touch</h1>
+      <div class="printer"><span class="dot ${dot}"></span>
+        <span>${this._esc(p.name || "Drucker")}: ${this._esc(p.text || "")}${this._esc(when)}</span>
+        <button data-act="check" class="outline">⟳ Status prüfen</button></div>
+      <div class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${this._tab === k ? "on" : ""}">${l}</button>`).join("")}</div>
+      <div class="msg">${this._esc(this._msg)}</div>
+      <div class="card">${["new", "printed", "search", "hidden"].includes(this._tab) ? this._selBar() : ""}${body}</div>`;
+
+    const root = this.shadowRoot;
+    if (this._en()) translateTree(root);
+    root.querySelectorAll("button[data-tab]").forEach((b) => b.addEventListener("click", () => {
+      if (this._tab === "settings" && Object.keys(this._draft || {}).length && b.dataset.tab !== "settings"
+          && !confirm(tr("Ungespeicherte Änderungen verwerfen?"))) return;
+      this._draft = {};
+      this._tab = b.dataset.tab; this._open = null; this._msg = ""; this._fontOpen = false;
+      if (this._tab === "settings" || (this._tab === "custom" && !this._cfg)) this._loadSettings(); else this._render();
+    }));
+    root.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener("click", async () => {
+      const id = b.dataset.id, job = Number(b.dataset.job);
+      switch (b.dataset.act) {
+        case "save": await this._save(id); await this._load(); if (this._tab === "search") await this._runSearch(); break;
+        case "opts":
+          if (!this._cfg) { try { this._cfg = await this._hass.callWS({ type: "ptoucher/settings" }); } catch (e) { /* ohne */ } }
+          this._open = id; this._initJo(); this._render(); break;
+        case "jomore": this._joMore = !this._joMore; this._render(); break;
+        case "printjo": await this._printJo(id); break;
+        case "savesettings": await this._saveSettings(); break;
+        case "close": this._open = null; this._render(); break;
+        case "print": await this._print(id); break;
+        case "hide": await this._hide(id, true); break;
+        case "unhide": await this._hide(id, false); break;
+        case "retry": await this._job(job, "retry"); break;
+        case "retrysel": await this._retryMany([...this._qsel]); break;
+        case "del": await this._job(job, "delete"); break;
+        case "check": await this._check(); break;
+        case "more": this._newLimit += 10; this._render(); break;
+        case "reprint": this._readCustom(); this._readCable(); await this._job(job, "reprint"); if (this._tab === "custom") this._msg = "Erneut in die Warteschlange gestellt."; this._render(); break;
+        case "clear":
+          if (confirm(tr("Alle offenen Aufträge aus der Warteschlange löschen?"))) {
+            await this._hass.callWS({ type: "ptoucher/job", action: "clear" });
+            await this._load();
+          }
+          break;
+        case "search": await this._runSearch(); break;
+        case "cprev": await this._customPreview(); break;
+        case "cprint": await this._customPrint(); break;
+        case "kprev": await this._cablePreview(); break;
+        case "kprint": await this._cablePrint(); break;
+        case "printsel": await this._printSelected(); break;
+        case "clearsel": this._sel.clear(); this._render(); break;
+        case "fonttoggle": this._fontOpen = !this._fontOpen; this._render(); break;
+      }
+    }));
+    root.querySelectorAll("a[data-ent]").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      this.dispatchEvent(new CustomEvent("hass-more-info", {
+        detail: { entityId: a.dataset.ent }, bubbles: true, composed: true,
+      }));
+    }));
+    root.querySelectorAll("input.name[data-id]").forEach((el) => el.addEventListener("change", async () => {
+      await this._save(el.dataset.id);
+      await this._load();
+      if (this._tab === "search") await this._runSearch();
+    }));
+    root.querySelectorAll("input.qsel").forEach((c) => c.addEventListener("change", () => {
+      const id = Number(c.dataset.job);
+      if (c.checked) this._qsel.add(id); else this._qsel.delete(id);
+      this._render();
+    }));
+    root.querySelectorAll("input.qselall").forEach((c) => c.addEventListener("change", () => {
+      root.querySelectorAll("input.qsel").forEach((x) => { const id = Number(x.dataset.job); if (c.checked) this._qsel.add(id); else this._qsel.delete(id); });
+      this._render();
+    }));
+    root.querySelectorAll("input.sel").forEach((c) => c.addEventListener("change", () => {
+      if (c.checked) this._sel.add(c.dataset.id); else this._sel.delete(c.dataset.id);
+      this._render();
+    }));
+    root.querySelectorAll("input.selall").forEach((c) => c.addEventListener("change", () => {
+      root.querySelectorAll("input.sel").forEach((x) => { if (c.checked) this._sel.add(x.dataset.id); else this._sel.delete(x.dataset.id); });
+      this._render();
+    }));
+    root.querySelectorAll("input.curl").forEach((c) => c.addEventListener("change", () => this._stage("custom_url", c.value.trim())));
+    root.querySelectorAll("select[data-setsel]").forEach((c) => c.addEventListener("change", () => this._stage(c.dataset.setsel, c.value)));
+    root.querySelectorAll(".fontopt").forEach((o) => o.addEventListener("click", async () => {
+      this._fontOpen = false;
+      this._stage("font", o.dataset.font);
+    }));
+    root.querySelectorAll("input[data-set]").forEach((c) => c.addEventListener("change", () => this._stage(c.dataset.set, c.checked)));
+    root.querySelectorAll("input[data-num]").forEach((c) => c.addEventListener("change", () =>
+      this._stage(c.dataset.num, c.dataset.num === "max_len_mm" && c.value === "" ? 0 : Number(c.value))));
+    root.querySelectorAll("input[data-field]").forEach((c) => c.addEventListener("change", () => {
+      const f = [...root.querySelectorAll("input[data-field]")].filter((x) => x.checked).map((x) => x.value);
+      if (!f.length) { c.checked = true; this._msg = "Mindestens ein Feld muss aktiv bleiben."; this._render(); return; }
+      this._stage("default_fields", f);
+    }));
+    root.querySelectorAll(".jo").forEach((el) => el.addEventListener(el.tagName === "INPUT" && el.type !== "checkbox" ? "input" : "change", () => {
+      if (!this._jo) return;
+      this._jo[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value;
+    }));
+    root.querySelectorAll(".jof").forEach((el) => el.addEventListener("change", () => {
+      if (!this._jo) return;
+      this._jo.fields = [...root.querySelectorAll(".jof")].filter((x) => x.checked).map((x) => x.value);
+    }));
+    const q = root.querySelector("#q");
+    if (q) q.addEventListener("keydown", (e) => { if (e.key === "Enter") this._runSearch(); });
+  }
+}
+if (!customElements.get("ptoucher-panel")) customElements.define("ptoucher-panel", PtouchLabelPanel);

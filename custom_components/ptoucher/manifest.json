@@ -1,0 +1,26 @@
+{
+  "domain": "ptoucher",
+  "name": "P-Toucher",
+  "after_dependencies": [
+    "bluetooth",
+    "mobile_app",
+    "notify",
+    "persistent_notification",
+    "zeroconf"
+  ],
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/thommicom/ptoucher",
+  "iot_class": "local_polling",
+  "requirements": [
+    "segno==1.6.1"
+  ],
+  "single_config_entry": true,
+  "version": "0.6.5",
+  "dependencies": [
+    "http",
+    "frontend",
+    "panel_custom",
+    "websocket_api"
+  ]
+}

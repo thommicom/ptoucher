@@ -1,0 +1,308 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "P-Touch: Sprache",
+        "description": "Erkannte Sprache: {detected}. Diese verwenden oder unten eine andere wählen.",
+        "data": {
+          "language": "Sprache"
+        }
+      },
+      "adapter": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "data": {
+          "adapter": "Bluetooth-Adapter"
+        }
+      },
+      "confirm_adapter": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "data": {
+          "accept": "Ja, für den Drucker nehmen"
+        }
+      },
+      "pair": {
+        "title": "{_t}",
+        "description": "{_d}"
+      },
+      "source": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "menu_options": {
+          "adapter": "Bluetooth-Drucker suchen",
+          "luck": "Auf gut Glück (WLAN, USB, Home Assistant)"
+        }
+      },
+      "luck": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "data": {
+          "device": "Gefundener Drucker",
+          "host": "Oder Adresse (z. B. 192.168.1.50 oder usb:/dev/usb/lp0)"
+        }
+      },
+      "not_found": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "menu_options": {
+          "pair": "Erneut suchen",
+          "cancel_setup": "Einrichtung abbrechen"
+        }
+      },
+      "select_printer": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "data": {
+          "printer": "Drucker"
+        }
+      },
+      "check": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "data": {
+          "skip": "Trotzdem weiter (später prüfen)"
+        }
+      },
+      "manual": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "data": {
+          "adapter": "Adresse des Bluetooth-Adapters",
+          "printer_mac": "Adresse des Druckers"
+        }
+      },
+      "settings": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "data": {
+          "url_mode": "Adresse im QR-Code",
+          "custom_url": "Eigene Adresse",
+          "base_url": "Adresse für den QR-Code",
+          "notify_targets": "Wer soll bei neuen Geräten gefragt werden?",
+          "default_fields": "Was soll standardmäßig aufs Label?",
+          "ask_on_new": "Bei neuen Geräten nachfragen",
+          "show_sidebar": "Eintrag P-Touch in der Seitenleiste anzeigen",
+          "font": "Schriftart"
+        },
+        "data_description": {
+          "font": "Schrift für die Labels (Vorschau unter P-Touch → Einstellungen)",
+          "custom_url": "Nur bei „Eigene Adresse“. Vorgefüllt mit der externen Adresse von Home Assistant."
+        }
+      }
+    },
+    "error": {
+      "scan_failed": "Die Suche konnte nicht gestartet werden.",
+      "not_found": "Kein P-Touch gefunden. Eingeschaltet und blinkt die Bluetooth-Anzeige?",
+      "pair_failed": "Koppeln hat nicht geklappt. Bluetooth-Taste erneut lange drücken und nochmal versuchen.",
+      "cannot_connect": "Gekoppelt, aber gerade nicht erreichbar. Ist der Drucker eingeschaltet?"
+    },
+    "abort": {
+      "cancelled": "Einrichtung abgebrochen.",
+      "single_instance_allowed": "Der P-Touch ist schon eingerichtet.",
+      "no_adapter": "Kein Bluetooth-Adapter gefunden.",
+      "declined": "Dann ist die Einrichtung hier leider nicht möglich."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "P-Touch Einstellungen",
+        "data": {
+          "url_mode": "Adresse im QR-Code",
+          "custom_url": "Eigene Adresse",
+          "base_url": "Adresse für den QR-Code",
+          "notify_targets": "Wer soll bei neuen Geräten gefragt werden?",
+          "default_fields": "Was soll standardmäßig aufs Label?",
+          "ask_on_new": "Bei neuen Geräten nachfragen",
+          "show_sidebar": "Eintrag P-Touch in der Seitenleiste anzeigen",
+          "font": "Schriftart",
+          "adapter": "Adresse des Bluetooth-Adapters",
+          "printer_mac": "Adresse des Druckers"
+        },
+        "data_description": {
+          "font": "Schrift für die Labels (Vorschau unter P-Touch → Einstellungen)",
+          "custom_url": "Nur bei „Eigene Adresse“. Vorgefüllt mit der externen Adresse von Home Assistant."
+        }
+      }
+    }
+  },
+  "services": {
+    "print_device": {
+      "name": "Label für Gerät drucken",
+      "description": "Legt einen Druckauftrag für ein Gerät in die Warteschlange.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Das Gerät"
+        },
+        "fields": {
+          "name": "Inhalt",
+          "description": "name, entity, area, qr"
+        }
+      }
+    },
+    "print_last": {
+      "name": "Letztes neues Gerät drucken",
+      "description": "Druckt das Label des zuletzt erkannten Geräts."
+    },
+    "print_text": {
+      "name": "Eigenen Text drucken",
+      "description": "Druckt bis zu drei Zeilen, optional mit QR-Code – z. B. aus Automationen oder Skripten.",
+      "fields": {
+        "line1": {
+          "name": "Zeile 1",
+          "description": ""
+        },
+        "line2": {
+          "name": "Zeile 2",
+          "description": ""
+        },
+        "line3": {
+          "name": "Zeile 3",
+          "description": ""
+        },
+        "qr": {
+          "name": "QR-Inhalt",
+          "description": "Leer = kein QR-Code."
+        },
+        "copies": {
+          "name": "Kopien",
+          "description": "Leer = Wert aus den Einstellungen."
+        }
+      }
+    },
+    "print_cable": {
+      "name": "Kabellabel drucken",
+      "description": "Druckt ein Kabellabel als Fahne oder zum Umwickeln.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": ""
+        },
+        "diameter": {
+          "name": "Kabeldurchmesser",
+          "description": "mm"
+        },
+        "type": {
+          "name": "Art",
+          "description": ""
+        },
+        "copies": {
+          "name": "Kopien",
+          "description": "Leer = Wert aus den Einstellungen."
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "print_last": {
+        "name": "Letztes neues Gerät drucken"
+      },
+      "check": {
+        "name": "Status prüfen"
+      },
+      "test": {
+        "name": "Testlabel drucken"
+      }
+    },
+    "number": {
+      "margin_mm": {
+        "name": "Rand vorne und hinten"
+      },
+      "trail_mm": {
+        "name": "Zusätzlicher Rand hinten (Zentrieren)"
+      },
+      "copies": {
+        "name": "Kopien pro Auftrag"
+      }
+    },
+    "switch": {
+      "auto_cut": {
+        "name": "Automatisch abschneiden"
+      },
+      "half_cut": {
+        "name": "Halbschnitt"
+      },
+      "chain": {
+        "name": "Kettendruck (Band sparen)"
+      },
+      "ask_on_new": {
+        "name": "Bei neuen Geräten nachfragen"
+      },
+      "show_sidebar": {
+        "name": "In der Seitenleiste anzeigen"
+      },
+      "field_name": {
+        "name": "Label: Gerätename"
+      },
+      "field_entity": {
+        "name": "Label: Entitäts-ID"
+      },
+      "field_area": {
+        "name": "Label: Bereich"
+      },
+      "field_qr": {
+        "name": "Label: QR-Code"
+      }
+    },
+    "sensor": {
+      "tape": {
+        "name": "Bandbreite"
+      },
+      "queue": {
+        "name": "Aufträge in der Warteschlange"
+      },
+      "last_print": {
+        "name": "Letzter Druck"
+      },
+      "status": {
+        "name": "Druckerstatus",
+        "state": {
+          "ready": "bereit",
+          "error": "Fehler",
+          "unknown": "unbekannt"
+        }
+      }
+    },
+    "select": {
+      "font": {
+        "name": "Schriftart"
+      },
+      "orientation": {
+        "name": "Ausrichtung",
+        "state": {
+          "horizontal": "Horizontal (Text entlang des Bands)",
+          "vertical": "Vertikal (Text quer zum Band)",
+          "stacked": "Senkrecht (Buchstaben untereinander)"
+        }
+      },
+      "language": {
+        "name": "Sprache",
+        "state": {
+          "auto": "Automatisch (Home Assistant)",
+          "de": "Deutsch",
+          "en": "English",
+          "fr": "Français",
+          "es": "Español",
+          "it": "Italiano"
+        }
+      }
+    }
+  },
+  "selector": {
+    "url_mode": {
+      "options": {
+        "internal": "Interne Adresse von Home Assistant (Standard)",
+        "custom": "Eigene Adresse"
+      }
+    },
+    "cable_type": {
+      "options": {
+        "flag": "Fahne",
+        "wrap": "Umwickeln"
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+print_device:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+    fields:
+      required: false
+      selector:
+        select:
+          multiple: true
+          options:
+            - name
+            - entity
+            - area
+            - qr
+print_last:
+print_text:
+  fields:
+    line1:
+      required: false
+      selector:
+        text:
+    line2:
+      required: false
+      selector:
+        text:
+    line3:
+      required: false
+      selector:
+        text:
+    qr:
+      required: false
+      selector:
+        text:
+    copies:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 20
+print_cable:
+  fields:
+    text:
+      required: true
+      selector:
+        text:
+    diameter:
+      required: false
+      default: 6
+      selector:
+        number:
+          min: 1
+          max: 60
+          step: 0.5
+          unit_of_measurement: mm
+    type:
+      required: false
+      default: flag
+      selector:
+        select:
+          translation_key: cable_type
+          options:
+            - flag
+            - wrap
+    copies:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 20
