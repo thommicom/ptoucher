@@ -227,14 +227,15 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     # 1c) Auf gut Glueck: Netzwerk, USB, schon in Home Assistant
     async def async_step_luck(self, user_input=None):
-        from .transport import usb_candidates
+        from .transport import usb_candidates, usb_product
         self._unsuitable = set()
         errors = {}
         found = self._ha_printers()
         for k, v in (await self._mdns_printers()).items():
             found.setdefault(k, v)
         for k in usb_candidates():
-            found.setdefault(k, f"USB {k[4:]}")
+            prod = usb_product(k)
+            found.setdefault(k, f"{prod} (USB {k[4:]})" if prod else f"USB {k[4:]}")
         if user_input is not None and user_input.get("device") == "__rescan__":
             user_input = None
         if user_input is not None and user_input.get("device") == "browser":
@@ -251,7 +252,8 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "unsuitable"
             elif target:
                 self._adapter = {"address": "", "hci": "", "path": ""}
-                self._printer = {"address": target, "name": found.get(target, "P-Touch").split(" (")[0], "path": ""}
+                nm = found.get(target, "P-Touch").split(" (")[0]
+                self._printer = {"address": target, "name": "P-Touch" if nm.startswith("USB ") else nm, "path": ""}
                 return await self.async_step_check()
         schema = {}
         T = TXT[_lg(self.hass, self._lang)]
@@ -553,7 +555,7 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         entry = self._get_entry() if isinstance(self, config_entries.ConfigSubentryFlow) else None
         taken = [s.title for s in entry.subentries.values()] if entry else []
         return {"mac": mac, "adapter": (self._adapter or {}).get("address", ""),
-                "name": printer_title(mac, taken)}
+                "name": printer_title(self._printer.get("name"), mac, taken)}
 
     # 5) Meldungen, QR-Adresse, Felder
     async def async_step_settings(self, user_input=None):

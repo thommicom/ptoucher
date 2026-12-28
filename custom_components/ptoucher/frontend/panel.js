@@ -440,7 +440,7 @@ class PtouchLabelPanel extends HTMLElement {
       await dev.transferOut(ep.out, init);
       const st = await this._usbRead(dev, ep.inp, 8000, () => true);
       if (!st) throw new Error("Drucker antwortet nicht");
-      await report({ status: this._b64(st) });
+      await report({ status: this._b64(st), product: dev.productName || "" });
       this._msg = "";
     } catch (e) {
       const busy = /claim|access|denied|busy|security/i.test(String(e && e.message));

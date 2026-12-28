@@ -86,6 +86,21 @@ def open_transport(target: str, adapter: str = ""):
     return sock
 
 
+def usb_product(target: str) -> str:
+    """Produktname eines USB-Druckers aus sysfs (z. B. „PT-P710BT“), sonst leer."""
+    try:
+        dev = os.path.basename(target.split(":", 1)[1])
+        path = os.path.realpath(f"/sys/class/usbmisc/{dev}/device")
+        for p in (path, os.path.dirname(path)):
+            f = os.path.join(p, "product")
+            if os.path.exists(f):
+                with open(f, encoding="utf-8", errors="ignore") as fh:
+                    return fh.read().strip()
+    except (OSError, IndexError):
+        pass
+    return ""
+
+
 def usb_candidates() -> list[str]:
     """Vorhandene USB-Druckergeraete."""
     base = "/dev/usb"

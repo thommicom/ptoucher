@@ -94,21 +94,28 @@ def printer_kind(mac: str) -> str:
 KIND_LABEL = {"bt": "Bluetooth", "browser": "Browser", "usb": "USB-Server", "tcp": "WLAN"}
 
 
-def printer_title(mac: str, taken: list[str] | tuple = ()) -> str:
-    """Einheitlicher Druckername mit Anschlussart: „P-Touch (Bluetooth 1)“, „P-Touch (Browser)“,
-    „P-Touch (USB-Server)“. Bluetooth wird immer durchgezaehlt, die anderen erst ab dem zweiten."""
+def _base_name(name: str) -> str:
+    base = str(name or "").strip()
+    m = re.fullmatch(r"(.*?)\s*\((?:%s)(?: \d+)?\)" % "|".join(re.escape(v) for v in KIND_LABEL.values()), base)
+    return (m.group(1) if m else base).strip() or "P-Touch"
+
+
+def printer_title(name: str, mac: str, taken: list[str] | tuple = ()) -> str:
+    """Geraetename mit Anschlussart dahinter, z. B. „PT-P710BT3643 (Bluetooth)“ oder „PT-P710BT (Browser)“.
+    Gibt es den Namen schon, wird durchgezaehlt („… (Browser 2)“)."""
     lab = KIND_LABEL[printer_kind(mac)]
-    if lab == "Bluetooth" or f"P-Touch ({lab})" in taken:
-        n = 1 if lab == "Bluetooth" else 2
-        while f"P-Touch ({lab} {n})" in taken:
-            n += 1
-        return f"P-Touch ({lab} {n})"
-    return f"P-Touch ({lab})"
+    base = _base_name(name)
+    title = f"{base} ({lab})"
+    n = 2
+    while title in taken:
+        title = f"{base} ({lab} {n})"
+        n += 1
+    return title
 
 
 def title_fits(title: str, mac: str) -> bool:
     lab = KIND_LABEL[printer_kind(mac)]
-    return bool(re.fullmatch(rf"P-Touch \({re.escape(lab)}( \d+)?\)", str(title or "")))
+    return bool(re.fullmatch(rf".+ \({re.escape(lab)}( \d+)?\)", str(title or "")))
 
 
 def _is_bt_mac(mac: str) -> bool:
@@ -368,6 +375,21 @@ class LabelManager:
             out.append({"id": sid, "name": sub.title or d.get("name") or "P-Touch", "mac": mac,
                         "adapter": str(d.get("adapter") or ""), "kind": printer_kind(mac)})
         return out
+
+    def rename_printer(self, pid: str, product: str) -> None:
+        """Browser kennt jetzt den echten Geraetenamen: im Druckernamen nachtragen."""
+        sub = self.entry.subentries.get(pid)
+        product = re.sub(r"[^\w .\-]", "", str(product or "")).strip()[:40]
+        if sub is None or not product:
+            return
+        if _base_name(sub.title) == product:
+            return
+        taken = [s.title for k, s in self.entry.subentries.items() if k != pid]
+        want = printer_title(product, sub.data.get("mac"), taken)
+        self.hass.config_entries.async_update_subentry(self.entry, sub, title=want, data={**sub.data, "name": want})
+        dev = dr.async_get(self.hass).async_get_device(identifiers={(DOMAIN, f"{self.entry.entry_id}_{pid}")})
+        if dev:
+            dr.async_get(self.hass).async_update_device(dev.id, name=want)
 
     def printer_ids(self) -> list[str]:
         return [p["id"] for p in self.printers()]
@@ -956,6 +978,7 @@ def ws_job(hass, connection, msg):
 @websocket_api.websocket_command({
     vol.Required("type"): "ptoucher/browser_status",
     vol.Optional("printer", default=""): str,
+    vol.Optional("product", default=""): str,
     vol.Optional("status", default=""): str,
     vol.Optional("error", default=""): str,
 })
@@ -977,6 +1000,8 @@ def ws_browser_status(hass, connection, msg):
         targets = [msg["printer"]] if msg["printer"] else [p["id"] for p in mgr.printers() if p["kind"] == "browser"]
         for pid in targets:
             mgr.set_state(pid, st)
+            if msg["product"] and not msg["error"]:
+                mgr.rename_printer(pid, msg["product"])
         mgr.notify()
         connection.send_result(msg["id"], {"printer": st})
 
@@ -1240,7 +1265,7 @@ def _migrate_printer(hass: HomeAssistant, entry: ConfigEntry) -> None:
     for sub in subs:
         if title_fits(sub.title, sub.data.get("mac")):
             continue
-        want = printer_title(sub.data.get("mac"), taken)
+        want = printer_title(sub.data.get("name") or sub.title, sub.data.get("mac"), taken)
         taken.append(want)
         hass.config_entries.async_update_subentry(entry, sub, title=want, data={**sub.data, "name": want})
     if subs:
@@ -1250,7 +1275,7 @@ def _migrate_printer(hass: HomeAssistant, entry: ConfigEntry) -> None:
         return
     from types import MappingProxyType
     from homeassistant.config_entries import ConfigSubentry
-    name = printer_title(mac)
+    name = printer_title(entry.options.get(CONF_PRINTER_NAME) or "P-Touch", mac)
     hass.config_entries.async_add_subentry(entry, ConfigSubentry(
         data=MappingProxyType({"mac": mac, "adapter": str(entry.options.get(CONF_ADAPTER) or ""), "name": name}),
         subentry_type=SUBENTRY_PRINTER, title=name, unique_id=mac,
