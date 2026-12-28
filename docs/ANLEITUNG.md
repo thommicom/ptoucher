@@ -108,8 +108,12 @@ Die Suche startet schon beim Tippen. Mit den Haken darunter legst du fest, worin
 
 ![Eigenes Label](img/06_custom.png)
 
-- **Eigenes Label** – bis zu drei Zeilen freier Text, auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. Die **Ausrichtung** wählst du direkt darunter. **Vorschau** zeigt das Label vorher.
+- **Eigenes Label** – bis zu drei Zeilen freier Text, auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. **Vorschau** zeigt das Label vorher.
 - **Kabellabel** – *Fahne*: der Text steht an beiden Enden, die Mitte kommt ums Kabel und die Enden werden zusammengeklebt. *Umwickeln*: der Text wiederholt sich, das Label wird ums Kabel gewickelt. Dazu den Kabeldurchmesser eintragen. Auf Wunsch kommt neben den Text ein kleiner QR-Code, zum Beispiel mit dem Zielport.
+- **Druckoptionen** – eingeklappt darunter: Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien für diesen Druck. Vorbelegt mit den Einstellungen. Die Vorschau zeigt genau das, was gedruckt wird.
+- **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder.
+
+**Rahmen:** dünne, dicke oder doppelte Linie, abgerundete Ecken, gestrichelt, gepunktet oder nur Eckwinkel. Den Standard legst du in den Einstellungen unter *Aussehen → Rahmen* fest; bei jedem einzelnen Druck lässt er sich in den Optionen ändern.
 
 ## 9. Einstellungen
 

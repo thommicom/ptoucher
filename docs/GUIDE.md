@@ -108,8 +108,12 @@ The search starts while you type. The tick boxes below choose where to look: dev
 
 ![Custom label](img/06_custom.png)
 
-- **Custom label** – up to three lines of free text, optionally with a QR code, e.g. a web address or your Wi-Fi details. Pick the **orientation** right below. **Preview** shows the label first.
+- **Custom label** – up to three lines of free text, optionally with a QR code, e.g. a web address or your Wi-Fi details. **Preview** shows the label first.
 - **Cable label** – *Flag*: the text sits at both ends, the middle goes around the cable and the ends are stuck together. *Wrap*: the text repeats and the label is wrapped around the cable. Enter the cable diameter. Optionally a small QR code goes next to the text, e.g. with the target port.
+- **Print options** – collapsed below: printer, font, orientation, **frame**, cutting, margins and copies for this print. Prefilled from the settings. The preview shows exactly what will be printed.
+- **History** – every custom label you print stays here until you delete it. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing.
+
+**Frames:** thin, thick or double line, rounded corners, dashed, dotted or corner marks only. Set the default in the settings under *Appearance → Frame*; it can be changed for every single print in the options.
 
 ## 9. Settings
 

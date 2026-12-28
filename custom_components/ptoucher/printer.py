@@ -275,7 +275,52 @@ def max_content_dots(settings: dict | None) -> int:
     return max(round(5 * DOTS_MM), round(rest * DOTS_MM))
 
 
-def render_job(lines, url, height=70, font=None, orientation="horizontal", cable=None):
+# Rahmen: (Innenabstand in Druckpunkten bei 70 Punkten Bandhoehe)
+FRAME_PAD = {"thin": 6, "thick": 8, "double": 9, "round": 8, "dashed": 7, "dotted": 7, "corners": 7}
+
+
+def add_frame(lines, url, height, font, orientation, frame):
+    """Label mit Rahmen: Inhalt etwas kleiner, Rahmen ueber die volle Bandhoehe."""
+    k = height / 70
+    pad = max(3, round(FRAME_PAD[frame] * k))
+    inner = render_any(lines, url, height - 2 * pad, font, orientation).convert("L")
+    w = inner.width + 2 * pad + max(2, round(4 * k))
+    img = Image.new("L", (w, height), 255)
+    img.paste(inner, ((w - inner.width) // 2, pad))
+    d = ImageDraw.Draw(img)
+    lw = max(1, round({"thick": 3.5, "double": 1.2}.get(frame, 1.8) * k))
+    box = (0, 0, w - 1, height - 1)
+    if frame in ("thin", "thick"):
+        d.rectangle(box, outline=0, width=lw)
+    elif frame == "double":
+        d.rectangle(box, outline=0, width=lw)
+        g = lw + max(1, round(2 * k))
+        d.rectangle((g, g, w - 1 - g, height - 1 - g), outline=0, width=lw)
+    elif frame == "round":
+        d.rounded_rectangle(box, radius=max(4, round(10 * k)), outline=0, width=lw)
+    elif frame in ("dashed", "dotted"):
+        on, off = (max(3, round(6 * k)), max(2, round(4 * k))) if frame == "dashed" else (lw, max(2, round(3 * k)))
+        def seg(x0, y0, x1, y1):
+            length = max(abs(x1 - x0), abs(y1 - y0))
+            pos = 0
+            while pos < length:
+                e = min(pos + on, length)
+                if x0 == x1:
+                    d.rectangle((x0, y0 + pos, x0 + lw - 1, y0 + e - 1), fill=0)
+                else:
+                    d.rectangle((x0 + pos, y0, x0 + e - 1, y0 + lw - 1), fill=0)
+                pos = e + off
+        seg(0, 0, w, 0); seg(0, height - lw, w, height - lw)
+        seg(0, 0, 0, height); seg(w - lw, 0, w - lw, height)
+    elif frame == "corners":
+        c = max(6, round(14 * k))
+        for x, y, dx, dy in ((0, 0, 1, 1), (w - 1, 0, -1, 1), (0, height - 1, 1, -1), (w - 1, height - 1, -1, -1)):
+            d.line((x, y, x + dx * c, y), fill=0, width=lw)
+            d.line((x, y, x, y + dy * c), fill=0, width=lw)
+    return img
+
+
+def render_job(lines, url, height=70, font=None, orientation="horizontal", cable=None, frame=None):
     if font == "system":
         # Die eingebaute Pillow-Schrift kennt nur einfache Buchstaben (keine Umlaute wie ä, ö, ü, ß):
         # dann die mitgelieferte schmale DejaVu nehmen, die sieht ähnlich aus.
@@ -285,6 +330,8 @@ def render_job(lines, url, height=70, font=None, orientation="horizontal", cable
     if cable:
         return render_cable(cable.get("text", ""), height, font,
                             cable.get("diameter", 6.0), cable.get("kind", "flag"), cable.get("qr") or None)
+    if frame in FRAME_PAD:
+        return add_frame(lines, url, height, font, orientation, frame)
     return render_any(lines, url, height, font, orientation)
 
 
@@ -394,7 +441,7 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
         raise PrinterError(f"unbekannte Bandbreite {width_mm} mm")
     offset, pins = TAB[width_mm]
     s = settings or {}
-    img = render_job(lines, url, pins, s.get("font"), s.get("orientation") or "horizontal", cable)
+    img = render_job(lines, url, pins, s.get("font"), s.get("orientation") or "horizontal", cable, s.get("frame"))
     if not cable:
         img = fit_length(img, max_content_dots(settings), pins)
     # Zusaetzlicher Leerraum am Ende, um den festen Vorlauf vorne auszugleichen
@@ -511,7 +558,7 @@ def render_preview(lines: list[str], url: str | None, font: str | None,
     """PNG-Vorschau eines Labels (fuer die Einstellungsseite)."""
     import io
 
-    img = render_job(lines, url, height, font, orientation, cable)
+    img = render_job(lines, url, height, font, orientation, cable, (settings or {}).get("frame"))
     if not cable:
         img = fit_length(img, max_content_dots(settings), height)
     img = img.convert("L")

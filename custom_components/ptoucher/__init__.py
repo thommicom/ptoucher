@@ -35,6 +35,7 @@ from .const import (
     CONF_SHOW_SIDEBAR,
     DEFAULTS,
     DOMAIN,
+    FRAME_KEYS,
     FIELD_AREA,
     FIELD_ENTITY,
     FIELD_NAME,
@@ -147,6 +148,8 @@ class LabelManager:
         self._lock = asyncio.Lock()
         self._unsubs = []
         self.queue: list[dict] = []
+        # Verlauf eigener Labels (freie Zeilen + QR): bleibt, bis man ihn loescht
+        self.custom: list[dict] = []
         self._job_no = 0
         self._wake = asyncio.Event()
         self.states: dict[str, dict] = {}
@@ -197,6 +200,7 @@ class LabelManager:
         await self._store.async_save({
             "devices": self.devices,
             "queue": self.queue,
+            "custom": self.custom,
             "job_no": self._job_no,
         })
 
@@ -218,6 +222,13 @@ class LabelManager:
         else:
             self.devices = data.get("devices", {})
             self.queue = data.get("queue", [])
+            self.custom = data.get("custom", [])
+            if "custom" not in data:
+                # erste Fassung mit Verlauf: bisher gedruckte eigene Labels aus der Warteschlange uebernehmen
+                for j in self.queue:
+                    if (j.get("status") == "fertig" and not j.get("device_id") and not j.get("cable")
+                            and not j.get("items") and (j.get("lines") or j.get("url"))):
+                        self._remember_custom(j)
             self._job_no = data.get("job_no", 0)
             for j in self.queue:
                 if j.get("status") == "druckt":
@@ -471,7 +482,7 @@ class LabelManager:
         return list(dict.fromkeys(order)) + [f for f in base if f not in order]
 
     def print_settings(self) -> dict:
-        return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation")}
+        return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame")}
 
     # ---------- Spooler ----------
     def lines_for(self, device_id: str, fields: list[str], texts: dict | None = None):
@@ -549,7 +560,7 @@ class LabelManager:
             if not lines and not qr:
                 return None
             name = msgs.t(lg, "custom")
-        return self._push({"name": name, "lines": lines, "url": qr, "cable": cable,
+        return self._push({"name": name, "lines": lines, "url": qr, "cable": cable, "custom": not cable,
                            "copies": self._copies(copies), "opts": clean_job_opts(opts)}, printer, via)
 
     def enqueue_strip(self, device_ids: list[str], fields: list[str] | None = None, opts: dict | None = None,
@@ -696,11 +707,33 @@ class LabelManager:
             # Nachfrage zu diesem Geraet erledigt: Meldung in Home Assistant und auf dem Handy entfernen
             self.pending.discard(did)
             await self._clear(did)
+        if job.get("custom"):
+            self._remember_custom(job)
         # nur die letzten 100 fertigen behalten
         done = [j for j in self.queue if j["status"] == "fertig"]
         for old in done[:-100]:
             self.queue.remove(old)
         await self._save()
+
+    def _remember_custom(self, job: dict) -> None:
+        """Eigenes Label in den Verlauf: gleiches Label rueckt nach oben statt doppelt zu stehen."""
+        key = (list(job.get("lines") or []), job.get("url") or "", job.get("opts") or {})
+        for it in list(self.custom):
+            if (it["lines"], it["qr"], it.get("opts") or {}) == key:
+                self.custom.remove(it)
+        cid = max([it["id"] for it in self.custom], default=0) + 1
+        self.custom.insert(0, {"id": cid, "lines": key[0], "qr": key[1], "opts": key[2], "at": time.time()})
+
+    async def custom_delete(self, cid: int) -> None:
+        self.custom = [it for it in self.custom if it["id"] != cid]
+        await self._save()
+        self.notify()
+
+    def custom_print(self, cid: int, via: str = "", printer: str | None = None) -> dict | None:
+        it = next((x for x in self.custom if x["id"] == cid), None)
+        if it is None:
+            return None
+        return self.enqueue_custom(it["lines"], it["qr"], via=via, printer=printer, opts=it.get("opts"))
 
     # ---------- Drucker am Browser (USB) ----------
     async def browser_start(self, job_id: int, status: bytes) -> dict:
@@ -986,6 +1019,7 @@ class LabelManager:
             "language": self.setting("language") or "auto",
             "browser_printer": any(p["kind"] == "browser" for p in self.printers()),
             "field_order": self.field_order(),
+            "custom": self.custom,
         }
 
 
@@ -1134,6 +1168,7 @@ async def ws_font_restore(hass, connection, msg):
 
 @websocket_api.websocket_command({
     vol.Required("type"): "ptoucher/print_custom",
+    vol.Optional("copies"): vol.All(int, vol.Range(min=1, max=20)),
     vol.Optional("lines", default=[]): [str],
     vol.Optional("qr", default=""): str,
     vol.Optional("cable"): dict,
@@ -1144,8 +1179,30 @@ async def ws_font_restore(hass, connection, msg):
 @callback
 def ws_print_custom(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
-        job = mgr.enqueue_custom(msg["lines"], msg["qr"], msg.get("cable"), via=msg["via"],
+        job = mgr.enqueue_custom(msg["lines"], msg["qr"], msg.get("cable"), copies=msg.get("copies"), via=msg["via"],
                                  printer=msg["printer"] or None, opts=msg.get("opts"))
+        if job:
+            connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
+        else:
+            connection.send_error(msg["id"], "nothing", "Nichts zu drucken")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/custom",
+    vol.Required("action"): vol.In(["print", "delete"]),
+    vol.Required("custom_id"): int,
+    vol.Optional("via", default=""): vol.In(["", "browser"]),
+    vol.Optional("printer", default=""): str,
+})
+@websocket_api.async_response
+async def ws_custom(hass, connection, msg):
+    """Verlauf eigener Labels: erneut drucken oder loeschen."""
+    if mgr := _need(hass, connection, msg):
+        if msg["action"] == "delete":
+            await mgr.custom_delete(msg["custom_id"])
+            connection.send_result(msg["id"], {"ok": True})
+            return
+        job = mgr.custom_print(msg["custom_id"], msg["via"], msg["printer"] or None)
         if job:
             connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
         else:
@@ -1307,7 +1364,7 @@ def _urls(hass) -> dict:
 
 
 ORIENT_KEYS = ["horizontal", "vertical", "stacked"]
-JOB_KEYS = ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation")
+JOB_KEYS = ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame")
 
 
 def clean_job_opts(raw: dict | None) -> dict:
@@ -1320,6 +1377,8 @@ def clean_job_opts(raw: dict | None) -> dict:
             elif k == "font" and font_valid(v):
                 out[k] = v
             elif k == "orientation" and v in ORIENT_KEYS:
+                out[k] = v
+            elif k == "frame" and v in FRAME_KEYS:
                 out[k] = v
             elif k == "margin_mm":
                 out[k] = max(1.0, min(30.0, float(v)))
@@ -1357,7 +1416,7 @@ def font_list(mgr) -> list[dict]:
 
 SETTING_KEYS = {
     "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
-    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str,
+    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str, "frame": str,
     "default_fields": list, "field_order": list, "default_printer": str, "notify_targets": list, "language": str,
     "keep_new_h": float, "keep_hidden_d": float, "keep_printed_d": float, "keep_queue_d": float, "url_mode": str, "custom_url": str,
     "fonts_hidden": list,
@@ -1414,6 +1473,9 @@ async def ws_set(hass, connection, msg):
             elif key == "orientation":
                 if value not in ORIENT_KEYS:
                     raise ValueError("unbekannte Ausrichtung")
+            elif key == "frame":
+                if value not in FRAME_KEYS:
+                    raise ValueError("unbekannter Rahmen")
             elif key == "url_mode":
                 if value not in ("internal", "custom"):
                     raise ValueError("unbekannter Modus")
@@ -1499,7 +1561,7 @@ async def ws_preview(hass, connection, msg):
         connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
 
 
-WS_COMMANDS = [ws_font_add, ws_font_remove, ws_font_restore, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_hide, ws_forget, ws_job, ws_check,
+WS_COMMANDS = [ws_font_add, ws_font_remove, ws_font_restore, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
                ws_settings, ws_set, ws_preview, ws_browser_status, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 
