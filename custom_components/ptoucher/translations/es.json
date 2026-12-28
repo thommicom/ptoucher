@@ -317,7 +317,6 @@
   "issues": {
     "remove_pairing": {
       "title": "P-Toucher se eliminó: ¿quitar el emparejamiento Bluetooth con la impresora de etiquetas?",
-      "description": "La impresora de etiquetas ({mac}) sigue emparejada por Bluetooth con Home Assistant. «Reparar» quita el emparejamiento, «Ignorar» lo mantiene.",
       "fix_flow": {
         "step": {
           "confirm": {

@@ -317,7 +317,6 @@
   "issues": {
     "remove_pairing": {
       "title": "P-Toucher è stato rimosso: rimuovere l'associazione Bluetooth con la stampante di etichette?",
-      "description": "La stampante di etichette ({mac}) è ancora associata via Bluetooth a Home Assistant. «Correggi» rimuove l'associazione, «Ignora» la mantiene.",
       "fix_flow": {
         "step": {
           "confirm": {

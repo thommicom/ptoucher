@@ -317,7 +317,6 @@
   "issues": {
     "remove_pairing": {
       "title": "P-Toucher was removed: remove the Bluetooth pairing with the label printer?",
-      "description": "The label printer ({mac}) is still paired with Home Assistant over Bluetooth. “Fix” removes the pairing, “Ignore” keeps it.",
       "fix_flow": {
         "step": {
           "confirm": {
