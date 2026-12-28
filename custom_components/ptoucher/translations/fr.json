@@ -12,14 +12,14 @@
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "adapter": "Adaptateur Bluetooth"
+          "adapter": "{_f_adapter}"
         }
       },
       "confirm_adapter": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "accept": "Oui, l'utiliser pour l'imprimante"
+          "accept": "{_f_accept}"
         }
       },
       "pair": {
@@ -30,99 +30,99 @@
         "title": "{_t}",
         "description": "{_d}",
         "menu_options": {
-          "adapter": "Rechercher des imprimantes Bluetooth",
-          "luck": "Tentez votre chance (Wi-Fi, USB, Home Assistant)"
+          "adapter": "{_o_adapter}",
+          "luck": "{_o_luck}"
         }
       },
       "luck": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "device": "Imprimante trouvée",
-          "host": "Ou adresse (p. ex. 192.168.1.50 ou usb:/dev/usb/lp0)"
+          "device": "{_f_device}",
+          "host": "{_f_host}"
         }
       },
       "not_found": {
         "title": "{_t}",
         "description": "{_d}",
         "menu_options": {
-          "pair": "Rechercher à nouveau",
-          "cancel_setup": "Annuler la configuration"
+          "pair": "{_o_pair}",
+          "cancel_setup": "{_o_cancel_setup}"
         }
       },
       "select_printer": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "printer": "Imprimante"
+          "printer": "{_f_printer}"
         }
       },
       "check": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "skip": "Continuer quand même (vérifier plus tard)"
+          "skip": "{_f_skip}"
         }
       },
       "manual": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "adapter": "Adresse de l'adaptateur Bluetooth",
-          "printer_mac": "Adresse de l'imprimante"
+          "adapter": "{_f_adapter}",
+          "printer_mac": "{_f_printer_mac}"
         }
       },
       "settings": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "url_mode": "Adresse dans le code QR",
-          "custom_url": "Adresse personnalisée",
-          "base_url": "Adresse du code QR",
-          "notify_targets": "Qui doit être consulté pour les nouveaux appareils ?",
-          "default_fields": "Que mettre sur l'étiquette par défaut ?",
-          "ask_on_new": "Demander pour les nouveaux appareils",
-          "show_sidebar": "Afficher P-Touch dans la barre latérale",
-          "font": "Police"
+          "url_mode": "{_f_url_mode}",
+          "custom_url": "{_f_custom_url}",
+          "base_url": "{_f_base_url}",
+          "notify_targets": "{_f_notify_targets}",
+          "default_fields": "{_f_default_fields}",
+          "ask_on_new": "{_f_ask_on_new}",
+          "show_sidebar": "{_f_show_sidebar}",
+          "font": "{_f_font}"
         },
         "data_description": {
-          "font": "Police des étiquettes (aperçu sous P-Touch → Paramètres)",
-          "custom_url": "Uniquement pour « Adresse personnalisée ». Préremplie avec l'adresse externe de Home Assistant."
+          "font": "{_h_font}",
+          "custom_url": "{_h_custom_url}"
         }
       }
     },
     "error": {
-      "scan_failed": "La recherche n'a pas pu démarrer.",
-      "not_found": "Aucune P-Touch trouvée. Est-elle allumée et le voyant Bluetooth clignote-t-il ?",
-      "pair_failed": "L'appairage a échoué. Maintenez à nouveau le bouton Bluetooth et réessayez.",
-      "cannot_connect": "Appairée, mais injoignable pour le moment. L'imprimante est-elle allumée ?"
+      "scan_failed": "{_e_scan_failed}",
+      "not_found": "{_e_not_found}",
+      "pair_failed": "{_e_pair_failed}",
+      "cannot_connect": "{_e_cannot_connect}"
     },
     "abort": {
-      "cancelled": "Configuration annulée.",
+      "cancelled": "{_a_cancelled}",
       "single_instance_allowed": "La P-Touch est déjà configurée.",
-      "no_adapter": "Aucun adaptateur Bluetooth trouvé.",
-      "declined": "La configuration n'est alors pas possible, désolé."
+      "no_adapter": "{_a_no_adapter}",
+      "declined": "{_a_declined}"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Paramètres P-Touch",
+        "title": "{_t}",
         "data": {
-          "url_mode": "Adresse dans le code QR",
-          "custom_url": "Adresse personnalisée",
-          "base_url": "Adresse du code QR",
-          "notify_targets": "Qui doit être consulté pour les nouveaux appareils ?",
-          "default_fields": "Que mettre sur l'étiquette par défaut ?",
-          "ask_on_new": "Demander pour les nouveaux appareils",
-          "show_sidebar": "Afficher P-Touch dans la barre latérale",
-          "font": "Police",
-          "adapter": "Adresse de l'adaptateur Bluetooth",
-          "printer_mac": "Adresse de l'imprimante"
+          "url_mode": "{_f_url_mode}",
+          "custom_url": "{_f_custom_url}",
+          "base_url": "{_f_base_url}",
+          "notify_targets": "{_f_notify_targets}",
+          "default_fields": "{_f_default_fields}",
+          "ask_on_new": "{_f_ask_on_new}",
+          "show_sidebar": "{_f_show_sidebar}",
+          "font": "{_f_font}",
+          "adapter": "{_f_adapter}",
+          "printer_mac": "{_f_printer_mac}"
         },
         "data_description": {
-          "font": "Police des étiquettes (aperçu sous P-Touch → Paramètres)",
-          "custom_url": "Uniquement pour « Adresse personnalisée ». Préremplie avec l'adresse externe de Home Assistant."
+          "font": "{_h_font}",
+          "custom_url": "{_h_custom_url}"
         }
       }
     }

@@ -60,11 +60,9 @@ from .printer import PrinterError, print_label, query_status
 _LOGGER = logging.getLogger(__name__)
 
 def _dev_entry_ids(dev) -> list:
-    """Config-Entry-IDs eines Geraets (neue API config_entry_id, alte als Rueckfall)."""
-    if hasattr(type(dev), "config_entry_id") or "config_entry_id" in getattr(dev, "__dict__", {}):
-        cid = getattr(dev, "config_entry_id", None)
-        return [cid] if cid else []
-    return list(getattr(dev, "config_entries", []) or [])
+    """Config-Entry-ID eines Geraets."""
+    cid = getattr(dev, "config_entry_id", None)
+    return [cid] if cid else []
 
 PLATFORMS = ["button", "switch", "number", "sensor", "select"]
 DEFAULT_NAME_RE = re.compile(r"^0x[0-9a-fA-F]{16}$")

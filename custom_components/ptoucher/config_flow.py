@@ -32,36 +32,34 @@ from .printer import PrinterError, query_status
 _LOGGER = logging.getLogger(__name__)
 
 def _dev_entry_ids(dev) -> list:
-    """Config-Entry-IDs eines Geraets (neue API config_entry_id, alte als Rueckfall)."""
-    if hasattr(type(dev), "config_entry_id") or "config_entry_id" in getattr(dev, "__dict__", {}):
-        cid = getattr(dev, "config_entry_id", None)
-        return [cid] if cid else []
-    return list(getattr(dev, "config_entries", []) or [])
+    """Config-Entry-ID eines Geraets."""
+    cid = getattr(dev, "config_entry_id", None)
+    return [cid] if cid else []
 
 
 TXT = {
     "de": {"paired": "schon gekoppelt", "unpaired": "noch nicht gekoppelt", "rescan": "Nicht dabei – erneut suchen", "m_tested": "getestet", "m_likely": "wahrscheinlich kompatibel", "m_untested": "ungetestet", "m_unknown": "unbekanntes Modell, ohne Gewähr","name": "Gerätename", "entity": "Entitäts-ID", "area": "Bereich", "qr": "QR-Code",
-           "adapter": "Bluetooth-Adapter", "ble": "BLE", "ble_none": "BLE an, aber von keiner Integration genutzt – kann genutzt werden", "free": "BLE aus – kann genutzt werden", "inuse": "in Benutzung",
+           "adapter": "Bluetooth-Adapter", "ble": "BLE", "free": "BLE aus – sicher nutzbar, ohne Nebenwirkungen (empfohlen)", "ble_none": "BLE an, derzeit nichts empfangen – nutzbar, BLE wird dort aber abgeschaltet", "ble_rx": "BLE an, empfängt gerade {n} Geräte{via} – wird für anderes verwendet, nicht empfohlen", "via": " (z. B. für {who})", "notrec": "nicht empfohlen", "inuse": "in Benutzung",
            "hint": "Mehrere Adapter machen BLE – auf einen davon kannst du ruhig verzichten.",
            "used": "Wird gerade für BLE genutzt", "off": " – wird dort abgeschaltet.", "unused": "Wird gerade nicht für BLE genutzt.",
            "ok": "Gekoppelt und erreichbar, {w} mm Band erkannt.", "note": " Hinweis: "},
     "en": {"paired": "already paired", "unpaired": "not paired yet", "rescan": "Not listed – search again", "m_tested": "tested", "m_likely": "likely compatible", "m_untested": "untested", "m_unknown": "unknown model, no guarantee","name": "Device name", "entity": "Entity ID", "area": "Area", "qr": "QR code",
-           "adapter": "Bluetooth adapter", "ble": "BLE", "ble_none": "BLE on, but not used by any integration – can be used", "free": "BLE off – can be used", "inuse": "in use",
+           "adapter": "Bluetooth adapter", "ble": "BLE", "free": "BLE off – safe to use, no side effects (recommended)", "ble_none": "BLE on, nothing received right now – usable, but BLE will be switched off there", "ble_rx": "BLE on, currently receiving {n} devices{via} – used for something else, not recommended", "via": " (e.g. for {who})", "notrec": "not recommended", "inuse": "in use",
            "hint": "Several adapters do BLE – you can safely spare one of them.",
            "used": "Currently used for BLE", "off": " – will be switched off there.", "unused": "Not used for BLE right now.",
            "ok": "Paired and reachable, {w} mm tape detected.", "note": " Note: "},
     "fr": {"paired": "déjà appairée", "unpaired": "pas encore appairée", "rescan": "Absente – rechercher à nouveau", "m_tested": "testée", "m_likely": "probablement compatible", "m_untested": "non testée", "m_unknown": "modèle inconnu, sans garantie","name": "Nom de l'appareil", "entity": "ID d'entité", "area": "Pièce", "qr": "Code QR",
-           "adapter": "Adaptateur Bluetooth", "ble": "BLE", "ble_none": "BLE actif, mais utilisé par aucune intégration – utilisable", "free": "BLE inactif – utilisable", "inuse": "utilisé",
+           "adapter": "Adaptateur Bluetooth", "ble": "BLE", "free": "BLE inactif – utilisable sans risque, sans effet secondaire (recommandé)", "ble_none": "BLE actif, rien reçu pour l'instant – utilisable, mais le BLE y sera désactivé", "ble_rx": "BLE actif, reçoit actuellement {n} appareils{via} – utilisé pour autre chose, déconseillé", "via": " (p. ex. pour {who})", "notrec": "déconseillé", "inuse": "utilisé",
            "hint": "Plusieurs adaptateurs font du BLE – vous pouvez sans problème vous passer de l'un d'eux.",
            "used": "Utilisé actuellement pour le BLE", "off": " – y sera désactivé.", "unused": "Pas utilisé pour le BLE en ce moment.",
            "ok": "Appairée et joignable, ruban de {w} mm détecté.", "note": " Remarque : "},
     "es": {"paired": "ya emparejada", "unpaired": "aún no emparejada", "rescan": "No aparece – buscar de nuevo", "m_tested": "probada", "m_likely": "probablemente compatible", "m_untested": "sin probar", "m_unknown": "modelo desconocido, sin garantía","name": "Nombre del dispositivo", "entity": "ID de entidad", "area": "Área", "qr": "Código QR",
-           "adapter": "Adaptador Bluetooth", "ble": "BLE", "ble_none": "BLE activo, pero sin uso por ninguna integración – se puede usar", "free": "BLE desactivado – se puede usar", "inuse": "en uso",
+           "adapter": "Adaptador Bluetooth", "ble": "BLE", "free": "BLE desactivado – uso seguro, sin efectos secundarios (recomendado)", "ble_none": "BLE activo, no recibe nada ahora – se puede usar, pero el BLE se desactivará allí", "ble_rx": "BLE activo, recibe ahora {n} dispositivos{via} – se usa para otra cosa, no recomendado", "via": " (p. ej. para {who})", "notrec": "no recomendado", "inuse": "en uso",
            "hint": "Varios adaptadores hacen BLE – puedes prescindir tranquilamente de uno.",
            "used": "Se usa ahora para BLE", "off": " – se desactivará allí.", "unused": "No se usa ahora para BLE.",
            "ok": "Emparejada y accesible, cinta de {w} mm detectada.", "note": " Aviso: "},
     "it": {"paired": "già associata", "unpaired": "non ancora associata", "rescan": "Non presente – cerca di nuovo", "m_tested": "testata", "m_likely": "probabilmente compatibile", "m_untested": "non testata", "m_unknown": "modello sconosciuto, senza garanzia","name": "Nome dispositivo", "entity": "ID entità", "area": "Area", "qr": "Codice QR",
-           "adapter": "Adattatore Bluetooth", "ble": "BLE", "ble_none": "BLE attivo, ma non usato da alcuna integrazione – utilizzabile", "free": "BLE disattivo – utilizzabile", "inuse": "in uso",
+           "adapter": "Adattatore Bluetooth", "ble": "BLE", "free": "BLE disattivo – uso sicuro, senza effetti collaterali (consigliato)", "ble_none": "BLE attivo, nulla ricevuto ora – utilizzabile, ma lì il BLE verrà disattivato", "ble_rx": "BLE attivo, riceve ora {n} dispositivi{via} – usato per altro, sconsigliato", "via": " (ad es. per {who})", "notrec": "sconsigliato", "inuse": "in uso",
            "hint": "Più adattatori fanno BLE – puoi tranquillamente rinunciare a uno.",
            "used": "Usato ora per BLE", "off": " – lì verrà disattivato.", "unused": "Non usato ora per BLE.",
            "ok": "Associata e raggiungibile, nastro da {w} mm rilevato.", "note": " Nota: "},
@@ -118,7 +116,7 @@ def _settings_schema(hass: HomeAssistant, v: dict, lang: str = "en") -> vol.Sche
     )
 
 
-from .flow_texts import STEPS as _STEPS
+from .flow_texts import LABELS as _LABELS, STEPS as _STEPS
 
 
 class _Ph(dict):
@@ -130,7 +128,8 @@ def _steptext(lang: str, step: str, **ph) -> dict:
     """Titel/Text eines Schritts in der gewaehlten Sprache (unabhaengig von der Sprache der Oberflaeche)."""
     t, d = _STEPS.get(lang, _STEPS["en"]).get(step, ["", ""])
     ph = _Ph({k: str(v) for k, v in ph.items()})
-    return {"_t": t.format_map(ph), "_d": d.format_map(ph), **ph}
+    lab = _LABELS.get(lang, _LABELS["en"])
+    return {**lab.get("_common", {}), **lab.get(step, {}), "_t": t.format_map(ph), "_d": d.format_map(ph), **ph}
 
 
 class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -246,7 +245,7 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             _LOGGER.warning("Bluetooth-Adapter nicht lesbar: %s", err)
             return await self.async_step_manual()
         if not self._adapters:
-            return self.async_abort(reason="no_adapter")
+            return self.async_abort(reason="no_adapter", description_placeholders=_steptext(_lg(self.hass, self._lang), "_abort"))
         used = self._ha_used_adapters()
         if user_input is not None:
             self._adapter = next(a for a in self._adapters if a["path"] == user_input["adapter"])
@@ -258,17 +257,27 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 t = (e.title or "").replace(f"({e.unique_id})", "").strip()
                 titles[e.unique_id.upper()] = t
         usage = self._adapter_usage()
+        rx = self._adapter_rx()
+        general = self._bt_integrations()
         ble = [a for a in self._adapters if (a["address"] or "").upper() in used]
-        options = []
+        ranked = []
         for a in self._adapters:
             mac = (a["address"] or "").upper()
             label = f'{a["hci"]} – {titles.get(mac) or a["name"] or T["adapter"]} ({a["address"]})'
-            if mac in used:
-                users = usage.get(mac) or []
-                label += (f' · {T["ble"]}: ' + ", ".join(users) + f' – {T["inuse"]}') if users else f' · {T["ble_none"]}'
+            if mac not in used:
+                rank, label = 0, label + f' · {T["free"]}'
             else:
-                label += f' · {T["free"]}'
-            options.append(selector.SelectOptionDict(value=a["path"], label=label))
+                users = usage.get(mac) or []
+                n = rx.get(mac, 0)
+                if users:
+                    rank, label = 3, label + f' · {T["ble"]}: ' + ", ".join(users) + f' – {T["inuse"]}, {T["notrec"]}'
+                elif n:
+                    via = T["via"].format(who=", ".join(general)) if general else ""
+                    rank, label = 2, label + " · " + T["ble_rx"].format(n=n, via=via)
+                else:
+                    rank, label = 1, label + f' · {T["ble_none"]}'
+            ranked.append((rank, a["hci"], selector.SelectOptionDict(value=a["path"], label=label)))
+        options = [o for _, _, o in sorted(ranked, key=lambda r: (r[0], r[1]))]
         hint = (
             T["hint"]
             if len(ble) >= 2 else ""
@@ -291,10 +300,8 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             reg = dr.async_get(self.hass)
             for info in bluetooth.async_discovered_service_info(self.hass, connectable=False):
                 src = (info.source or "").upper()
-                dev = reg.async_get_device(connections={(dr.CONNECTION_BLUETOOTH, info.address)})
-                if not dev:
-                    continue
-                for eid in _dev_entry_ids(dev):
+                devs = reg.async_get_devices(connections={(dr.CONNECTION_BLUETOOTH, info.address)})
+                for eid in {e for d in devs for e in _dev_entry_ids(d)}:
                     entry = self.hass.config_entries.async_get_entry(eid)
                     if not entry or entry.domain == "bluetooth":
                         continue
@@ -306,6 +313,37 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Adapter-Nutzung nicht ermittelbar: %s", err)
         return {k: sorted(v) for k, v in out.items()}
+
+    def _adapter_rx(self) -> dict[str, int]:
+        """Adapter-MAC -> Zahl der BLE-Geraete, die er gerade empfaengt."""
+        out: dict[str, int] = {}
+        try:
+            from homeassistant.components import bluetooth
+            for info in bluetooth.async_discovered_service_info(self.hass, connectable=False):
+                src = (info.source or "").upper()
+                out[src] = out.get(src, 0) + 1
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Empfang je Adapter nicht ermittelbar: %s", err)
+        return out
+
+    def _bt_integrations(self) -> list[str]:
+        """Eingerichtete Integrationen, die Bluetooth allgemein nutzen (z. B. Bermuda)."""
+        names = set()
+        try:
+            from homeassistant.loader import async_get_loaded_integration
+            for e in self.hass.config_entries.async_entries():
+                if e.domain in ("bluetooth", DOMAIN) or e.disabled_by is not None:
+                    continue
+                try:
+                    integ = async_get_loaded_integration(self.hass, e.domain)
+                except Exception:  # noqa: BLE001
+                    continue
+                deps = set(integ.dependencies or []) | set(getattr(integ, "after_dependencies", None) or [])
+                if deps & {"bluetooth", "bluetooth_adapters"}:
+                    names.add(integ.name)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Bluetooth-Integrationen nicht ermittelbar: %s", err)
+        return sorted(names)
 
     def _ha_used_adapters(self) -> dict[str, str]:
         """Adresse -> Config-Entry-ID der Adapter, die HA fuer Bluetooth (BLE) nutzt."""
@@ -323,13 +361,18 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         users = self._adapter_usage().get(self._adapter["address"].upper(), [])
         if user_input is not None:
             if not user_input.get("accept"):
-                return self.async_abort(reason="declined")
+                return self.async_abort(reason="declined", description_placeholders=_steptext(_lg(self.hass, self._lang), "_abort"))
             if in_use:
                 await self.hass.config_entries.async_set_disabled_by(
                     used[self._adapter["address"].upper()],
                     config_entries.ConfigEntryDisabler.USER,
                 )
             return await self.async_step_pair()
+        if in_use and not users:
+            n = self._adapter_rx().get(self._adapter["address"].upper(), 0)
+            general = self._bt_integrations()
+            if n and general:
+                users = general
         extra = (
             (T["used"] + (f" ({', '.join(users)})" if users else "") + T["off"])
             if in_use
@@ -392,7 +435,7 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_menu(step_id="not_found", menu_options=["pair", "cancel_setup"], description_placeholders=_steptext(_lg(self.hass, self._lang), "not_found"))
 
     async def async_step_cancel_setup(self, user_input=None):
-        return self.async_abort(reason="cancelled")
+        return self.async_abort(reason="cancelled", description_placeholders=_steptext(_lg(self.hass, self._lang), "_abort"))
 
     # 3) Drucker waehlen, koppeln
     async def async_step_select_printer(self, user_input=None):
@@ -497,4 +540,6 @@ class PtouchOptionsFlow(config_entries.OptionsFlow):
             vol.Required(CONF_ADAPTER, default=cur[CONF_ADAPTER]): str,
             vol.Required(CONF_PRINTER_MAC, default=cur[CONF_PRINTER_MAC]): str,
         })
-        return self.async_show_form(step_id="init", data_schema=schema)
+        lab = _LABELS.get(_lg(self.hass, cur.get("language")), _LABELS["en"])
+        return self.async_show_form(step_id="init", data_schema=schema,
+                                    description_placeholders={**lab.get("_common", {}), **lab.get("init", {})})

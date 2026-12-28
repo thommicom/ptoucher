@@ -12,14 +12,14 @@
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "adapter": "Bluetooth adapter"
+          "adapter": "{_f_adapter}"
         }
       },
       "confirm_adapter": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "accept": "Yes, use it for the printer"
+          "accept": "{_f_accept}"
         }
       },
       "pair": {
@@ -30,99 +30,99 @@
         "title": "{_t}",
         "description": "{_d}",
         "menu_options": {
-          "adapter": "Search Bluetooth printers",
-          "luck": "Try your luck (Wi-Fi, USB, Home Assistant)"
+          "adapter": "{_o_adapter}",
+          "luck": "{_o_luck}"
         }
       },
       "luck": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "device": "Printer found",
-          "host": "Or address (e.g. 192.168.1.50 or usb:/dev/usb/lp0)"
+          "device": "{_f_device}",
+          "host": "{_f_host}"
         }
       },
       "not_found": {
         "title": "{_t}",
         "description": "{_d}",
         "menu_options": {
-          "pair": "Search again",
-          "cancel_setup": "Cancel setup"
+          "pair": "{_o_pair}",
+          "cancel_setup": "{_o_cancel_setup}"
         }
       },
       "select_printer": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "printer": "Printer"
+          "printer": "{_f_printer}"
         }
       },
       "check": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "skip": "Continue anyway (check later)"
+          "skip": "{_f_skip}"
         }
       },
       "manual": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "adapter": "Bluetooth adapter address",
-          "printer_mac": "Printer address"
+          "adapter": "{_f_adapter}",
+          "printer_mac": "{_f_printer_mac}"
         }
       },
       "settings": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
-          "url_mode": "Address in the QR code",
-          "custom_url": "Custom address",
-          "base_url": "Address for the QR code",
-          "notify_targets": "Who should be asked about new devices?",
-          "default_fields": "What goes on the label by default?",
-          "ask_on_new": "Ask when new devices appear",
-          "show_sidebar": "Show P-Touch in the sidebar",
-          "font": "Font"
+          "url_mode": "{_f_url_mode}",
+          "custom_url": "{_f_custom_url}",
+          "base_url": "{_f_base_url}",
+          "notify_targets": "{_f_notify_targets}",
+          "default_fields": "{_f_default_fields}",
+          "ask_on_new": "{_f_ask_on_new}",
+          "show_sidebar": "{_f_show_sidebar}",
+          "font": "{_f_font}"
         },
         "data_description": {
-          "font": "Font for labels (preview under P-Touch → Settings)",
-          "custom_url": "Only for “Custom address”. Prefilled with Home Assistant's external address."
+          "font": "{_h_font}",
+          "custom_url": "{_h_custom_url}"
         }
       }
     },
     "error": {
-      "scan_failed": "The search could not be started.",
-      "not_found": "No P-Touch found. Is it on and is the Bluetooth light blinking?",
-      "pair_failed": "Pairing failed. Hold the Bluetooth button again and retry.",
-      "cannot_connect": "Paired, but not reachable right now. Is the printer on?"
+      "scan_failed": "{_e_scan_failed}",
+      "not_found": "{_e_not_found}",
+      "pair_failed": "{_e_pair_failed}",
+      "cannot_connect": "{_e_cannot_connect}"
     },
     "abort": {
-      "cancelled": "Setup cancelled.",
+      "cancelled": "{_a_cancelled}",
       "single_instance_allowed": "The P-Touch is already set up.",
-      "no_adapter": "No Bluetooth adapter found.",
-      "declined": "Setup is not possible without it, sorry."
+      "no_adapter": "{_a_no_adapter}",
+      "declined": "{_a_declined}"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "P-Touch settings",
+        "title": "{_t}",
         "data": {
-          "url_mode": "Address in the QR code",
-          "custom_url": "Custom address",
-          "base_url": "Address for the QR code",
-          "notify_targets": "Who should be asked about new devices?",
-          "default_fields": "What goes on the label by default?",
-          "ask_on_new": "Ask when new devices appear",
-          "show_sidebar": "Show P-Touch in the sidebar",
-          "font": "Font",
-          "adapter": "Bluetooth adapter address",
-          "printer_mac": "Printer address"
+          "url_mode": "{_f_url_mode}",
+          "custom_url": "{_f_custom_url}",
+          "base_url": "{_f_base_url}",
+          "notify_targets": "{_f_notify_targets}",
+          "default_fields": "{_f_default_fields}",
+          "ask_on_new": "{_f_ask_on_new}",
+          "show_sidebar": "{_f_show_sidebar}",
+          "font": "{_f_font}",
+          "adapter": "{_f_adapter}",
+          "printer_mac": "{_f_printer_mac}"
         },
         "data_description": {
-          "font": "Font for labels (preview under P-Touch → Settings)",
-          "custom_url": "Only for “Custom address”. Prefilled with Home Assistant's external address."
+          "font": "{_h_font}",
+          "custom_url": "{_h_custom_url}"
         }
       }
     }
