@@ -351,9 +351,13 @@ class LabelManager:
 
     async def set_option(self, key: str, value) -> None:
         """Einstellung dauerhaft speichern, ohne die Integration neu zu laden."""
-        self.opts[key] = value
+        new = {key: value}
+        # Ganzer Schnitt und Halbschnitt schliessen sich aus
+        if key in ("auto_cut", "half_cut") and value:
+            new["half_cut" if key == "auto_cut" else "auto_cut"] = False
+        self.opts.update(new)
         self.hass.config_entries.async_update_entry(
-            self.entry, options={**self.entry.options, key: value}
+            self.entry, options={**self.entry.options, **new}
         )
         if key == CONF_SHOW_SIDEBAR:
             frontend.async_remove_panel(self.hass, PANEL_URL, warn_if_unknown=False)

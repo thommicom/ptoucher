@@ -374,7 +374,8 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
     n = len(rows)
     data = b"\x1bia\x01"
     data += b"\x1biz" + bytes([0x84, 0, width_mm, 0]) + n.to_bytes(4, "little") + b"\x00\x00"
-    mode = 0x40 if s.get("auto_cut", True) else 0x00
+    # Halbschnitt und ganzer Schnitt schliessen sich aus: mit Halbschnitt kein automatischer Ganzschnitt
+    mode = 0x40 if s.get("auto_cut", True) and not s.get("half_cut", False) else 0x00
     adv = 0x00
     if not s.get("chain", False):
         adv |= 0x08
