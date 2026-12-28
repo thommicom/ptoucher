@@ -6,7 +6,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
-from .const import CONF_PRINTER_MAC, CONF_PRINTER_NAME, DOMAIN, SIGNAL_UPDATE
+from .const import DOMAIN, SIGNAL_UPDATE
 
 
 class PtouchEntity(Entity):
@@ -16,15 +16,12 @@ class PtouchEntity(Entity):
     def __init__(self, entry, key: str) -> None:
         self._entry = entry
         self._attr_unique_id = f"{entry.entry_id}_{key}"
-        opts = entry.options
+        # Gemeinsames Geraet fuer alle Drucker: Warteschlange, letzter Druck, Einstellungen
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name=opts.get(CONF_PRINTER_NAME) or entry.title or "P-Touch",
-            manufacturer="Brother",
-            model=opts.get(CONF_PRINTER_NAME) or "P-Touch",
-            connections={("bluetooth", opts.get(CONF_PRINTER_MAC, ""))}
-            if opts.get(CONF_PRINTER_MAC) and not str(opts.get(CONF_PRINTER_MAC)).startswith(("usb:", "tcp:", "browser"))
-            else set(),
+            name="P-Toucher",
+            manufacturer="P-Toucher",
+            model="Warteschlange und Einstellungen",
         )
 
     @property

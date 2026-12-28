@@ -240,7 +240,7 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None and user_input.get("device") == "browser":
             # Drucker am Webbrowser: kein Test von hier aus moeglich, gedruckt wird ueber die P-Toucher-Seite
             self._adapter = {"address": "", "hci": "", "path": ""}
-            self._printer = {"address": "browser", "name": "P-Touch (Browser)", "path": ""}
+            self._printer = {"address": "browser", "name": "P-Touch", "path": ""}
             return await self._printer_done()
         if user_input is not None:
             target = user_input.get("device") or ""
@@ -548,8 +548,10 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return await self.async_step_settings()
 
     def _printer_sub(self) -> dict:
-        return {"mac": self._printer["address"], "adapter": (self._adapter or {}).get("address", ""),
-                "name": self._printer["name"]}
+        from . import printer_title
+        mac = self._printer["address"]
+        return {"mac": mac, "adapter": (self._adapter or {}).get("address", ""),
+                "name": printer_title(self._printer["name"], mac)}
 
     # 5) Meldungen, QR-Adresse, Felder
     async def async_step_settings(self, user_input=None):

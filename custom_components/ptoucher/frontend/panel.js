@@ -64,7 +64,14 @@ class PtouchLabelPanel extends HTMLElement {
         const busy = this.shadowRoot.activeElement || this._open || this._sel.size || this._qsel.size;
         if (this._tab === "settings" || this._tab === "custom") {
           // auch hier Auftraege fuer den Drucker am Browser abholen, ohne die Seite neu zu zeichnen
-          if (this._usbOn()) this._hass.callWS({ type: "ptoucher/data" }).then((d) => { this._data = d; this._usbPickup(); }).catch(() => {});
+          this._hass.callWS({ type: "ptoucher/data" }).then((d) => {
+            // Drucker hinzugefuegt oder entfernt: Einstellungen neu laden, damit „Standarddrucker“ stimmt
+            const ids = (x) => ((x && x.printers) || []).map((p) => p.id).join(",");
+            const changed = ids(d) !== ids(this._data);
+            this._data = d;
+            if (this._usbOn()) this._usbPickup();
+            if (changed && this._tab === "settings" && !Object.keys(this._draft || {}).length) this._loadSettings().then(() => this._render());
+          }).catch(() => {});
           return;
         }
         if (!busy || this._tab === "queue") this._load();
@@ -414,7 +421,7 @@ class PtouchLabelPanel extends HTMLElement {
     return { out: alt.endpoints.find((e) => e.direction === "out" && e.type === "bulk").endpointNumber, inp: inE.endpointNumber };
   }
 
-  async _usbCheck() {
+  async _usbCheck(keep) {
     const why = this._usbWhy();
     if (why) { this._msg = why; this._render(); return; }
     let dev = null;
@@ -448,6 +455,8 @@ class PtouchLabelPanel extends HTMLElement {
   async _check() {
     const ps = this._printers();
     if (ps.length && ps.every((x) => x.kind === "browser")) return this._usbCheck();
+    // Drucker am Browser zuerst: der Auswahldialog geht nur direkt nach dem Klick auf
+    if (ps.some((x) => x.kind === "browser")) await this._usbCheck(true);
     this._msg = "Prüfe Drucker ...";
     this._render();
     try {
@@ -456,8 +465,6 @@ class PtouchLabelPanel extends HTMLElement {
     } catch (e) {
       this._msg = "Prüfung fehlgeschlagen: " + (e.message || e);
     }
-    // danach den Drucker am Browser hier selbst pruefen
-    if (ps.some((x) => x.kind === "browser")) return this._usbCheck();
     await this._load();
   }
 

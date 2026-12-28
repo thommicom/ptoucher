@@ -91,6 +91,18 @@ def printer_kind(mac: str) -> str:
     return "bt"
 
 
+KIND_LABEL = {"bt": "Bluetooth", "browser": "Browser", "usb": "USB-Server", "tcp": "WLAN"}
+
+
+def printer_title(name: str, mac: str) -> str:
+    """Druckername mit Anschlussart dahinter, z. B. „PT-P710BT3643 (Bluetooth)“."""
+    base = str(name or "P-Touch").strip()
+    for lab in KIND_LABEL.values():
+        if base.endswith(f"({lab})"):
+            base = base[: -len(lab) - 2].strip()
+    return f"{base or 'P-Touch'} ({KIND_LABEL[printer_kind(mac)]})"
+
+
 def _is_bt_mac(mac: str) -> bool:
     return bool(re.fullmatch(r"(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", str(mac or "")))
 
@@ -725,6 +737,8 @@ class LabelManager:
 
     async def _check_one(self, p: dict) -> None:
         if p["kind"] == "browser":
+            if p["id"] in self.states:
+                return  # Ergebnis der letzten Pruefung im Browser behalten
             self.set_state(p["id"], {**self.state(p["id"]), "ok": None, "at": time.time(),
                                      "text": "Drucker am Webbrowser – Status nur über „Status prüfen“ auf der P-Toucher-Seite"})
             return
@@ -1211,15 +1225,21 @@ async def _setup_panel(hass: HomeAssistant, show: bool) -> None:
 
 # ---------- Setup ----------
 def _migrate_printer(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Fruehere Fassung: Drucker stand in den Optionen. Einmalig als Untereintrag anlegen."""
-    if any(s.subentry_type == SUBENTRY_PRINTER for s in entry.subentries.values()):
+    """Fruehere Fassung: Drucker stand in den Optionen. Einmalig als Untereintrag anlegen.
+    Ausserdem: Anschlussart hinter jeden Druckernamen schreiben."""
+    subs = [s for s in entry.subentries.values() if s.subentry_type == SUBENTRY_PRINTER]
+    for sub in subs:
+        want = printer_title(sub.title or sub.data.get("name"), sub.data.get("mac"))
+        if sub.title != want:
+            hass.config_entries.async_update_subentry(entry, sub, title=want, data={**sub.data, "name": want})
+    if subs:
         return
     mac = str(entry.options.get(CONF_PRINTER_MAC) or "")
     if not mac:
         return
     from types import MappingProxyType
     from homeassistant.config_entries import ConfigSubentry
-    name = entry.options.get(CONF_PRINTER_NAME) or entry.title or "P-Touch"
+    name = printer_title(entry.options.get(CONF_PRINTER_NAME) or entry.title or "P-Touch", mac)
     hass.config_entries.async_add_subentry(entry, ConfigSubentry(
         data=MappingProxyType({"mac": mac, "adapter": str(entry.options.get(CONF_ADAPTER) or ""), "name": name}),
         subentry_type=SUBENTRY_PRINTER, title=name, unique_id=mac,
