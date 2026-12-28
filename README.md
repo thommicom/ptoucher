@@ -123,6 +123,15 @@ Mit einem USB-Weg (Pyusb oder Druckerklasse `/dev/usb/lp*`) und derselben Modell
 - PT-P300BT über RFCOMM – https://gist.github.com/stecman/ee1fd9a8b1b6f0fdd170ee87ba2ddafd , https://gist.github.com/vsigler/98eafaf8cdf2374669e590328164f5fc
 - Dymo LabelManager (labelle/thermal-label) – https://thermal-label.github.io/labelmanager/hardware.html
 
+## Drucker am Browser (USB, ungetestet)
+Unter **Einstellungen → Drucker an diesem Browser (USB)** kann ein P-Touch am USB-Kabel des Rechners genutzt werden, auf dem die P-Toucher-Seite offen ist. Der Browser druckt dann direkt über WebUSB.
+
+- Nur Chrome oder Edge, und nur über HTTPS.
+- Einmal „Drucker auswählen …“ drücken. Der Browser merkt sich die Freigabe für diese Seite.
+- Gedruckt wird nur, solange die P-Toucher-Seite offen ist. Automationen und das automatische Drucken neuer Geräte nutzen weiter den Drucker in Home Assistant.
+- Ist der Drucker nicht erreichbar oder wird die Seite geschlossen, wird der Auftrag nicht gedruckt. Dann erscheint ein Hinweis in der Seite und in den Benachrichtigungen von Home Assistant.
+- Beim P-Touch muss „Editor Lite“ aus sein. Unter Windows kann der Brother-Druckertreiber den Drucker belegen.
+
 ## Autor und Lizenz
 
 P-Toucher wurde ursprünglich von **Michael Thomas** ([thommicom](https://github.com/thommicom)) entwickelt.

@@ -249,6 +249,9 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         used = self._ha_used_adapters()
         if user_input is not None:
             self._adapter = next(a for a in self._adapters if a["path"] == user_input["adapter"])
+            if (self._adapter["address"] or "").upper() not in used:
+                # BLE ist dort aus: nichts wird abgeschaltet, keine Rueckfrage noetig
+                return await self.async_step_pair()
             return await self.async_step_confirm_adapter()
         T = TXT[_lg(self.hass, self._lang)]
         titles = {}

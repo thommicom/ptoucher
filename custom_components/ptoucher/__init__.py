@@ -55,7 +55,7 @@ from .const import (
     FONTS_URL,
 )
 from . import msgs, printer
-from .printer import PrinterError, print_label, query_status
+from .printer import INIT, PrinterError, build_job, check_status, print_label, query_status
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -335,7 +335,7 @@ class LabelManager:
 
     def enqueue(self, device_id: str, fields: list[str] | None = None,
                 texts: dict | None = None, opts: dict | None = None,
-                copies: int | None = None) -> dict | None:
+                copies: int | None = None, via: str = "") -> dict | None:
         fields = fields or self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS]
         res = self.lines_for(device_id, fields, texts)
         if res is None:
@@ -359,6 +359,7 @@ class LabelManager:
             "tries": 0,
             "copies": max(1, min(10, int(copies or self.setting(CONF_COPIES) or 1))),
             "opts": clean_job_opts(opts),
+            "via": via,
         }
         self.queue.append(job)
         self._wake.set()
@@ -380,7 +381,7 @@ class LabelManager:
         return job
 
     def enqueue_custom(self, lines: list[str], qr: str | None, cable: dict | None = None,
-                       copies: int | None = None) -> dict | None:
+                       copies: int | None = None, via: str = "") -> dict | None:
         """Eigenes Label: bis zu drei freie Zeilen, optional QR-Code mit eigenem Inhalt.
         Mit cable={"text", "diameter", "kind"} wird ein Kabellabel gedruckt."""
         lg = msgs.lang_of(self.hass, self.setting("language"))
@@ -404,6 +405,7 @@ class LabelManager:
             "lines": lines, "url": qr, "cable": cable,
             "status": "wartet", "error": "", "created": time.time(), "tries": 0,
             "copies": max(1, int(copies or self.setting(CONF_COPIES) or 1)),
+            "via": via,
         }
         self.queue.append(job)
         self._wake.set()
@@ -420,7 +422,7 @@ class LabelManager:
                 return True
         return False
 
-    def reprint_job(self, job_id: int) -> None:
+    def reprint_job(self, job_id: int, via: str | None = None) -> dict | None:
         """Einen erledigten Auftrag mit gleichem Inhalt erneut drucken."""
         old = next((j for j in self.queue if j["id"] == job_id), None)
         if old is None:
@@ -428,11 +430,14 @@ class LabelManager:
         self._job_no += 1
         job = {**old, "id": self._job_no, "status": "wartet", "error": "",
                "created": time.time(), "tries": 0}
+        if via is not None:
+            job["via"] = via
         job.pop("done", None)
         self.queue.append(job)
         self._wake.set()
         self.notify()
         self.hass.async_create_task(self._save())
+        return job
 
     def clear_jobs(self) -> None:
         """Offene Auftraege loeschen (ausser dem, der gerade druckt)."""
@@ -442,14 +447,15 @@ class LabelManager:
 
     def retry_job(self, job_id: int) -> None:
         for j in self.queue:
-            if j["id"] == job_id and j["status"] == "Fehler":
+            if j["id"] == job_id and j["status"] == "Fehler" and not j.get("via"):
                 j["status"] = "wartet"
                 j["error"] = ""
         self._wake.set()
 
     async def _worker(self) -> None:
         while True:
-            job = next((j for j in self.queue if j["status"] == "wartet"), None)
+            self._expire_browser_jobs()
+            job = next((j for j in self.queue if j["status"] == "wartet" and not j.get("via")), None)
             if job is None:
                 self._wake.clear()
                 try:
@@ -490,24 +496,81 @@ class LabelManager:
                 job["error"] = f"Unerwarteter Fehler: {err}"
                 _LOGGER.exception("Druckauftrag %s", job["id"])
                 continue
-            job["status"] = "fertig"
-            job["done"] = time.time()
-            self.notify()
-            self.printer_state = {"ok": True, "text": "zuletzt erfolgreich gedruckt", "at": time.time()}
-            if job["device_id"]:
-                meta = self.devices.setdefault(
-                    job["device_id"], {"added": time.time(), "printed": False, "hidden": False}
-                )
-                meta["printed"] = True
-                meta["printed_at"] = time.time()
-                await self._save()
-            # nur die letzten 100 fertigen behalten
-            done = [j for j in self.queue if j["status"] == "fertig"]
-            for old in done[:-100]:
-                self.queue.remove(old)
-            await self._save()
+            await self._job_done(job)
 
-    def _unreach_alert(self, job_id) -> None:
+    async def _job_done(self, job: dict) -> None:
+        """Auftrag als gedruckt abschliessen (Drucker in Home Assistant oder am Browser)."""
+        job["status"] = "fertig"
+        job["done"] = time.time()
+        self.notify()
+        self.printer_state = {"ok": True, "text": "zuletzt erfolgreich gedruckt", "at": time.time()}
+        if job["device_id"]:
+            meta = self.devices.setdefault(
+                job["device_id"], {"added": time.time(), "printed": False, "hidden": False}
+            )
+            meta["printed"] = True
+            meta["printed_at"] = time.time()
+            await self._save()
+        # nur die letzten 100 fertigen behalten
+        done = [j for j in self.queue if j["status"] == "fertig"]
+        for old in done[:-100]:
+            self.queue.remove(old)
+        await self._save()
+
+    # ---------- Drucker am Browser (USB) ----------
+    async def browser_start(self, job_id: int, status: bytes) -> dict:
+        """Browser meldet den Druckerstatus; liefert die Druckdaten fuer den Auftrag."""
+        job = next((j for j in self.queue if j["id"] == job_id and j.get("via") == "browser"), None)
+        if job is None or job["status"] not in ("wartet", "druckt"):
+            raise PrinterError("Auftrag nicht gefunden")
+        check_status(status)
+        data = await self.hass.async_add_executor_job(
+            build_job, status[10], job["lines"], job["url"],
+            {**self.print_settings(), **(job.get("opts") or {})}, job.get("cable"))
+        job["status"] = "druckt"
+        job["tries"] += 1
+        job["started"] = time.time()
+        self.notify()
+        return {"init": INIT, "data": data, "copies": job.get("copies", 1)}
+
+    async def browser_finish(self, job_id: int, ok: bool, error: str = "",
+                             status: bytes | None = None, unreachable: bool = False) -> None:
+        job = next((j for j in self.queue if j["id"] == job_id and j.get("via") == "browser"), None)
+        if job is None:
+            return
+        if ok:
+            await self._job_done(job)
+            return
+        if status:
+            try:
+                check_status(status)
+            except PrinterError as err:
+                error = str(err)
+        job["status"] = "Fehler"
+        job["error"] = error or "Druckfehler"
+        self.printer_state = {"ok": False, "text": job["error"], "at": time.time()}
+        self.notify()
+        await self._save()
+        if any(t in job["error"] for t in printer.TAPE_ERRORS):
+            await self._tape_alert(job["error"])
+        elif unreachable:
+            self._unreach_alert(job["id"], browser=True)
+
+    def _expire_browser_jobs(self) -> None:
+        """Browser-Auftraege, um die sich kein Browser kuemmert, als nicht gedruckt melden."""
+        now = time.time()
+        for j in self.queue:
+            if j.get("via") != "browser" or j["status"] not in ("wartet", "druckt"):
+                continue
+            ref = j.get("started") or j.get("created") or now
+            limit = 300 if j["status"] == "druckt" else 120
+            if now - ref > limit:
+                j["status"] = "Fehler"
+                j["error"] = "Drucker am Browser nicht erreichbar"
+                self.notify()
+                self._unreach_alert(j["id"], browser=True)
+
+    def _unreach_alert(self, job_id, browser: bool = False) -> None:
         """Hinweis: Drucker nicht erreichbar, Auftrag nicht gedruckt (keine Wiederholung)."""
         lg = msgs.lang_of(self.hass, self.setting("language"))
         txt = {
@@ -517,6 +580,14 @@ class LabelManager:
             "es": ("P-Touch: impresora no disponible", "El trabajo {n} no se imprimió. Enciende la impresora y vuelve a imprimirlo desde la cola."),
             "it": ("P-Touch: stampante non raggiungibile", "Il lavoro {n} non è stato stampato. Accendi la stampante e ristampalo dalla coda."),
         }.get(lg) or ("P-Touch: Drucker nicht erreichbar", "Auftrag {n} wurde nicht gedruckt.")
+        if browser:
+            txt = {
+                "de": ("P-Toucher: Drucker am Browser nicht erreichbar", "Auftrag {n} wurde nicht gedruckt. Der Drucker am USB-Kabel dieses Browsers antwortet nicht oder die P-Toucher-Seite wurde geschlossen. Drucker einstecken und einschalten, die Seite öffnen und den Auftrag erneut drucken."),
+                "en": ("P-Toucher: browser printer not reachable", "Job {n} was not printed. The printer on this browser's USB cable does not answer, or the P-Toucher page was closed. Plug in and switch on the printer, open the page and print the job again."),
+                "fr": ("P-Toucher : imprimante du navigateur injoignable", "La tâche {n} n'a pas été imprimée. L'imprimante branchée en USB sur ce navigateur ne répond pas, ou la page P-Toucher a été fermée. Branchez et allumez l'imprimante, ouvrez la page et relancez la tâche."),
+                "es": ("P-Toucher: impresora del navegador no disponible", "El trabajo {n} no se imprimió. La impresora conectada por USB a este navegador no responde o se cerró la página de P-Toucher. Conecta y enciende la impresora, abre la página y vuelve a imprimir el trabajo."),
+                "it": ("P-Toucher: stampante del browser non raggiungibile", "Il lavoro {n} non è stato stampato. La stampante collegata via USB a questo browser non risponde oppure la pagina P-Toucher è stata chiusa. Collega e accendi la stampante, apri la pagina e ristampa il lavoro."),
+            }.get(lg) or txt
         pn.async_create(self.hass, txt[1].format(n=job_id) + "\n\n" + msgs.t(lg, "link", url=PANEL_URL),
                         title=txt[0], notification_id="ptouch_unreach")
 
@@ -673,12 +744,13 @@ def ws_search(hass, connection, msg):
     vol.Optional("texts"): {str: str},
     vol.Optional("opts"): dict,
     vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=10)),
+    vol.Optional("via", default=""): vol.In(["", "browser"]),
 })
 @callback
 def ws_print(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
         job = mgr.enqueue(msg["device_id"], msg.get("fields"), msg.get("texts"),
-                          msg.get("opts"), msg.get("copies"))
+                          msg.get("opts"), msg.get("copies"), msg["via"])
         if job:
             connection.send_result(msg["id"], {"job": job["id"]})
         else:
@@ -690,11 +762,12 @@ def ws_print(hass, connection, msg):
     vol.Optional("lines", default=[]): [str],
     vol.Optional("qr", default=""): str,
     vol.Optional("cable"): dict,
+    vol.Optional("via", default=""): vol.In(["", "browser"]),
 })
 @callback
 def ws_print_custom(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
-        job = mgr.enqueue_custom(msg["lines"], msg["qr"], msg.get("cable"))
+        job = mgr.enqueue_custom(msg["lines"], msg["qr"], msg.get("cable"), via=msg["via"])
         if job:
             connection.send_result(msg["id"], {"job": job["id"]})
         else:
@@ -717,6 +790,7 @@ async def ws_hide(hass, connection, msg):
     vol.Required("type"): "ptoucher/job",
     vol.Optional("job_id", default=0): int,
     vol.Required("action"): vol.In(["delete", "retry", "reprint", "clear"]),
+    vol.Optional("via"): vol.In(["", "browser"]),
 })
 @callback
 def ws_job(hass, connection, msg):
@@ -726,9 +800,57 @@ def ws_job(hass, connection, msg):
         elif msg["action"] == "clear":
             mgr.clear_jobs()
         elif msg["action"] == "reprint":
-            mgr.reprint_job(msg["job_id"])
+            job = mgr.reprint_job(msg["job_id"], msg.get("via"))
+            connection.send_result(msg["id"], {"ok": True, "job": job["id"] if job else None,
+                                               "via": (job or {}).get("via", "")})
+            return
         else:
             mgr.retry_job(msg["job_id"])
+        connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/browser_job",
+    vol.Required("job_id"): int,
+    vol.Required("status"): str,
+})
+@websocket_api.async_response
+async def ws_browser_job(hass, connection, msg):
+    import base64
+    if mgr := _need(hass, connection, msg):
+        try:
+            st = base64.b64decode(msg["status"])
+            res = await mgr.browser_start(msg["job_id"], st)
+        except (PrinterError, ValueError) as err:
+            await mgr.browser_finish(msg["job_id"], False, str(err))
+            connection.send_result(msg["id"], {"error": str(err)})
+            return
+        connection.send_result(msg["id"], {
+            "init": base64.b64encode(res["init"]).decode(),
+            "data": base64.b64encode(res["data"]).decode(),
+            "copies": res["copies"],
+        })
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/browser_done",
+    vol.Required("job_id"): int,
+    vol.Required("ok"): bool,
+    vol.Optional("error", default=""): str,
+    vol.Optional("status", default=""): str,
+    vol.Optional("unreachable", default=False): bool,
+})
+@websocket_api.async_response
+async def ws_browser_done(hass, connection, msg):
+    import base64
+    if mgr := _need(hass, connection, msg):
+        st = None
+        if msg["status"]:
+            try:
+                st = base64.b64decode(msg["status"])
+            except ValueError:
+                st = None
+        await mgr.browser_finish(msg["job_id"], msg["ok"], msg["error"][:200], st, msg["unreachable"])
         connection.send_result(msg["id"], {"ok": True})
 
 
@@ -874,7 +996,7 @@ async def ws_preview(hass, connection, msg):
 
 
 WS_COMMANDS = [ws_data, ws_search, ws_print, ws_print_custom, ws_hide, ws_job, ws_check,
-               ws_settings, ws_set, ws_preview]
+               ws_settings, ws_set, ws_preview, ws_browser_job, ws_browser_done]
 
 
 async def _setup_panel(hass: HomeAssistant, show: bool) -> None:

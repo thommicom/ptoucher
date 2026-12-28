@@ -346,51 +346,61 @@ def _open(target: str, adapter: str):
         raise PrinterError(f"Drucker nicht erreichbar ({err})") from err
 
 
+INIT = b"\x00" * 100 + b"\x1b@" + b"\x1biS"
+
+
+def build_job(width_mm: int, lines: list[str], url: str | None,
+              settings: dict | None = None, cable: dict | None = None) -> bytes:
+    """Druckdaten fuer ein Label bei gegebener Bandbreite (ohne Initialisierung)."""
+    if width_mm not in TAB:
+        raise PrinterError(f"unbekannte Bandbreite {width_mm} mm")
+    offset, pins = TAB[width_mm]
+    s = settings or {}
+    img = render_job(lines, url, pins, s.get("font"), s.get("orientation") or "horizontal", cable)
+    if not cable:
+        img = fit_length(img, max_content_dots(settings), pins)
+    # Zusaetzlicher Leerraum am Ende, um den festen Vorlauf vorne auszugleichen
+    trail = round(float(s.get("trail_mm") or 0) * 180 / 25.4)
+    if trail > 0:
+        padded = Image.new("1", (img.width + trail, img.height), 1)
+        padded.paste(img, (0, 0))
+        img = padded
+    rows = _raster(img, offset)
+    n = len(rows)
+    data = b"\x1bia\x01"
+    data += b"\x1biz" + bytes([0x84, 0, width_mm, 0]) + n.to_bytes(4, "little") + b"\x00\x00"
+    mode = 0x40 if s.get("auto_cut", True) else 0x00
+    adv = 0x00
+    if not s.get("chain", False):
+        adv |= 0x08
+    if s.get("half_cut", False):
+        adv |= 0x04
+    margin = max(0, min(255, round(float(s.get("margin_mm", 2.0)) * 180 / 25.4)))
+    data += b"\x1biM" + bytes([mode])
+    data += b"\x1biK" + bytes([adv])
+    data += b"\x1bid" + bytes([margin, 0])
+    data += b"M\x02"
+    data += b"".join(rows)
+    data += b"\x1a"
+    return data
+
+
+def check_status(st: bytes) -> None:
+    """Statusmeldung (32 Byte) pruefen; wirft PrinterError bei Fehlern."""
+    if len(st) < 32:
+        raise PrinterError("keine gueltige Statusmeldung vom Drucker")
+    _check_errors(st)
+
+
 def print_label(mac: str, adapter: str, lines: list[str], url: str | None,
                 settings: dict | None = None, cable: dict | None = None) -> None:
     """Blockierend: Label drucken. Laeuft im Executor."""
     sock = _open(mac, adapter)
     try:
-
-        sock.sendall(b"\x00" * 100 + b"\x1b@" + b"\x1biS")
+        sock.sendall(INIT)
         st = _read_status(sock, 10)
         _check_errors(st)
-        width_mm = st[10]
-        if width_mm not in TAB:
-            raise PrinterError(f"unbekannte Bandbreite {width_mm} mm")
-        offset, pins = TAB[width_mm]
-
-        img = render_job(lines, url, pins, (settings or {}).get("font"),
-                         (settings or {}).get("orientation") or "horizontal", cable)
-        if not cable:
-            img = fit_length(img, max_content_dots(settings), pins)
-        # Zusaetzlicher Leerraum am Ende, um den festen Vorlauf vorne auszugleichen
-        trail = round(float((settings or {}).get("trail_mm") or 0) * 180 / 25.4)
-        if trail > 0:
-            padded = Image.new("1", (img.width + trail, img.height), 1)
-            padded.paste(img, (0, 0))
-            img = padded
-        lines = _raster(img, offset)
-        n = len(lines)
-
-        data = b"\x1bia\x01"
-        data += b"\x1biz" + bytes([0x84, 0, width_mm, 0]) + n.to_bytes(4, "little") + b"\x00\x00"
-        s = settings or {}
-        mode = 0x40 if s.get("auto_cut", True) else 0x00
-        adv = 0x00
-        if not s.get("chain", False):
-            adv |= 0x08
-        if s.get("half_cut", False):
-            adv |= 0x04
-        margin = max(0, min(255, round(float(s.get("margin_mm", 2.0)) * 180 / 25.4)))
-        data += b"\x1biM" + bytes([mode])
-        data += b"\x1biK" + bytes([adv])
-        data += b"\x1bid" + bytes([margin, 0])
-        data += b"M\x02"
-        data += b"".join(lines)
-        data += b"\x1a"
-        sock.sendall(data)
-
+        sock.sendall(build_job(st[10], lines, url, settings, cable))
         deadline = time.monotonic() + 40
         while time.monotonic() < deadline:
             st = _read_status(sock, 40)
