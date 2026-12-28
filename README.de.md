@@ -1,3 +1,5 @@
+<img src="logo.png" alt="P-Toucher-Logo" width="128" align="right">
+
 # P-Toucher für Home Assistant
 
 🇬🇧 [English version](README.md)
