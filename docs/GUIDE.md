@@ -1,61 +1,175 @@
 # P-Toucher guide
 
-🇩🇪 [Deutsche Anleitung](ANLEITUNG.md) · [Back to README](../README.md)
+🇩🇪 [Deutsche Anleitung](ANLEITUNG.md) · ⚡ [Quick start](QUICKSTART.md) · [Back to README](../README.md)
+
+P-Toucher prints labels for your Home Assistant devices on a Brother P-Touch: name, area and a QR code that opens the device page. This guide walks through everything step by step. The red frames in the pictures show where to click. The screenshots show the P-Toucher page in German; the layout is the same in every language.
+
+---
 
 ## 1. Set up the first printer
-Settings → Devices & services → Add integration → **P-Toucher**. Pick the language, then how the printer is connected:
+
+**Settings → Devices & services → Add integration → P-Toucher.** First pick the language, then how the printer is connected:
+
+![Choosing the connection](img/11_addprinter.png)
 
 | Menu entry | When to use it |
 |---|---|
 | **Search Bluetooth printers** | The P-Touch pairs with a Bluetooth adapter of the Home Assistant server. |
 | **USB on the Home Assistant server** | The P-Touch is plugged into the machine Home Assistant runs on. |
-| **USB on the web browser** | The P-Touch is plugged into the computer you open the P-Toucher page on (Chrome or Edge, HTTPS only). |
-| **Wi-Fi / network** (untested) | Network models (port 9100). Sheet printers are marked as unsuitable. |
+| **USB on the web browser** | The P-Touch is plugged into the computer you open the P-Toucher page on. Chrome or Edge only, HTTPS only. |
+| **Wi-Fi / network** (untested) | Network models via port 9100. |
 
-After the connection test you choose what goes on the label by default, the font and the QR address.
+P-Toucher then looks for matching printers. Sheet printers and other models that are not a P-Touch are marked as unsuitable. After the connection test you choose what goes on the label by default, the font and the address in the QR code.
+
+> **Tip:** “Editor Lite” must be off on the P-Touch. On Windows, the Brother printer driver may hold the printer, and printing through the browser then fails.
 
 ## 2. More printers
-On the P-Toucher entry click **Add printer** and go through the same steps. Each printer gets a name with its connection type, e.g. `PT-P710BT3643 (Bluetooth)`. A browser printer takes its real model name after the first **Check status**.
 
-The shared device **P-Toucher** (queue, last print, settings) belongs to all printers.
+On the integration page, click **Add printer** at the top right and go through the same steps:
 
-## 3. New devices
-In the settings (gear at the top right) under **New devices**, choose one of two:
+![Add printer](img/10_integration.png)
 
-- **Ask on new devices** – tick the phones (Home Assistant app) that should get the question with a **Print** button. Without a phone the question only shows up in the Home Assistant notifications, with a link to the print dialog.
-- **Print new devices right away** – every new device prints a label at once (uses tape).
+Each printer carries its real device name and connection type, e.g. `PT-P710BT3643 (Bluetooth)` or `PT-P710BT (Browser)`. A browser printer takes its real model name after the first **Check status**.
 
-Once a label is printed, the question disappears from Home Assistant and from the phone.
+The shared device **P-Toucher** (queue, last print, settings) belongs to all printers. One printer is the **default printer**; you pick it in the settings under *Printers*.
 
-Devices without any entity are ignored – for example Wi-Fi clients that only the router has seen. You can still find and print them through the search.
+## 3. The P-Toucher page
 
-## 4. The P-Toucher page
-- **New devices** – tick devices and **Print selected**, **Hide selected** or **Delete from list**.
-- **Labels** – *Queue*, *Printed* and *Hidden*. Hidden devices can be shown again.
-- **Search devices** – searches while you type. Filters: device name, entities, area, manufacturer/model.
-- **Custom label** – free text, QR code, cable labels.
-- **⟳ Check status** – checks every printer; a browser printer is checked by the browser.
+P-Toucher adds its own page to the sidebar:
 
-## 5. Settings (gear)
-Sections are folded; open the one you need and press **Save**.
+![The P-Toucher page](img/01_main.png)
+
+- At the top you see the state of each printer. **⟳ Check status** checks all of them; a browser printer is checked by the browser itself.
+- Below are the tabs **New devices**, **Labels**, **Search devices** and **Custom label**.
+- The **gear** at the top right opens the settings.
+
+### New devices
+
+Every device that newly appears in Home Assistant lands here. **Print label** opens the print dialog.
+
+Several at once: tick them on the left, then **Print selected**, **Hide selected** or **Delete from list**.
+
+Devices without any entity don't show up here, for example Wi-Fi clients that only the router has seen. You can still find and print them through the search.
+
+## 4. Printing a label
+
+![Print dialog](img/02_print.png)
+
+**Print now** prints right away with the default settings on the default printer. The line next to it shows what will be printed.
+
+Under **All options** you can change everything for this one print:
+
+![All options](img/03_options.png)
+
+- **Printer** – choose a printer other than the default.
+- **On the label** – turn name, entity ID, area and QR code on or off. The text fields take a different text for the label only; empty means as shown in grey.
+- **Font and orientation** – the font, and whether the text runs along the tape, across it, or letter by letter stacked.
+- **Cutting and tape** – cut, margins, maximum length, copies.
+
+> **Good to know:** changing the name in the table itself renames the device in Home Assistant too. To change it for the label only, use the print dialog or *Custom label*.
+
+## 5. Asking on your phone
+
+In the settings under **New devices**, choose one of two:
+
+![New devices](img/04_settings.png)
+
+- **Ask when new devices appear** – tick the phones with the Home Assistant app. They get a message with a **Print** button for every new device. Without a phone ticked, the question only appears in the Home Assistant notifications, with a link to the print dialog.
+- **Print new devices automatically right away** – every new device prints a label at once, without asking. That uses a lot of tape.
+
+Once the label is printed, the message disappears from the phone and from Home Assistant. Deleting a device from the list removes its question as well.
+
+## 6. Labels: queue, printed, hidden
+
+The **Labels** tab has three lists.
+
+**Queue** – everything still to be printed or that failed:
+
+![Queue](img/07_queue.png)
+
+*Status* tells you what went wrong. Once the printer is ready again, print the job with **Retry**. Failed jobs are not retried on their own, so no tape is used without you noticing.
+
+**Printed** – all devices that already got a label. **Print again** prints it once more.
+
+![Printed](img/08_printed.png)
+
+A yellow bar saying “default name only” means the device still has its technical name, e.g. a Zigbee address. Best rename it before printing.
+
+**Hidden** – devices you don't want to print. From here you can show them again or delete them from the list for good.
+
+## 7. Searching devices
+
+![Search](img/09_search.png)
+
+The search starts while you type. The tick boxes below choose where to look: device name, entities, area, manufacturer and model. The search finds every device in Home Assistant, including older ones and those without entities.
+
+## 8. Custom labels and cable labels
+
+![Custom label](img/06_custom.png)
+
+- **Custom label** – up to three lines of free text, optionally with a QR code, e.g. a web address or your Wi-Fi details. **Preview** shows the label first.
+- **Cable label** – *Flag*: the text sits at both ends, the middle goes around the cable and the ends are stuck together. *Wrap*: the text repeats and the label is wrapped around the cable. Enter the cable diameter.
+
+## 9. Settings
+
+All sections start folded. Open the one you need, change something and press **Save**.
+
+![Settings sections](img/05_sections.png)
+
+Next to each setting there is a small **ⓘ**. Hover over it to see what the setting does.
 
 | Section | What's inside |
 |---|---|
 | New devices | ask or print right away, phones |
-| Label content | default fields and their order, QR address |
+| Label content | default fields and their order, address in the QR code |
 | Appearance | font, orientation, preview |
-| Cutting | full cut **or** half cut; chain printing works with both |
-| Tape and margins | margins, max. length, copies |
+| Cutting | full cut **or** half cut, chain printing |
+| Tape and margins | margins, maximum length, copies |
 | Printers | default printer, device page, printer on this browser |
-| Clean-up | how long entries stay in the lists (0 = never) |
+| Clean-up | how long entries stay in the lists |
 | General | language, sidebar |
 
-**Clean-up defaults:** new devices move to *Hidden* after 24 hours; hidden and printed entries are deleted after 7 days; open print jobs after 7 days. Only P-Toucher's lists are cleaned up, never the devices in Home Assistant.
+### Cutting
 
-## 6. Cutting options
-- **Cut automatically** – every label is cut off.
-- **Half cut** – only the label is cut, the backing stays whole (strip of labels). Off when *Cut automatically* is on, and vice versa.
-- **Chain printing** – no feed and no cut after the last label; saves tape. The last label comes out with the next print.
+![Cutting](img/05b_cut.png)
 
-## 7. Automations
-Actions `ptoucher.print_text`, `ptoucher.print_cable`, `ptoucher.print_device`, `ptoucher.print_last`. The optional `printer` field takes the printer's name; empty = default printer. Templates such as `{{ now().strftime('%d.%m.%Y') }}` work in the text fields.
+- **Cut automatically** – every label is cut off completely.
+- **Half cut** – only the label is cut, the backing stays whole, so several labels hang together as a strip and peel off easily.
+- The two don't go together. Turning one on turns the other off.
+- **Chain printing** – no feed and no cut after the last label. Saves tape on the next print, but the last label only comes out with the next print. Works with both cut types.
+
+### Clean-up
+
+So the lists don't grow forever, P-Toucher tidies up by itself. 0 always means never.
+
+- New devices move to *Hidden* after **24 hours**.
+- Hidden and printed entries are deleted from the list after **7 days**.
+- Open print jobs disappear from the queue after **7 days**.
+
+Only P-Toucher's lists are cleaned up, never the devices in Home Assistant.
+
+## 10. Automations
+
+P-Toucher provides four actions:
+
+| Action | Does |
+|---|---|
+| `ptoucher.print_device` | print a label for a device (`device_id`, optional `fields`) |
+| `ptoucher.print_text` | custom label with up to three lines and a QR code |
+| `ptoucher.print_cable` | cable label (`text`, `diameter`, `type`: `flag` or `wrap`) |
+| `ptoucher.print_last` | label for the most recently detected device |
+
+The optional `printer` field takes the printer's name; empty means the default printer. Templates work in the text fields, for example:
+
+```yaml
+action: ptoucher.print_text
+data:
+  line1: "Battery replaced"
+  line2: "{{ now().strftime('%Y-%m-%d') }}"
+```
+
+## 11. Troubleshooting
+
+- **“Printer not reachable”** – Is the P-Touch on? Is it plugged into a computer via USB right now? Then it is busy for Bluetooth.
+- **Browser printer doesn't respond** – Chrome or Edge only, HTTPS only, “Editor Lite” off on the printer.
+- **A device keeps being reported as new** – P-Toucher ignores devices without entities. If it has entities, check whether its integration removes and re-adds the device.

@@ -11,7 +11,9 @@
 Druckt Labels für neue Geräte in Home Assistant auf einem Brother P-Touch – über Bluetooth Classic oder USB.
 Inoffizielles Projekt, nicht mit Brother Industries, Ltd. verbunden und weder von Brother unterstützt noch empfohlen. Alle Angaben ohne Gewähr, Nutzung auf eigenes Risiko.
 
-📖 **[Anleitung Schritt für Schritt](docs/ANLEITUNG.md)** – Einrichtung, mehrere Drucker, Nachfrage bei neuen Geräten, Listen, Einstellungen und Aufräumen.
+⚡ **[Kurzanleitung](docs/KURZANLEITUNG.md)** – das Wichtigste auf einer Seite.
+
+📖 **[Bebilderte Anleitung](docs/ANLEITUNG.md)** – Einrichtung, mehrere Drucker, Nachfrage bei neuen Geräten, Drucken, Listen, Suche, Einstellungen und Automationen, mit Bildern.
 
 ## Anschlusswege
 | Weg | Stand | Einrichtung |

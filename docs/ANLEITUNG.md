@@ -1,61 +1,175 @@
 # P-Toucher – Anleitung
 
-🇬🇧 [English guide](GUIDE.md) · [Zurück zur README](../README.de.md)
+🇬🇧 [English guide](GUIDE.md) · ⚡ [Kurzanleitung](KURZANLEITUNG.md) · [Zurück zur README](../README.de.md)
+
+P-Toucher druckt Labels für deine Geräte in Home Assistant auf einem Brother P-Touch: Name, Bereich und ein QR-Code, der direkt zur Geräteseite führt. Diese Anleitung geht alles der Reihe nach durch. Die roten Rahmen in den Bildern zeigen, wo du klicken musst.
+
+---
 
 ## 1. Ersten Drucker einrichten
-Einstellungen → Geräte & Dienste → Integration hinzufügen → **P-Toucher**. Sprache wählen, dann den Anschluss:
+
+**Einstellungen → Geräte & Dienste → Integration hinzufügen → P-Toucher.** Zuerst wählst du die Sprache, dann, wie der Drucker angeschlossen ist:
+
+![Auswahl des Anschlusses](img/11_addprinter.png)
 
 | Menüpunkt | Wann |
 |---|---|
 | **Bluetooth-Drucker suchen** | Der P-Touch koppelt mit einem Bluetooth-Adapter des Home-Assistant-Servers. |
-| **USB am Home-Assistant-Server** | Der P-Touch hängt am Rechner, auf dem Home Assistant läuft. |
-| **USB am Webbrowser** | Der P-Touch hängt am Rechner, auf dem du die P-Toucher-Seite öffnest (Chrome oder Edge, nur HTTPS). |
-| **WLAN / Netzwerk** (ungetestet) | Netzwerkmodelle (Port 9100). Blattdrucker werden als ungeeignet markiert. |
+| **USB am Home-Assistant-Server** | Der P-Touch hängt per USB am Rechner, auf dem Home Assistant läuft. |
+| **USB am Webbrowser** | Der P-Touch hängt am Rechner, auf dem du die P-Toucher-Seite öffnest. Geht nur in Chrome oder Edge und nur über HTTPS. |
+| **WLAN / Netzwerk** (ungetestet) | Netzwerkmodelle über Port 9100. |
 
-Nach der Verbindungsprüfung legst du fest, was standardmäßig aufs Label kommt, die Schrift und die QR-Adresse.
+P-Toucher sucht dann nach passenden Druckern. Blattdrucker und andere Modelle, die keine P-Touch sind, werden als ungeeignet markiert. Nach der Verbindungsprüfung legst du fest, was standardmäßig aufs Label kommt, welche Schrift du willst und welche Adresse im QR-Code steht.
+
+> **Tipp:** Beim P-Touch muss „Editor Lite“ aus sein. Unter Windows kann der Brother-Druckertreiber den Drucker belegen, dann klappt der Druck über den Browser nicht.
 
 ## 2. Weitere Drucker
-Beim P-Toucher-Eintrag auf **Drucker hinzufügen** und dieselben Schritte durchgehen. Jeder Drucker heißt mit Anschlussart, z. B. `PT-P710BT3643 (Bluetooth)`. Ein Drucker am Browser übernimmt beim ersten **Status prüfen** seinen echten Modellnamen.
 
-Das gemeinsame Gerät **P-Toucher** (Warteschlange, letzter Druck, Einstellungen) gehört zu allen Druckern.
+Auf der Seite der Integration oben rechts **Drucker hinzufügen** und dieselben Schritte durchgehen:
 
-## 3. Neue Geräte
-In den Einstellungen (Zahnrad oben rechts) unter **Neue Geräte** eins von beiden:
+![Drucker hinzufügen](img/10_integration.png)
 
-- **Bei neuen Geräten nachfragen** – Handys (Home-Assistant-App) anhaken, die die Frage mit Knopf **Drucken** bekommen. Ohne Handy erscheint die Frage nur in den Benachrichtigungen von Home Assistant, mit Link zum Druckdialog.
-- **Neue Geräte sofort automatisch drucken** – jedes neue Gerät druckt sofort ein Label (kostet Band).
+Jeder Drucker trägt seinen echten Gerätenamen und die Anschlussart, zum Beispiel `PT-P710BT3643 (Bluetooth)` oder `PT-P710BT (Browser)`. Ein Drucker am Browser übernimmt beim ersten **Status prüfen** seinen echten Modellnamen.
 
-Ist das Label gedruckt, verschwindet die Frage aus Home Assistant und vom Handy.
+Das gemeinsame Gerät **P-Toucher** (Warteschlange, letzter Druck, Einstellungen) gehört zu allen Druckern. Einer der Drucker ist der **Standarddrucker**. Den legst du in den Einstellungen unter *Drucker* fest.
 
-Geräte ohne Entität werden ignoriert – zum Beispiel WLAN-Geräte, die nur die Fritzbox gesehen hat. Über die Suche lassen sie sich trotzdem finden und drucken.
+## 3. Die P-Toucher-Seite
 
-## 4. Die P-Toucher-Seite
-- **Neue Geräte** – Geräte anhaken, dann **Ausgewählte drucken**, **Ausgewählte ausblenden** oder **Aus der Liste löschen**.
-- **Labels** – *Warteschlange*, *Gedruckt* und *Ausgeblendet*. Ausgeblendete lassen sich wieder einblenden.
-- **Geräte suchen** – sucht schon beim Tippen. Filter: Gerätename, Entitäten, Bereich, Hersteller/Modell.
-- **Eigenes Label** – freier Text, QR-Code, Kabellabel.
-- **⟳ Status prüfen** – prüft jeden Drucker; den am Browser prüft der Browser.
+P-Toucher bringt eine eigene Seite in der Seitenleiste mit:
 
-## 5. Einstellungen (Zahnrad)
-Die Bereiche sind eingeklappt; den gewünschten aufklappen und **Speichern** drücken.
+![Die P-Toucher-Seite](img/01_main.png)
+
+- Oben steht der Zustand jedes Druckers. **⟳ Status prüfen** prüft alle Drucker, den am Browser prüft der Browser selbst.
+- Darunter die Reiter **Neue Geräte**, **Labels**, **Geräte suchen** und **Eigenes Label**.
+- Das **Zahnrad** oben rechts öffnet die Einstellungen.
+
+### Neue Geräte
+
+Hier landet jedes Gerät, das neu in Home Assistant auftaucht. Mit **Label drucken** öffnest du den Druckdialog.
+
+Mehrere Geräte auf einmal: links anhaken, dann **Ausgewählte drucken**, **Ausgewählte ausblenden** oder **Aus der Liste löschen**.
+
+Geräte ohne Entität tauchen hier nicht auf, zum Beispiel WLAN-Geräte, die nur der Router gesehen hat. Über die Suche findest und druckst du sie trotzdem.
+
+## 4. Ein Label drucken
+
+![Druckdialog](img/02_print.png)
+
+**Jetzt drucken** druckt sofort mit den Standardeinstellungen auf dem Standarddrucker. Die Zeile daneben zeigt, was gedruckt wird.
+
+Unter **Alle Optionen** kannst du für diesen einen Druck alles anpassen:
+
+![Alle Optionen](img/03_options.png)
+
+- **Drucker** – einen anderen Drucker als den Standarddrucker wählen.
+- **Aufs Label** – Name, Entitäts-ID, Bereich und QR-Code an- oder abwählen. In den Textfeldern kannst du einen abweichenden Text nur fürs Label eintragen. Leer bedeutet: so, wie es grau darin steht.
+- **Schrift und Ausrichtung** – Schriftart und ob der Text entlang des Bands, quer oder Buchstabe für Buchstabe untereinander steht.
+- **Schneiden und Band** – Schnitt, Ränder, maximale Länge, Kopien.
+
+> **Gut zu wissen:** Wer den Namen in der Tabelle selbst ändert, benennt das Gerät auch in Home Assistant um. Nur fürs Label änderst du ihn im Druckdialog oder unter *Eigenes Label*.
+
+## 5. Nachfrage aufs Handy
+
+In den Einstellungen unter **Neue Geräte** wählst du eins von beiden:
+
+![Neue Geräte](img/04_settings.png)
+
+- **Bei neuen Geräten nachfragen** – Handys mit der Home-Assistant-App anhaken. Sie bekommen bei jedem neuen Gerät eine Nachricht mit dem Knopf **Drucken**. Ohne angehaktes Handy erscheint die Frage nur in den Benachrichtigungen von Home Assistant, mit einem Link zum Druckdialog.
+- **Neue Geräte sofort automatisch drucken** – jedes neue Gerät druckt sofort ein Label, ohne zu fragen. Das kostet viel Band.
+
+Ist das Label gedruckt, verschwindet die Nachricht vom Handy und aus Home Assistant. Löschst du ein Gerät aus der Liste, verschwindet seine Frage ebenfalls.
+
+## 6. Labels: Warteschlange, Gedruckt, Ausgeblendet
+
+Der Reiter **Labels** hat drei Listen.
+
+**Warteschlange** – alles, was noch gedruckt werden soll oder einen Fehler hatte:
+
+![Warteschlange](img/07_queue.png)
+
+Unter *Status* steht, was schiefging. Ist der Drucker wieder bereit, druckst du den Auftrag mit **Erneut**. Fehlgeschlagene Aufträge werden nicht von selbst wiederholt, damit nicht unbemerkt Band verbraucht wird.
+
+**Gedruckt** – alle Geräte, für die schon ein Label gedruckt wurde. Mit **Erneut drucken** druckst du es noch einmal.
+
+![Gedruckt](img/08_printed.png)
+
+Ein gelber Balken mit „nur Standardname“ heißt: Das Gerät hat noch seinen technischen Namen, zum Beispiel eine Zigbee-Adresse. Benenne es vor dem Druck am besten um.
+
+**Ausgeblendet** – Geräte, die du nicht drucken willst. Von hier aus kannst du sie wieder einblenden oder endgültig aus der Liste löschen.
+
+## 7. Geräte suchen
+
+![Suche](img/09_search.png)
+
+Die Suche startet schon beim Tippen. Mit den Haken darunter legst du fest, worin gesucht wird: Gerätename, Entitäten, Bereich, Hersteller und Modell. Die Suche findet alle Geräte in Home Assistant, auch ältere und solche ohne Entität.
+
+## 8. Eigenes Label und Kabellabel
+
+![Eigenes Label](img/06_custom.png)
+
+- **Eigenes Label** – bis zu drei Zeilen freier Text, auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. **Vorschau** zeigt das Label vorher.
+- **Kabellabel** – *Fahne*: der Text steht an beiden Enden, die Mitte kommt ums Kabel und die Enden werden zusammengeklebt. *Umwickeln*: der Text wiederholt sich, das Label wird ums Kabel gewickelt. Dazu den Kabeldurchmesser eintragen.
+
+## 9. Einstellungen
+
+Alle Bereiche sind eingeklappt. Klapp den gewünschten auf, ändere etwas und drück **Speichern**.
+
+![Einstellungsbereiche](img/05_sections.png)
+
+Neben jeder Einstellung steht ein kleines **ⓘ**. Fährst du mit der Maus darüber, steht dort, was die Einstellung macht.
 
 | Bereich | Inhalt |
 |---|---|
 | Neue Geräte | nachfragen oder sofort drucken, Handys |
-| Label-Inhalt | Standardfelder und Reihenfolge, QR-Adresse |
+| Label-Inhalt | Standardfelder und ihre Reihenfolge, Adresse im QR-Code |
 | Aussehen | Schrift, Ausrichtung, Vorschau |
-| Schnitt | ganzer Schnitt **oder** Halbschnitt; Kettendruck geht mit beidem |
+| Schnitt | ganzer Schnitt **oder** Halbschnitt, Kettendruck |
 | Band und Ränder | Ränder, maximale Länge, Kopien |
 | Drucker | Standarddrucker, Geräteseite, Drucker an diesem Browser |
-| Aufräumen | wie lange Einträge in den Listen bleiben (0 = nie) |
+| Aufräumen | wie lange Einträge in den Listen bleiben |
 | Allgemein | Sprache, Seitenleiste |
 
-**Aufräumen, Standard:** neue Geräte wandern nach 24 Stunden nach *Ausgeblendet*; ausgeblendete und gedruckte Einträge werden nach 7 Tagen gelöscht, offene Druckaufträge nach 7 Tagen. Aufgeräumt werden nur die P-Toucher-Listen, nie die Geräte in Home Assistant.
+### Schnitt
 
-## 6. Schnittoptionen
-- **Automatisch abschneiden** – jedes Label wird abgeschnitten.
-- **Halbschnitt** – nur das Label wird durchgeschnitten, das Trägerband bleibt ganz (Labelstreifen). Aus, wenn *Automatisch abschneiden* an ist, und umgekehrt.
-- **Kettendruck** – nach dem letzten Label kein Vorschub und kein Schnitt; spart Band. Das letzte Label kommt mit dem nächsten Druck raus.
+![Schnitt](img/05b_cut.png)
 
-## 7. Automationen
-Aktionen `ptoucher.print_text`, `ptoucher.print_cable`, `ptoucher.print_device`, `ptoucher.print_last`. Das optionale Feld `printer` nimmt den Namen des Druckers; leer = Standarddrucker. In den Textfeldern gehen Vorlagen wie `{{ now().strftime('%d.%m.%Y') }}`.
+- **Automatisch abschneiden** – jedes Label wird ganz abgeschnitten.
+- **Halbschnitt** – nur das Label wird durchgeschnitten, das Trägerband bleibt ganz. So hängen mehrere Labels als Streifen zusammen und lassen sich leicht abziehen.
+- Beides zusammen geht nicht. Schaltest du das eine ein, geht das andere aus.
+- **Kettendruck** – nach dem letzten Label kein Vorschub und kein Schnitt. Das spart Band beim nächsten Druck, das letzte Label kommt aber erst mit dem nächsten Druck heraus. Geht mit beiden Schnittarten.
+
+### Aufräumen
+
+Damit die Listen nicht endlos wachsen, räumt P-Toucher selbst auf. 0 heißt jeweils: nie.
+
+- Neue Geräte wandern nach **24 Stunden** nach *Ausgeblendet*.
+- Ausgeblendete und gedruckte Einträge werden nach **7 Tagen** aus der Liste gelöscht.
+- Offene Druckaufträge verschwinden nach **7 Tagen** aus der Warteschlange.
+
+Aufgeräumt werden nur die P-Toucher-Listen, nie die Geräte in Home Assistant.
+
+## 10. Automationen
+
+P-Toucher bringt vier Aktionen mit:
+
+| Aktion | Macht |
+|---|---|
+| `ptoucher.print_device` | Label für ein Gerät drucken (`device_id`, optional `fields`) |
+| `ptoucher.print_text` | eigenes Label mit bis zu drei Zeilen und QR-Code |
+| `ptoucher.print_cable` | Kabellabel (`text`, `diameter`, `type`: `flag` oder `wrap`) |
+| `ptoucher.print_last` | Label für das zuletzt neu erkannte Gerät |
+
+Das optionale Feld `printer` nimmt den Namen des Druckers, leer heißt Standarddrucker. In den Textfeldern gehen Vorlagen, zum Beispiel:
+
+```yaml
+action: ptoucher.print_text
+data:
+  line1: "Batterie gewechselt"
+  line2: "{{ now().strftime('%d.%m.%Y') }}"
+```
+
+## 11. Wenn etwas nicht klappt
+
+- **„Drucker nicht erreichbar“** – Ist der P-Touch an? Hängt er vielleicht gerade per USB an einem Rechner? Dann ist er für Bluetooth belegt.
+- **Drucker am Browser reagiert nicht** – nur Chrome oder Edge, nur über HTTPS, „Editor Lite“ am Drucker aus.
+- **Ein Gerät wird immer wieder als neu gemeldet** – Geräte ohne Entität ignoriert P-Toucher. Hat es Entitäten, prüf, ob die Integration das Gerät zwischendurch löscht und neu anlegt.
