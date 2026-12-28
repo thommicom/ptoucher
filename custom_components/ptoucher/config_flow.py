@@ -15,11 +15,8 @@ from .const import (
     ALL_FIELDS,
     CONF_ADAPTER,
     CONF_ASK_ON_NEW,
-    CONF_BASE_URL,
     CONF_FIELDS,
-    CONF_NOTIFY_TARGETS,
     CONF_PRINTER_MAC,
-    CONF_PRINTER_NAME,
     CONF_SHOW_SIDEBAR,
     DEFAULTS,
     DOMAIN,
@@ -74,11 +71,6 @@ def _lg(hass: HomeAssistant, setting) -> str:
     return code if code in TXT else "en"
 
 
-def _notify_targets(hass: HomeAssistant) -> list[str]:
-    return sorted(s for s in hass.services.async_services().get("notify", {})
-                  if s.startswith("mobile_app_"))
-
-
 def _external_url(hass: HomeAssistant) -> str:
     try:
         return get_url(hass, allow_internal=False, prefer_external=True)
@@ -94,10 +86,6 @@ def _default_url(hass: HomeAssistant) -> str:
 
 
 def _settings_schema(hass: HomeAssistant, v: dict, lang: str = "en") -> vol.Schema:
-    targets = _notify_targets(hass)
-    cur_targets = v.get(CONF_NOTIFY_TARGETS) or []
-    if isinstance(cur_targets, str):
-        cur_targets = [t.strip() for t in cur_targets.split(",") if t.strip()]
     return vol.Schema(
         {
             vol.Required("url_mode", default=v.get("url_mode") or "internal"): selector.SelectSelector(

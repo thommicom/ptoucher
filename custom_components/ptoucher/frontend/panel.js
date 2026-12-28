@@ -172,10 +172,10 @@ class PtouchLabelPanel extends HTMLElement {
     }
   }
 
-  async _print(id) {
+  async _print(id, extra) {
     await this._save(id, true);
     try {
-      const r = await this._printWS({ type: "ptoucher/print", device_id: id });
+      const r = await this._printWS({ type: "ptoucher/print", device_id: id, ...(extra || {}) });
       this._msg = `Druckauftrag ${r.job} ist in der Warteschlange.`; this._follow(r);
     } catch (e) {
       this._msg = "Druckauftrag fehlgeschlagen: " + (e.message || e);
@@ -726,42 +726,33 @@ class PtouchLabelPanel extends HTMLElement {
     return { text: this._cable.text.trim(), diameter: this._cable.dia, kind: this._cable.kind };
   }
 
-  async _cablePreview() {
-    this._readCustom(); this._readCable();
-    const c = this._cablePayload();
-    if (!c.text) { this._kprev = ""; this._msg = "Bitte Text fürs Kabellabel eingeben."; this._render(); return; }
-    try {
-      const font = (this._cfg && this._cfg.settings.font) || "system";
-      const r = await this._hass.callWS({ type: "ptoucher/preview", font, lines: [c.text], qr: false, cable: c });
-      this._kprev = "data:image/png;base64," + r.png; this._msg = "";
-    } catch (e) { this._msg = "Vorschau fehlgeschlagen: " + (e.message || e); }
-    this._render();
-  }
-
-  async _cablePrint() {
-    this._readCustom(); this._readCable();
-    const c = this._cablePayload();
-    if (!c.text) { this._msg = "Bitte Text fürs Kabellabel eingeben."; this._render(); return; }
-    try {
-      const r = await this._printWS({ type: "ptoucher/print_custom", lines: [], qr: "", cable: c });
-      this._msg = `Druckauftrag ${r.job} ist in der Warteschlange.`; this._follow(r);
-    } catch (e) { this._msg = "Druckauftrag fehlgeschlagen: " + (e.message || e); }
-    await this._load();
-  }
-
   _customPayload() {
     const c = this._custom;
     return { lines: [c.l1, c.l2, c.l3].filter((x) => x.trim()), qr: c.qrOn ? c.qr.trim() : "" };
   }
 
-  async _customPreview() {
+  // Eigenes Label und Kabellabel: gemeinsame Vorschau und gemeinsamer Druck
+  _labelReq(cable) {
     this._readCustom();
+    if (cable) {
+      this._readCable();
+      const c = this._cablePayload();
+      if (!c.text) return { err: "Bitte Text fürs Kabellabel eingeben." };
+      return { prev: { lines: [c.text], cable: c }, print: { lines: [], qr: "", cable: c } };
+    }
     const p = this._customPayload();
-    if (!p.lines.length && !p.qr) { this._cprev = ""; this._msg = "Bitte Text oder QR-Inhalt eingeben."; this._render(); return; }
+    if (!p.lines.length && !p.qr) return { err: "Bitte Text oder QR-Inhalt eingeben." };
+    return { prev: { lines: p.lines, qr_text: p.qr }, print: { lines: p.lines, qr: p.qr } };
+  }
+
+  async _labelPreview(cable) {
+    const key = cable ? "_kprev" : "_cprev";
+    const req = this._labelReq(cable);
+    if (req.err) { this[key] = ""; this._msg = req.err; this._render(); return; }
     try {
       const font = (this._cfg && this._cfg.settings.font) || "system";
-      const r = await this._hass.callWS({ type: "ptoucher/preview", font, lines: p.lines, qr: false, qr_text: p.qr });
-      this._cprev = "data:image/png;base64," + r.png;
+      const r = await this._hass.callWS({ type: "ptoucher/preview", font, qr: false, ...req.prev });
+      this[key] = "data:image/png;base64," + r.png;
       this._msg = "";
     } catch (e) {
       this._msg = "Vorschau fehlgeschlagen: " + (e.message || e);
@@ -769,12 +760,11 @@ class PtouchLabelPanel extends HTMLElement {
     this._render();
   }
 
-  async _customPrint() {
-    this._readCustom();
-    const p = this._customPayload();
-    if (!p.lines.length && !p.qr) { this._msg = "Bitte Text oder QR-Inhalt eingeben."; this._render(); return; }
+  async _labelPrint(cable) {
+    const req = this._labelReq(cable);
+    if (req.err) { this._msg = req.err; this._render(); return; }
     try {
-      const r = await this._printWS({ type: "ptoucher/print_custom", lines: p.lines, qr: p.qr });
+      const r = await this._printWS({ type: "ptoucher/print_custom", ...req.print });
       this._msg = `Druckauftrag ${r.job} ist in der Warteschlange.`; this._follow(r);
     } catch (e) {
       this._msg = "Druckauftrag fehlgeschlagen: " + (e.message || e);
@@ -931,17 +921,8 @@ class PtouchLabelPanel extends HTMLElement {
       margin_mm: Number(jo.margin_mm), trail_mm: Number(jo.trail_mm || 0),
       max_len_mm: jo.max_len_mm === "" ? 0 : Number(jo.max_len_mm),
     };
-    await this._save(id, true);
-    try {
-      const r = await this._printWS({ type: "ptoucher/print", device_id: id, fields: jo.fields, texts, opts,
-        copies: Math.max(1, Math.min(10, Number(jo.copies) || 1)), printer: jo.printer || "" });
-      this._msg = `Druckauftrag ${r.job} ist in der Warteschlange.`; this._follow(r);
-    } catch (e) {
-      this._msg = "Druckauftrag fehlgeschlagen: " + (e.message || e);
-    }
-    this._open = null;
-    await this._load();
-    if (this._tab === "search") await this._runSearch();
+    await this._print(id, { fields: jo.fields, texts, opts,
+      copies: Math.max(1, Math.min(10, Number(jo.copies) || 1)), printer: jo.printer || "" });
   }
 
   async _printSelected() {
@@ -1191,10 +1172,10 @@ class PtouchLabelPanel extends HTMLElement {
           }
           break;
         case "search": await this._runSearch(); break;
-        case "cprev": await this._customPreview(); break;
-        case "cprint": await this._customPrint(); break;
-        case "kprev": await this._cablePreview(); break;
-        case "kprint": await this._cablePrint(); break;
+        case "cprev": await this._labelPreview(false); break;
+        case "cprint": await this._labelPrint(false); break;
+        case "kprev": await this._labelPreview(true); break;
+        case "kprint": await this._labelPrint(true); break;
         case "printsel": await this._printSelected(); break;
         case "forgetsel": {
           const ids = [...this._sel];

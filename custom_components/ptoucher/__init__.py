@@ -431,12 +431,6 @@ class LabelManager:
         p = self.printer()
         return self.state(p["id"] if p else None)
 
-    @property
-    def browser_mode(self) -> bool:
-        """Standarddrucker haengt am Webbrowser (per USB)."""
-        p = self.printer()
-        return bool(p and p["kind"] == "browser")
-
     def _resolve(self, printer: str | None, via: str | None) -> tuple[str, str]:
         """Drucker-ID und Weg eines neuen Auftrags."""
         p = self.printer(printer) if printer else self.printer()
@@ -477,6 +471,21 @@ class LabelManager:
                 lines.append(area)
         return name, lines, (url if FIELD_QR in fields else None)
 
+    def _copies(self, copies) -> int:
+        return max(1, min(20, int(copies or self.setting(CONF_COPIES) or 1)))
+
+    def _push(self, job: dict, printer: str | None = None, via: str = "") -> dict:
+        """Neuen Auftrag anlegen und in die Warteschlange stellen."""
+        self._job_no += 1
+        job = {"id": self._job_no, "device_id": "", "url": None, "status": "wartet",
+               "error": "", "created": time.time(), "tries": 0, "copies": 1, **job}
+        job["printer"], job["via"] = self._resolve(printer, via)
+        self.queue.append(job)
+        self._wake.set()
+        self.notify()
+        self.hass.async_create_task(self._save())
+        return job
+
     def enqueue(self, device_id: str, fields: list[str] | None = None,
                 texts: dict | None = None, opts: dict | None = None,
                 copies: int | None = None, via: str = "", printer: str | None = None) -> dict | None:
@@ -490,39 +499,10 @@ class LabelManager:
         if device_id in self.pending:
             self.pending.discard(device_id)
             self.hass.async_create_task(self._clear(device_id))
-        self._job_no += 1
-        job = {
-            "id": self._job_no,
-            "device_id": device_id,
-            "name": name,
-            "lines": lines,
-            "url": url,
-            "status": "wartet",
-            "error": "",
-            "created": time.time(),
-            "tries": 0,
-            "copies": max(1, min(10, int(copies or self.setting(CONF_COPIES) or 1))),
-            "opts": clean_job_opts(opts),
-        }
-        job["printer"], job["via"] = self._resolve(printer, via)
-        self.queue.append(job)
-        self._wake.set()
-        self.notify()
-        self.hass.async_create_task(self._save())
-        return job
-
-    def enqueue_test(self) -> dict:
-        self._job_no += 1
-        job = {
-            "id": self._job_no, "device_id": "", "name": "Testlabel",
-            "lines": ["P-Touch Test", time.strftime("%d.%m.%Y %H:%M")],
-            "url": self.qr_base() or None,
-            "status": "wartet", "error": "", "created": time.time(), "tries": 0, "copies": 1,
-        }
-        self.queue.append(job)
-        self._wake.set()
-        self.notify()
-        return job
+        return self._push({
+            "device_id": device_id, "name": name, "lines": lines, "url": url,
+            "copies": self._copies(copies), "opts": clean_job_opts(opts),
+        }, printer, via)
 
     def enqueue_custom(self, lines: list[str], qr: str | None, cable: dict | None = None,
                        copies: int | None = None, via: str = "", printer: str | None = None) -> dict | None:
@@ -543,19 +523,8 @@ class LabelManager:
             if not lines and not qr:
                 return None
             name = msgs.t(lg, "custom")
-        self._job_no += 1
-        job = {
-            "id": self._job_no, "device_id": "", "name": name,
-            "lines": lines, "url": qr, "cable": cable,
-            "status": "wartet", "error": "", "created": time.time(), "tries": 0,
-            "copies": max(1, int(copies or self.setting(CONF_COPIES) or 1)),
-        }
-        job["printer"], job["via"] = self._resolve(printer, via)
-        self.queue.append(job)
-        self._wake.set()
-        self.notify()
-        self.hass.async_create_task(self._save())
-        return job
+        return self._push({"name": name, "lines": lines, "url": qr, "cable": cable,
+                           "copies": self._copies(copies)}, printer, via)
 
     def delete_job(self, job_id: int) -> bool:
         for j in self.queue:
@@ -599,6 +568,7 @@ class LabelManager:
                 j["status"] = "wartet"
                 j["error"] = ""
         self._wake.set()
+        self.notify()
 
     async def _worker(self) -> None:
         while True:
@@ -650,6 +620,7 @@ class LabelManager:
                 job["status"] = "Fehler"
                 job["error"] = f"Unerwarteter Fehler: {err}"
                 _LOGGER.exception("Druckauftrag %s", job["id"])
+                self.notify()
                 continue
             await self._job_done(job)
 
