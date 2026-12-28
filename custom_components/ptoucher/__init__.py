@@ -867,6 +867,18 @@ class LabelManager:
         out.sort(key=lambda d: (d["area_name"], d["name_by_user"] or d["name"]))
         return out
 
+    async def forget(self, device_ids: list[str]) -> int:
+        """Geraete aus den P-Toucher-Listen loeschen (das Geraet in Home Assistant bleibt)."""
+        n = 0
+        for did in device_ids:
+            if self.devices.pop(did, None) is not None:
+                n += 1
+            self.pending.discard(did)
+        if n:
+            await self._save()
+            self.notify()
+        return n
+
     async def set_hidden(self, device_id: str, hidden: bool) -> None:
         if device_id not in self.devices:
             self.devices[device_id] = {"added": time.time(), "printed": False, "hidden": hidden}
@@ -951,6 +963,17 @@ def ws_print_custom(hass, connection, msg):
             connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
         else:
             connection.send_error(msg["id"], "nothing", "Nichts zu drucken")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/forget",
+    vol.Required("device_ids"): [str],
+})
+@websocket_api.async_response
+async def ws_forget(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        n = await mgr.forget(msg["device_ids"])
+        connection.send_result(msg["id"], {"removed": n})
 
 
 @websocket_api.websocket_command({
@@ -1250,7 +1273,7 @@ async def ws_preview(hass, connection, msg):
         connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
 
 
-WS_COMMANDS = [ws_data, ws_search, ws_print, ws_print_custom, ws_hide, ws_job, ws_check,
+WS_COMMANDS = [ws_data, ws_search, ws_print, ws_print_custom, ws_hide, ws_forget, ws_job, ws_check,
                ws_settings, ws_set, ws_preview, ws_browser_status, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 
