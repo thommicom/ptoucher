@@ -9,7 +9,7 @@
 **Not anymore.** As soon as a new device shows up in Home Assistant, P-Toucher asks you on your phone: *"Print label?"* One tap, and your Brother P-Touch prints a clean label with name, area and, if you like, a QR code that opens the device page in Home Assistant. No typing, no sticky notes, no guessing.
 
 Prints labels for new devices in Home Assistant on a Brother P-Touch – over Bluetooth Classic or USB.
-Not affiliated with Brother. No warranty, use at your own risk.
+Unofficial project, not affiliated with, endorsed by or supported by Brother Industries, Ltd. No warranty, use at your own risk.
 
 ## Connection types
 | Connection | Status | Setup |
@@ -157,6 +157,10 @@ The USB path via the printer class `/dev/usb/lp*` is built in and tested with th
 - ptouch (Python), device model P710BT/P900 – https://ptouch.readthedocs.io/en/latest/adding_devices.html
 - PT-P300BT over RFCOMM – https://gist.github.com/stecman/ee1fd9a8b1b6f0fdd170ee87ba2ddafd , https://gist.github.com/vsigler/98eafaf8cdf2374669e590328164f5fc
 - Dymo LabelManager (labelle/thermal-label) – https://thermal-label.github.io/labelmanager/hardware.html
+
+## Trademarks
+
+Brother, P-touch and P-touch CUBE are trademarks or registered trademarks of Brother Industries, Ltd. P-Toucher is an independent, unofficial project. It is not affiliated with, endorsed by, sponsored by or supported by Brother Industries, Ltd. or any of its subsidiaries. Model names are used only to describe which printers P-Toucher works with.
 
 ## Author and license
 
