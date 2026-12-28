@@ -53,8 +53,13 @@ class PrinterError(Exception):
 
 def _font(size: int, font: str | None = None):
     if font == "system":
-        # Verhalten wie vor der Schriftauswahl: System-DejaVu, sonst Pillow-Standardschrift
-        paths = list(FONT_PATHS)
+        # "Schmal (Standard)": die in Pillow eingebaute Schrift, die schon vor der
+        # Schriftauswahl benutzt wurde. Aeltere Pillow-Versionen ohne Groessenangabe
+        # bekommen ersatzweise die mitgelieferte schmale DejaVu.
+        try:
+            return ImageFont.load_default(size=size)
+        except TypeError:
+            paths = [str(FONT_DIR / "dejavu_condensed.ttf")]
     else:
         paths = [str(FONT_DIR / FONT_FILES.get(font or "", "dejavu_sans.ttf")),
                  str(FONT_DIR / "dejavu_sans.ttf")] + FONT_PATHS

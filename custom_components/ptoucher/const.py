@@ -26,15 +26,15 @@ ORIENTATIONS = {"horizontal": "Horizontal (Text entlang des Bands)", "vertical":
 
 # Schriften: id -> (Anzeigename, Datei in fonts/)
 FONTS = {
-    "system": ("Standard wie früher (keine eigene Schrift gewählt)", ""),
-    "dejavu_sans": ("DejaVu Sans (Standard)", "dejavu_sans.ttf"),
+    "system": ("Schmal (Standard)", ""),
+    "dejavu_sans": ("DejaVu Sans (breit)", "dejavu_sans.ttf"),
     "dejavu_condensed": ("DejaVu Sans schmal", "dejavu_condensed.ttf"),
     "dejavu_serif": ("DejaVu Serif", "dejavu_serif.ttf"),
     "dejavu_mono": ("DejaVu Mono", "dejavu_mono.ttf"),
     "poppins": ("Poppins", "poppins.ttf"),
     "inter": ("Inter", "inter.otf"),
 }
-DEFAULT_FONT = "dejavu_sans"
+DEFAULT_FONT = "system"
 
 FIELD_NAME = "name"
 FIELD_ENTITY = "entity"
