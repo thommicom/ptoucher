@@ -19,11 +19,11 @@ STEPS = {
   ],
   "source": [
    "Wie ist der Drucker erreichbar?",
-   "Gesucht werden nur Bluetooth-Drucker – das ist getestet. Für WLAN, USB oder schon in Home Assistant eingebundene Geräte gibt es „Auf gut Glück“: ungetestet, kann auch nicht funktionieren."
+   "Gesucht werden nur Bluetooth-Drucker – das ist getestet. Für WLAN, USB, den Webbrowser oder schon in Home Assistant eingebundene Geräte gibt es „Auf gut Glück“: ungetestet, kann auch nicht funktionieren."
   ],
   "luck": [
    "Auf gut Glück",
-   "Auf gut Glück: ungetestet, kann auch nicht funktionieren. Ohne Gewähr, Nutzung auf eigenes Risiko.\n\n{count} mögliche Drucker gefunden (WLAN, USB, Home Assistant). Auswählen oder Adresse eintragen."
+   "Auf gut Glück: ungetestet, kann auch nicht funktionieren. Ohne Gewähr, Nutzung auf eigenes Risiko.\n\n{count} mögliche Drucker gefunden (WLAN, USB, Webbrowser, Home Assistant). Auswählen oder Adresse eintragen."
   ],
   "not_found": [
    "Kein Drucker gefunden",
@@ -65,11 +65,11 @@ STEPS = {
   ],
   "source": [
    "How is the printer reached?",
-   "Only Bluetooth printers are searched – that is tested. For Wi-Fi, USB or devices already in Home Assistant there is “Try your luck”: untested, may not work at all."
+   "Only Bluetooth printers are searched – that is tested. For Wi-Fi, USB, the web browser or devices already in Home Assistant there is “Try your luck”: untested, may not work at all."
   ],
   "luck": [
    "Try your luck",
-   "Try your luck: untested, may not work at all. No guarantee, use at your own risk.\n\n{count} possible printers found (Wi-Fi, USB, Home Assistant). Choose one or enter an address."
+   "Try your luck: untested, may not work at all. No guarantee, use at your own risk.\n\n{count} possible printers found (Wi-Fi, USB, web browser, Home Assistant). Choose one or enter an address."
   ],
   "not_found": [
    "No printer found",
@@ -111,11 +111,11 @@ STEPS = {
   ],
   "source": [
    "Comment joindre l'imprimante ?",
-   "Seules les imprimantes Bluetooth sont recherchées – c'est testé. Pour le Wi-Fi, l'USB ou les appareils déjà dans Home Assistant, il y a « Tentez votre chance » : non testé, peut ne pas fonctionner."
+   "Seules les imprimantes Bluetooth sont recherchées – c'est testé. Pour le Wi-Fi, l'USB, le navigateur web ou les appareils déjà dans Home Assistant, il y a « Tentez votre chance » : non testé, peut ne pas fonctionner."
   ],
   "luck": [
    "Tentez votre chance",
-   "Tentez votre chance : non testé, peut ne pas fonctionner. Sans garantie, à vos risques.\n\n{count} imprimante(s) possible(s) trouvée(s) (Wi-Fi, USB, Home Assistant). Choisissez ou saisissez une adresse."
+   "Tentez votre chance : non testé, peut ne pas fonctionner. Sans garantie, à vos risques.\n\n{count} imprimante(s) possible(s) trouvée(s) (Wi-Fi, USB, navigateur web, Home Assistant). Choisissez ou saisissez une adresse."
   ],
   "not_found": [
    "Aucune imprimante trouvée",
@@ -157,11 +157,11 @@ STEPS = {
   ],
   "source": [
    "¿Cómo se conecta la impresora?",
-   "Solo se buscan impresoras Bluetooth – eso está probado. Para Wi-Fi, USB o dispositivos ya en Home Assistant existe «Prueba suerte»: sin probar, puede que no funcione."
+   "Solo se buscan impresoras Bluetooth – eso está probado. Para Wi-Fi, USB, el navegador web o dispositivos ya en Home Assistant existe «Prueba suerte»: sin probar, puede que no funcione."
   ],
   "luck": [
    "Prueba suerte",
-   "Prueba suerte: sin probar, puede que no funcione. Sin garantía, bajo tu responsabilidad.\n\n{count} posible(s) impresora(s) encontrada(s) (Wi-Fi, USB, Home Assistant). Elige una o introduce una dirección."
+   "Prueba suerte: sin probar, puede que no funcione. Sin garantía, bajo tu responsabilidad.\n\n{count} posible(s) impresora(s) encontrada(s) (Wi-Fi, USB, navegador web, Home Assistant). Elige una o introduce una dirección."
   ],
   "not_found": [
    "No se encontró ninguna impresora",
@@ -203,11 +203,11 @@ STEPS = {
   ],
   "source": [
    "Come si raggiunge la stampante?",
-   "Si cercano solo stampanti Bluetooth – questo è testato. Per Wi-Fi, USB o dispositivi già in Home Assistant c'è «Tenta la fortuna»: non testato, potrebbe non funzionare."
+   "Si cercano solo stampanti Bluetooth – questo è testato. Per Wi-Fi, USB, il browser web o dispositivi già in Home Assistant c'è «Tenta la fortuna»: non testato, potrebbe non funzionare."
   ],
   "luck": [
    "Tenta la fortuna",
-   "Tenta la fortuna: non testato, potrebbe non funzionare. Senza garanzia, a proprio rischio.\n\n{count} possibile/i stampante/i trovata/e (Wi-Fi, USB, Home Assistant). Scegline una o inserisci un indirizzo."
+   "Tenta la fortuna: non testato, potrebbe non funzionare. Senza garanzia, a proprio rischio.\n\n{count} possibile/i stampante/i trovata/e (Wi-Fi, USB, browser web, Home Assistant). Scegline una o inserisci un indirizzo."
   ],
   "not_found": [
    "Nessuna stampante trovata",
@@ -252,7 +252,7 @@ LABELS = {
   "pair": {},
   "source": {
    "_o_adapter": "Bluetooth-Drucker suchen",
-   "_o_luck": "Auf gut Glück (WLAN, USB, Home Assistant)"
+   "_o_luck": "Auf gut Glück (WLAN, USB, Webbrowser, Home Assistant)"
   },
   "luck": {
    "_f_device": "Gefundener Drucker",
@@ -320,7 +320,7 @@ LABELS = {
   "pair": {},
   "source": {
    "_o_adapter": "Search Bluetooth printers",
-   "_o_luck": "Try your luck (Wi-Fi, USB, Home Assistant)"
+   "_o_luck": "Try your luck (Wi-Fi, USB, web browser, Home Assistant)"
   },
   "luck": {
    "_f_device": "Printer found",
@@ -388,7 +388,7 @@ LABELS = {
   "pair": {},
   "source": {
    "_o_adapter": "Rechercher des imprimantes Bluetooth",
-   "_o_luck": "Tentez votre chance (Wi-Fi, USB, Home Assistant)"
+   "_o_luck": "Tentez votre chance (Wi-Fi, USB, navigateur web, Home Assistant)"
   },
   "luck": {
    "_f_device": "Imprimante trouvée",
@@ -456,7 +456,7 @@ LABELS = {
   "pair": {},
   "source": {
    "_o_adapter": "Buscar impresoras Bluetooth",
-   "_o_luck": "Prueba suerte (Wi-Fi, USB, Home Assistant)"
+   "_o_luck": "Prueba suerte (Wi-Fi, USB, navegador web, Home Assistant)"
   },
   "luck": {
    "_f_device": "Impresora encontrada",
@@ -524,7 +524,7 @@ LABELS = {
   "pair": {},
   "source": {
    "_o_adapter": "Cerca stampanti Bluetooth",
-   "_o_luck": "Tenta la fortuna (Wi-Fi, USB, Home Assistant)"
+   "_o_luck": "Tenta la fortuna (Wi-Fi, USB, browser web, Home Assistant)"
   },
   "luck": {
    "_f_device": "Stampante trovata",

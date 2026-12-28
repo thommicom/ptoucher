@@ -14,7 +14,7 @@ Not affiliated with Brother. No warranty, use at your own risk.
 |---|---|---|
 | **Bluetooth Classic** on the Home Assistant server | tested (PT-P710BT) | "Search Bluetooth printers" |
 | **USB** on the Home Assistant server (the machine Home Assistant runs on) | tested (PT-P710BT via `/dev/usb/lp0`) | "Try your luck" → "USB lp0" |
-| **USB on the browser** (the computer that has the P-Toucher page open) | untested | Settings → "Printer on this browser (USB)" |
+| **USB on the browser** (the computer that has the P-Toucher page open) | untested | "Try your luck" → "USB on the web browser", or later under Settings → "Printer on this browser (USB)" |
 | **Wi-Fi / network** (port 9100) | untested | "Try your luck" → enter the address |
 
 USB and Wi-Fi don't occupy a Bluetooth adapter, so BLE stays available.
@@ -24,7 +24,7 @@ Under **Settings → Printer on this browser (USB)** you can use a P-Touch plugg
 
 - Chrome or Edge only, and only over HTTPS.
 - Press "Choose printer …" once. The browser remembers the permission for this page.
-- Printing only works while the P-Toucher page is open. Automations and automatic printing of new devices keep using the printer in Home Assistant.
+- Printing only works while the P-Toucher page is open. If you chose "USB on the web browser" during setup, jobs from automations and new devices are printed by any browser that has the page open; otherwise they keep using the printer in Home Assistant.
 - If the printer can't be reached, or the page is closed, the job is not printed. You then get a notice on the page and in the Home Assistant notifications.
 - "Editor Lite" must be off on the P-Touch. On Windows, the Brother printer driver may hold the printer.
 

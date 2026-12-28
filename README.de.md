@@ -14,7 +14,7 @@ Nicht mit Brother verbunden. Alle Angaben ohne Gewähr, Nutzung auf eigenes Risi
 |---|---|---|
 | **Bluetooth Classic** am Home-Assistant-Server | getestet (PT-P710BT) | „Bluetooth-Drucker suchen“ |
 | **USB** am Home-Assistant-Server (der Rechner, auf dem Home Assistant läuft) | getestet (PT-P710BT über `/dev/usb/lp0`) | „Auf gut Glück“ → „USB lp0“ |
-| **USB am Browser** (der Rechner, auf dem die P-Toucher-Seite offen ist) | ungetestet | Einstellungen → „Drucker an diesem Browser (USB)“ |
+| **USB am Browser** (der Rechner, auf dem die P-Toucher-Seite offen ist) | ungetestet | „Auf gut Glück“ → „USB am Webbrowser“, oder später unter Einstellungen → „Drucker an diesem Browser (USB)“ |
 | **WLAN/Netzwerk** (Port 9100) | ungetestet | „Auf gut Glück“ → Adresse eintragen |
 
 USB und WLAN belegen keinen Bluetooth-Adapter, BLE bleibt also frei.
@@ -24,7 +24,7 @@ Unter **Einstellungen → Drucker an diesem Browser (USB)** kann ein P-Touch am 
 
 - Nur Chrome oder Edge, und nur über HTTPS.
 - Einmal „Drucker auswählen …“ drücken. Der Browser merkt sich die Freigabe für diese Seite.
-- Gedruckt wird nur, solange die P-Toucher-Seite offen ist. Automationen und das automatische Drucken neuer Geräte nutzen weiter den Drucker in Home Assistant.
+- Gedruckt wird nur, solange die P-Toucher-Seite offen ist. Wurde bei der Einrichtung „USB am Webbrowser“ gewählt, druckt ein Browser mit offener Seite auch Aufträge aus Automationen und für neue Geräte; sonst nutzen diese weiter den Drucker in Home Assistant.
 - Ist der Drucker nicht erreichbar oder wird die Seite geschlossen, wird der Auftrag nicht gedruckt. Dann erscheint ein Hinweis in der Seite und in den Benachrichtigungen von Home Assistant.
 - Beim P-Touch muss „Editor Lite“ aus sein. Unter Windows kann der Brother-Druckertreiber den Drucker belegen.
 

@@ -76,6 +76,10 @@ def _all_devices(reg) -> list:
     return items
 
 
+class JobTaken(Exception):
+    """Ein anderer Browser druckt den Auftrag schon."""
+
+
 def _manager(hass: HomeAssistant) -> "LabelManager | None":
     return hass.data.get(DOMAIN)
 
@@ -312,6 +316,14 @@ class LabelManager:
     def notify(self) -> None:
         async_dispatcher_send(self.hass, SIGNAL_UPDATE)
 
+    @property
+    def browser_mode(self) -> bool:
+        """Drucker haengt am Webbrowser (per USB), nicht am Home-Assistant-Server."""
+        return self.opts.get(CONF_PRINTER_MAC) == "browser"
+
+    def _via(self, via: str | None) -> str:
+        return "browser" if self.browser_mode else (via or "")
+
     def print_settings(self) -> dict:
         return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation")}
 
@@ -359,7 +371,7 @@ class LabelManager:
             "tries": 0,
             "copies": max(1, min(10, int(copies or self.setting(CONF_COPIES) or 1))),
             "opts": clean_job_opts(opts),
-            "via": via,
+            "via": self._via(via),
         }
         self.queue.append(job)
         self._wake.set()
@@ -405,7 +417,7 @@ class LabelManager:
             "lines": lines, "url": qr, "cable": cable,
             "status": "wartet", "error": "", "created": time.time(), "tries": 0,
             "copies": max(1, int(copies or self.setting(CONF_COPIES) or 1)),
-            "via": via,
+            "via": self._via(via),
         }
         self.queue.append(job)
         self._wake.set()
@@ -430,8 +442,8 @@ class LabelManager:
         self._job_no += 1
         job = {**old, "id": self._job_no, "status": "wartet", "error": "",
                "created": time.time(), "tries": 0}
-        if via is not None:
-            job["via"] = via
+        if via is not None or self.browser_mode:
+            job["via"] = self._via(via)
         job.pop("done", None)
         self.queue.append(job)
         self._wake.set()
@@ -522,7 +534,7 @@ class LabelManager:
         """Browser meldet den Druckerstatus; liefert die Druckdaten fuer den Auftrag."""
         job = next((j for j in self.queue if j["id"] == job_id and j.get("via") == "browser"), None)
         if job is None or job["status"] not in ("wartet", "druckt"):
-            raise PrinterError("Auftrag nicht gefunden")
+            raise JobTaken("Auftrag nicht mehr vorhanden")
         check_status(status)
         data = await self.hass.async_add_executor_job(
             build_job, status[10], job["lines"], job["url"],
@@ -532,6 +544,16 @@ class LabelManager:
         job["started"] = time.time()
         self.notify()
         return {"init": INIT, "data": data, "copies": job.get("copies", 1)}
+
+    def browser_claim(self, job_id: int) -> bool:
+        """Ein Browser uebernimmt den Auftrag; nur einer bekommt ihn."""
+        job = next((j for j in self.queue if j["id"] == job_id and j.get("via") == "browser"), None)
+        if job is None or job["status"] != "wartet":
+            return False
+        job["status"] = "druckt"
+        job["started"] = time.time()
+        self.notify()
+        return True
 
     async def browser_finish(self, job_id: int, ok: bool, error: str = "",
                              status: bytes | None = None, unreachable: bool = False) -> None:
@@ -608,6 +630,10 @@ class LabelManager:
                         title=title, notification_id="ptouch_tape")
 
     async def check_printer(self) -> dict:
+        if self.browser_mode:
+            self.printer_state = {"ok": True, "text": "Drucker am Webbrowser – Status nur beim Drucken", "at": time.time()}
+            self.notify()
+            return self.printer_state
         if any(j["status"] == "druckt" for j in self.queue):
             return self.printer_state
         try:
@@ -712,6 +738,7 @@ class LabelManager:
             "printer": {**self.printer_state, "name": self.opts.get(CONF_PRINTER_NAME) or "P-Touch"},
             "default_fields": self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS],
             "language": self.setting("language") or "auto",
+            "browser_printer": self.browser_mode,
         }
 
 
@@ -810,6 +837,16 @@ def ws_job(hass, connection, msg):
 
 
 @websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/browser_claim",
+    vol.Required("job_id"): int,
+})
+@callback
+def ws_browser_claim(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        connection.send_result(msg["id"], {"ok": mgr.browser_claim(msg["job_id"])})
+
+
+@websocket_api.websocket_command({
     vol.Required("type"): "ptoucher/browser_job",
     vol.Required("job_id"): int,
     vol.Required("status"): str,
@@ -821,6 +858,9 @@ async def ws_browser_job(hass, connection, msg):
         try:
             st = base64.b64decode(msg["status"])
             res = await mgr.browser_start(msg["job_id"], st)
+        except JobTaken:
+            connection.send_result(msg["id"], {"taken": True})
+            return
         except (PrinterError, ValueError) as err:
             await mgr.browser_finish(msg["job_id"], False, str(err))
             connection.send_result(msg["id"], {"error": str(err)})
@@ -1003,7 +1043,7 @@ async def ws_preview(hass, connection, msg):
 
 
 WS_COMMANDS = [ws_data, ws_search, ws_print, ws_print_custom, ws_hide, ws_job, ws_check,
-               ws_settings, ws_set, ws_preview, ws_browser_job, ws_browser_done]
+               ws_settings, ws_set, ws_preview, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 
 async def _setup_panel(hass: HomeAssistant, show: bool) -> None:
