@@ -27,6 +27,8 @@ In the settings (gear at the top right) under **New devices**, choose one of two
 
 Once a label is printed, the question disappears from Home Assistant and from the phone.
 
+Devices without any entity are ignored – for example Wi-Fi clients that only the router has seen. You can still find and print them through the search.
+
 ## 4. The P-Toucher page
 - **New devices** – tick devices and **Print selected**, **Hide selected** or **Delete from list**.
 - **Labels** – *Queue*, *Printed* and *Hidden*. Hidden devices can be shown again.

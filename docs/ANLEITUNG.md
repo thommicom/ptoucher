@@ -27,6 +27,8 @@ In den Einstellungen (Zahnrad oben rechts) unter **Neue Geräte** eins von beide
 
 Ist das Label gedruckt, verschwindet die Frage aus Home Assistant und vom Handy.
 
+Geräte ohne Entität werden ignoriert – zum Beispiel WLAN-Geräte, die nur die Fritzbox gesehen hat. Über die Suche lassen sie sich trotzdem finden und drucken.
+
 ## 4. Die P-Toucher-Seite
 - **Neue Geräte** – Geräte anhaken, dann **Ausgewählte drucken**, **Ausgewählte ausblenden** oder **Aus der Liste löschen**.
 - **Labels** – *Warteschlange*, *Gedruckt* und *Ausgeblendet*. Ausgeblendete lassen sich wieder einblenden.

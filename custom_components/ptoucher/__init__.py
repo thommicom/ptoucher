@@ -265,6 +265,18 @@ class LabelManager:
         info = self.device_info(device_id)
         if info is None or not self._relevant(info[0]):
             return
+        # Geraete ohne Entitaet (z. B. WLAN-Geraete, die nur die Fritzbox gesehen hat) ignorieren.
+        # Manche Integrationen legen die Entitaeten erst kurz nach dem Geraet an: bis zu 60 s warten.
+        ent_reg = er.async_get(self.hass)
+        for _ in range(12):
+            if er.async_entries_for_device(ent_reg, device_id, include_disabled_entities=True):
+                break
+            await asyncio.sleep(5)
+        else:
+            return
+        info = self.device_info(device_id)
+        if info is None:
+            return
         _dev, name, area, _url = info
         self.devices[device_id] = {"added": time.time(), "printed": False, "hidden": False}
         await self._save()
@@ -894,7 +906,9 @@ class LabelManager:
         for did in device_ids:
             if self.devices.pop(did, None) is not None:
                 n += 1
-            self.pending.discard(did)
+            if did in self.pending:
+                self.pending.discard(did)
+                await self._clear(did)
         if n:
             await self._save()
             self.notify()
