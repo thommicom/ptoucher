@@ -994,10 +994,10 @@ class PtouchLabelPanel extends HTMLElement {
           <label class="row">Ausrichtung <select class="jo" data-k="orientation">${Object.entries(oriL).map(([k, l]) =>
             `<option value="${k}" ${k === jo.orientation ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         </section>
-        <details class="frame" ${(jo.frame || "none") !== "none" ? "open" : ""}><summary><h4>Rahmen</h4></summary>
+        <section class="framesec"><details class="frame" ${(jo.frame || "none") !== "none" ? "open" : ""}><summary><h4>Rahmen</h4></summary>
           <label class="row">Rahmen <select class="jo" data-k="frame">${FRAMES.map(([k, l]) =>
             `<option value="${k}" ${k === (jo.frame || "none") ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-        </details>
+        </details></section>
         <section><h4>Schneiden und Band</h4>
           ${ck("auto_cut", "Automatisch abschneiden")}
           ${ck("half_cut", "Halbschnitt (Trägerband bleibt ganz)")}
@@ -1190,6 +1190,11 @@ class PtouchLabelPanel extends HTMLElement {
         .jomore { display:flex; flex-wrap:wrap; gap:16px; margin-top:10px; align-items:flex-start; }
         .jomore section { flex:1; min-width:260px; }
         .jomore h4 { margin:4px 0 6px; }
+        details.frame > summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px; }
+        details.frame > summary::-webkit-details-marker { display:none; }
+        details.frame > summary::before { content:"▸"; color: var(--secondary-text-color); transition: transform .15s; }
+        details.frame[open] > summary::before { transform: rotate(90deg); }
+        details.frame > summary h4 { margin:4px 0; }
         tr.opts .jomore label.row { display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:normal; margin:4px 0; }
         .jomore input.jo:not([type]) { width:100%; box-sizing:border-box; margin:3px 0; }
         tr.opts .jomore label.row.chk { justify-content:flex-start; }
