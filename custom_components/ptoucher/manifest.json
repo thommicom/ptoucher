@@ -16,11 +16,12 @@
     "segno==1.6.1"
   ],
   "single_config_entry": true,
-  "version": "0.7.6",
+  "version": "0.7.7",
   "dependencies": [
     "http",
     "frontend",
     "panel_custom",
+    "repairs",
     "websocket_api"
   ]
 }

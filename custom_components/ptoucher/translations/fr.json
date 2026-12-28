@@ -292,6 +292,23 @@
       }
     }
   },
+  "issues": {
+    "remove_pairing": {
+      "title": "P-Toucher a été supprimé : supprimer l'appairage Bluetooth avec l'imprimante d'étiquettes ?",
+      "description": "L'imprimante d'étiquettes ({mac}) est toujours appairée en Bluetooth avec Home Assistant. « Corriger » supprime l'appairage, « Ignorer » le conserve.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "P-Toucher a été supprimé : supprimer l'appairage Bluetooth avec l'imprimante d'étiquettes ?",
+            "description": "Supprimer maintenant l'appairage avec l'imprimante d'étiquettes {mac} ? Pour la reconfigurer, il faudra l'appairer à nouveau."
+          }
+        },
+        "abort": {
+          "remove_failed": "Impossible de supprimer l'appairage. Dans un terminal : bluetoothctl remove <adresse>"
+        }
+      }
+    }
+  },
   "selector": {
     "url_mode": {
       "options": {

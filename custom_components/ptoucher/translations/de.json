@@ -292,6 +292,23 @@
       }
     }
   },
+  "issues": {
+    "remove_pairing": {
+      "title": "P-Toucher wurde gelöscht: Bluetooth-Kopplung mit dem Labeldrucker entfernen?",
+      "description": "Der Labeldrucker ({mac}) ist noch per Bluetooth mit Home Assistant gekoppelt. „Beheben“ entfernt die Kopplung, „Ignorieren“ lässt sie bestehen.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "P-Toucher wurde gelöscht: Bluetooth-Kopplung mit dem Labeldrucker entfernen?",
+            "description": "Kopplung mit dem Labeldrucker {mac} jetzt entfernen? Zum erneuten Einrichten muss er dann neu gekoppelt werden."
+          }
+        },
+        "abort": {
+          "remove_failed": "Die Kopplung konnte nicht entfernt werden. Im Terminal geht es mit: bluetoothctl remove <Adresse>"
+        }
+      }
+    }
+  },
   "selector": {
     "url_mode": {
       "options": {

@@ -1145,6 +1145,20 @@ async def _update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
     mgr.notify()
 
 
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Nach dem Loeschen: bei Bluetooth anbieten, die Kopplung mit dem Drucker zu entfernen."""
+    from homeassistant.helpers import issue_registry as ir
+    mac = str(entry.options.get(CONF_PRINTER_MAC) or "")
+    if not re.fullmatch(r"(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", mac):
+        return
+    ir.async_create_issue(
+        hass, DOMAIN, f"remove_pairing_{mac.replace(':', '').lower()}",
+        is_fixable=True, is_persistent=False, severity=ir.IssueSeverity.WARNING,
+        translation_key="remove_pairing", translation_placeholders={"mac": mac},
+        data={"mac": mac, "adapter": str(entry.options.get(CONF_ADAPTER) or "")},
+    )
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if ok:

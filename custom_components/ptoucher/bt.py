@@ -176,3 +176,27 @@ async def pair(device_path: str) -> None:
     finally:
         bus.unexport(AGENT_PATH)
         bus.disconnect()
+
+
+async def remove_pairing(adapter_address: str, device_address: str) -> bool:
+    """Kopplung mit dem Geraet entfernen (wie 'bluetoothctl remove'). True, wenn entfernt."""
+    bus = await _bus()
+    try:
+        objs = await _objects(bus)
+        want = (device_address or "").upper()
+        ad = (adapter_address or "").upper()
+        adapters = {p: _v(i["org.bluez.Adapter1"].get("Address")).upper()
+                    for p, i in objs.items() if "org.bluez.Adapter1" in i}
+        done = False
+        for path, ifaces in objs.items():
+            dev = ifaces.get("org.bluez.Device1")
+            if not dev or (_v(dev.get("Address")) or "").upper() != want:
+                continue
+            apath = _v(dev.get("Adapter"))
+            if ad and adapters.get(apath, "") != ad:
+                continue
+            await _call(bus, apath, "org.bluez.Adapter1", "RemoveDevice", "o", [path])
+            done = True
+        return done
+    finally:
+        bus.disconnect()
