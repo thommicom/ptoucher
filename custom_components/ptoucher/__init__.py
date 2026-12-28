@@ -1,4 +1,4 @@
-"""P-Touch Label: Label fuer neue Geraete drucken."""
+"""P-Toucher: Label fuer neue Geraete drucken."""
 from __future__ import annotations
 
 import asyncio
@@ -596,12 +596,12 @@ class LabelManager:
         """Hinweis: Drucker nicht erreichbar, Auftrag nicht gedruckt (keine Wiederholung)."""
         lg = msgs.lang_of(self.hass, self.setting("language"))
         txt = {
-            "de": ("P-Touch: Drucker nicht erreichbar", "Auftrag {n} wurde nicht gedruckt. Drucker einschalten und in der Warteschlange erneut drucken."),
-            "en": ("P-Touch: printer not reachable", "Job {n} was not printed. Switch the printer on and print it again from the queue."),
-            "fr": ("P-Touch : imprimante injoignable", "La tâche {n} n'a pas été imprimée. Allumez l'imprimante et relancez-la depuis la file d'attente."),
-            "es": ("P-Touch: impresora no disponible", "El trabajo {n} no se imprimió. Enciende la impresora y vuelve a imprimirlo desde la cola."),
-            "it": ("P-Touch: stampante non raggiungibile", "Il lavoro {n} non è stato stampato. Accendi la stampante e ristampalo dalla coda."),
-        }.get(lg) or ("P-Touch: Drucker nicht erreichbar", "Auftrag {n} wurde nicht gedruckt.")
+            "de": ("P-Toucher: Drucker nicht erreichbar", "Auftrag {n} wurde nicht gedruckt. Drucker einschalten und in der Warteschlange erneut drucken."),
+            "en": ("P-Toucher: printer not reachable", "Job {n} was not printed. Switch the printer on and print it again from the queue."),
+            "fr": ("P-Toucher : imprimante injoignable", "La tâche {n} n'a pas été imprimée. Allumez l'imprimante et relancez-la depuis la file d'attente."),
+            "es": ("P-Toucher: impresora no disponible", "El trabajo {n} no se imprimió. Enciende la impresora y vuelve a imprimirlo desde la cola."),
+            "it": ("P-Toucher: stampante non raggiungibile", "Il lavoro {n} non è stato stampato. Accendi la stampante e ristampalo dalla coda."),
+        }.get(lg) or ("P-Toucher: Drucker nicht erreichbar", "Auftrag {n} wurde nicht gedruckt.")
         if browser:
             txt = {
                 "de": ("P-Toucher: Drucker am Browser nicht erreichbar", "Auftrag {n} wurde nicht gedruckt. Der Drucker am USB-Kabel dieses Browsers antwortet nicht oder die P-Toucher-Seite wurde geschlossen. Drucker einstecken und einschalten, die Seite öffnen und den Auftrag erneut drucken."),
@@ -659,7 +659,7 @@ class LabelManager:
 
     async def print_last(self) -> None:
         if not self.last_device:
-            pn.async_create(self.hass, msgs.t(msgs.lang_of(self.hass, self.setting("language")), "none"), title="P-Touch")
+            pn.async_create(self.hass, msgs.t(msgs.lang_of(self.hass, self.setting("language")), "none"), title="P-Toucher")
             return
         self.enqueue(self.last_device)
 
