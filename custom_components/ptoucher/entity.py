@@ -22,7 +22,9 @@ class PtouchEntity(Entity):
             name=opts.get(CONF_PRINTER_NAME) or entry.title or "P-Touch",
             manufacturer="Brother",
             model=opts.get(CONF_PRINTER_NAME) or "P-Touch",
-            connections={("bluetooth", opts.get(CONF_PRINTER_MAC, ""))} if opts.get(CONF_PRINTER_MAC) else set(),
+            connections={("bluetooth", opts.get(CONF_PRINTER_MAC, ""))}
+            if opts.get(CONF_PRINTER_MAC) and not str(opts.get(CONF_PRINTER_MAC)).startswith(("usb:", "tcp:"))
+            else set(),
         )
 
     @property
