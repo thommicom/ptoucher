@@ -31,10 +31,20 @@
         "description": "{_d}",
         "menu_options": {
           "adapter": "{_o_adapter}",
-          "luck": "{_o_luck}"
+          "usb": "{_o_usb}",
+          "browser": "{_o_browser}",
+          "network": "{_o_network}"
         }
       },
-      "luck": {
+      "usb": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "data": {
+          "device": "{_f_device}",
+          "host": "{_f_host}"
+        }
+      },
+      "network": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
@@ -365,15 +375,25 @@
           "description": "{_d}",
           "menu_options": {
             "adapter": "Search Bluetooth printers",
-            "luck": "Try your luck (Wi-Fi, USB, web browser, Home Assistant)"
+            "usb": "USB on the Home Assistant server",
+            "browser": "USB on the web browser (Chrome or Edge, over HTTPS)",
+            "network": "Wi-Fi / network (untested)"
           }
         },
-        "luck": {
+        "usb": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
             "device": "Printer found",
-            "host": "Or address (e.g. 192.168.1.50 or usb:/dev/usb/lp0)"
+            "host": "Or path (e.g. /dev/usb/lp0)"
+          }
+        },
+        "network": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "data": {
+            "device": "Printer found",
+            "host": "Or address (e.g. 192.168.1.50)"
           }
         },
         "not_found": {

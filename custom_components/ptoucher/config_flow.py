@@ -171,7 +171,7 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     # 0b) Weg zum Drucker: Bluetooth oder schon in Home Assistant / Netzwerk
     async def async_step_source(self, user_input=None):
-        return self.async_show_menu(step_id="source", menu_options=["adapter", "luck"], description_placeholders=_steptext(_lg(self.hass, self._lang), "source"))
+        return self.async_show_menu(step_id="source", menu_options=["adapter", "usb", "browser", "network"], description_placeholders=_steptext(_lg(self.hass, self._lang), "source"))
 
     def _ha_printers(self) -> dict[str, str]:
         """Brother-Geraete, die schon in Home Assistant stecken, mit Netzwerkadresse."""
@@ -226,28 +226,43 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return out
 
     # 1c) Auf gut Glueck: Netzwerk, USB, schon in Home Assistant
-    async def async_step_luck(self, user_input=None):
+    # 1b) USB am Home-Assistant-Server
+    async def async_step_usb(self, user_input=None):
         from .transport import usb_candidates, usb_product
         self._unsuitable = set()
-        errors = {}
+        found = {}
+        for k in usb_candidates():
+            prod = usb_product(k)
+            found[k] = f"{prod} (USB {k[4:]})" if prod else f"USB {k[4:]}"
+        return await self._pick("usb", found, user_input)
+
+    # 1c) USB am Webbrowser: kein Test von hier aus, gedruckt wird ueber die P-Toucher-Seite
+    async def async_step_browser(self, user_input=None):
+        self._adapter = {"address": "", "hci": "", "path": ""}
+        self._printer = {"address": "browser", "name": "P-Touch", "path": ""}
+        return await self._printer_done()
+
+    # 1d) WLAN / Netzwerk (Port 9100), auch Drucker, die schon in Home Assistant stecken
+    async def async_step_network(self, user_input=None):
+        self._unsuitable = set()
         found = self._ha_printers()
         for k, v in (await self._mdns_printers()).items():
             found.setdefault(k, v)
-        for k in usb_candidates():
-            prod = usb_product(k)
-            found.setdefault(k, f"{prod} (USB {k[4:]})" if prod else f"USB {k[4:]}")
+        return await self._pick("network", found, user_input)
+
+    async def _pick(self, step_id: str, found: dict, user_input):
+        """Gemeinsames Formular: gefundene Drucker auswaehlen oder Adresse eintragen."""
+        errors = {}
         if user_input is not None and user_input.get("device") == "__rescan__":
             user_input = None
-        if user_input is not None and user_input.get("device") == "browser":
-            # Drucker am Webbrowser: kein Test von hier aus moeglich, gedruckt wird ueber die P-Toucher-Seite
-            self._adapter = {"address": "", "hci": "", "path": ""}
-            self._printer = {"address": "browser", "name": "P-Touch", "path": ""}
-            return await self._printer_done()
         if user_input is not None:
             target = user_input.get("device") or ""
             host = (user_input.get("host") or "").strip()
             if host:
-                target = host if host.startswith(("tcp:", "usb:")) else f"tcp:{host}" + ("" if ":" in host else ":9100")
+                if step_id == "usb":
+                    target = host if host.startswith("usb:") else f"usb:{host}"
+                else:
+                    target = host if host.startswith("tcp:") else f"tcp:{host}" + ("" if ":" in host else ":9100")
             if target and target in self._unsuitable:
                 errors["base"] = "unsuitable"
             elif target:
@@ -255,17 +270,17 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 nm = found.get(target, "P-Touch").split(" (")[0]
                 self._printer = {"address": target, "name": "P-Touch" if nm.startswith("USB ") else nm, "path": ""}
                 return await self.async_step_check()
-        schema = {}
         T = TXT[_lg(self.hass, self._lang)]
         opts = [selector.SelectOptionDict(value=k, label=v + (f" – {T['unsuit']}" if k in self._unsuitable else ""))
                 for k, v in found.items()]
-        opts.append(selector.SelectOptionDict(value="browser", label=T["browser_opt"]))
         opts.append(selector.SelectOptionDict(value="__rescan__", label=T["rescan"]))
-        schema[vol.Optional("device")] = selector.SelectSelector(selector.SelectSelectorConfig(
-            options=opts, mode=selector.SelectSelectorMode.LIST))
-        schema[vol.Optional("host")] = str
-        return self.async_show_form(step_id="luck", data_schema=vol.Schema(schema), errors=errors,
-                                    description_placeholders=_steptext(_lg(self.hass, self._lang), "luck", count=len(found)))
+        schema = {
+            vol.Optional("device"): selector.SelectSelector(selector.SelectSelectorConfig(
+                options=opts, mode=selector.SelectSelectorMode.LIST)),
+            vol.Optional("host"): str,
+        }
+        return self.async_show_form(step_id=step_id, data_schema=vol.Schema(schema), errors=errors,
+                                    description_placeholders=_steptext(_lg(self.hass, self._lang), step_id, count=len(found)))
 
     # 1) Adapter waehlen
     async def async_step_adapter(self, user_input=None):

@@ -15,13 +15,13 @@ Inoffizielles Projekt, nicht mit Brother Industries, Ltd. verbunden und weder vo
 | Weg | Stand | Einrichtung |
 |---|---|---|
 | **Bluetooth Classic** am Home-Assistant-Server | getestet (PT-P710BT) | „Bluetooth-Drucker suchen“ |
-| **USB** am Home-Assistant-Server (der Rechner, auf dem Home Assistant läuft) | getestet (PT-P710BT über `/dev/usb/lp0`) | „Auf gut Glück“ → „USB lp0“ |
-| **USB am Browser** (der Rechner, auf dem die P-Toucher-Seite offen ist) | ungetestet | „Auf gut Glück“ → „USB am Webbrowser“, oder später unter Einstellungen → „Drucker an diesem Browser (USB)“ |
-| **WLAN/Netzwerk** (Port 9100) | ungetestet | „Auf gut Glück“ → Adresse eintragen |
+| **USB** am Home-Assistant-Server (der Rechner, auf dem Home Assistant läuft) | getestet (PT-P710BT über `/dev/usb/lp0`) | „USB am Home-Assistant-Server“ |
+| **USB am Browser** (der Rechner, auf dem die P-Toucher-Seite offen ist) | getestet (PT-P710BT, Chrome) | „USB am Webbrowser“, oder später unter Einstellungen → „Drucker an diesem Browser (USB)“ |
+| **WLAN/Netzwerk** (Port 9100) | ungetestet | „WLAN / Netzwerk“ |
 
 USB und WLAN belegen keinen Bluetooth-Adapter, BLE bleibt also frei.
 
-### USB am Browser (ungetestet)
+### USB am Browser
 Unter **Einstellungen → Drucker an diesem Browser (USB)** kann ein P-Touch am USB-Kabel des Rechners genutzt werden, auf dem die P-Toucher-Seite offen ist. Der Browser druckt dann direkt über WebUSB.
 
 - Nur Chrome oder Edge, und nur über HTTPS.

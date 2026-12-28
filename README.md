@@ -15,13 +15,13 @@ Unofficial project, not affiliated with, endorsed by or supported by Brother Ind
 | Connection | Status | Setup |
 |---|---|---|
 | **Bluetooth Classic** on the Home Assistant server | tested (PT-P710BT) | "Search Bluetooth printers" |
-| **USB** on the Home Assistant server (the machine Home Assistant runs on) | tested (PT-P710BT via `/dev/usb/lp0`) | "Try your luck" → "USB lp0" |
-| **USB on the browser** (the computer that has the P-Toucher page open) | untested | "Try your luck" → "USB on the web browser", or later under Settings → "Printer on this browser (USB)" |
-| **Wi-Fi / network** (port 9100) | untested | "Try your luck" → enter the address |
+| **USB** on the Home Assistant server (the machine Home Assistant runs on) | tested (PT-P710BT via `/dev/usb/lp0`) | "USB on the Home Assistant server" |
+| **USB on the browser** (the computer that has the P-Toucher page open) | tested (PT-P710BT, Chrome) | "USB on the web browser", or later under Settings → "Printer on this browser (USB)" |
+| **Wi-Fi / network** (port 9100) | untested | "Wi-Fi / network" |
 
 USB and Wi-Fi don't occupy a Bluetooth adapter, so BLE stays available.
 
-### USB on the browser (untested)
+### USB on the browser
 Under **Settings → Printer on this browser (USB)** you can use a P-Touch plugged into the USB port of the computer that has the P-Toucher page open. The browser then prints directly via WebUSB.
 
 - Chrome or Edge only, and only over HTTPS.

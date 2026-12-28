@@ -19,11 +19,15 @@ STEPS = {
   ],
   "source": [
    "Wie ist der Drucker erreichbar?",
-   "Gesucht werden nur Bluetooth-Drucker – das ist getestet. Für WLAN, USB, den Webbrowser oder schon in Home Assistant eingebundene Geräte gibt es „Auf gut Glück“: ungetestet, kann auch nicht funktionieren."
+   "Wähle, wie der Drucker angeschlossen ist. Bluetooth, USB am Home-Assistant-Server und USB am Webbrowser sind mit dem PT-P710BT getestet, WLAN/Netzwerk noch nicht."
   ],
-  "luck": [
-   "Auf gut Glück",
-   "Auf gut Glück: ungetestet, kann auch nicht funktionieren. Ohne Gewähr, Nutzung auf eigenes Risiko.\n\n{count} mögliche Drucker gefunden (WLAN, USB, Webbrowser, Home Assistant). Auswählen oder Adresse eintragen."
+  "usb": [
+   "USB am Home-Assistant-Server",
+   "Drucker per USB-Kabel direkt am Home-Assistant-Server anschließen und einschalten.\n\n{count} USB-Drucker gefunden. Auswählen oder den Pfad eintragen."
+  ],
+  "network": [
+   "WLAN / Netzwerk",
+   "Für P-Touch-Drucker mit WLAN oder Netzwerkanschluss (Port 9100). Ungetestet, ohne Gewähr, Nutzung auf eigenes Risiko.\n\n{count} mögliche Drucker gefunden, auch aus Home Assistant. Auswählen oder Adresse eintragen."
   ],
   "not_found": [
    "Kein Drucker gefunden",
@@ -65,11 +69,15 @@ STEPS = {
   ],
   "source": [
    "How is the printer reached?",
-   "Only Bluetooth printers are searched – that is tested. For Wi-Fi, USB, the web browser or devices already in Home Assistant there is “Try your luck”: untested, may not work at all."
+   "Choose how the printer is connected. Bluetooth, USB on the Home Assistant server and USB on the web browser are tested with the PT-P710BT, Wi-Fi/network is not yet."
   ],
-  "luck": [
-   "Try your luck",
-   "Try your luck: untested, may not work at all. No guarantee, use at your own risk.\n\n{count} possible printers found (Wi-Fi, USB, web browser, Home Assistant). Choose one or enter an address."
+  "usb": [
+   "USB on the Home Assistant server",
+   "Plug the printer into the Home Assistant server with a USB cable and switch it on.\n\n{count} USB printer(s) found. Choose one or enter the path."
+  ],
+  "network": [
+   "Wi-Fi / network",
+   "For P-Touch printers with Wi-Fi or a network port (port 9100). Untested, no guarantee, use at your own risk.\n\n{count} possible printer(s) found, including from Home Assistant. Choose one or enter an address."
   ],
   "not_found": [
    "No printer found",
@@ -111,11 +119,15 @@ STEPS = {
   ],
   "source": [
    "Comment joindre l'imprimante ?",
-   "Seules les imprimantes Bluetooth sont recherchées – c'est testé. Pour le Wi-Fi, l'USB, le navigateur web ou les appareils déjà dans Home Assistant, il y a « Tentez votre chance » : non testé, peut ne pas fonctionner."
+   "Choisissez comment l'imprimante est connectée. Bluetooth, USB sur le serveur Home Assistant et USB sur le navigateur web sont testés avec la PT-P710BT, Wi-Fi/réseau pas encore."
   ],
-  "luck": [
-   "Tentez votre chance",
-   "Tentez votre chance : non testé, peut ne pas fonctionner. Sans garantie, à vos risques.\n\n{count} imprimante(s) possible(s) trouvée(s) (Wi-Fi, USB, navigateur web, Home Assistant). Choisissez ou saisissez une adresse."
+  "usb": [
+   "USB sur le serveur Home Assistant",
+   "Branchez l'imprimante en USB directement sur le serveur Home Assistant et allumez-la.\n\n{count} imprimante(s) USB trouvée(s). Choisissez ou saisissez le chemin."
+  ],
+  "network": [
+   "Wi-Fi / réseau",
+   "Pour les imprimantes P-Touch avec Wi-Fi ou port réseau (port 9100). Non testé, sans garantie, à vos risques.\n\n{count} imprimante(s) possible(s) trouvée(s), y compris dans Home Assistant. Choisissez ou saisissez une adresse."
   ],
   "not_found": [
    "Aucune imprimante trouvée",
@@ -157,11 +169,15 @@ STEPS = {
   ],
   "source": [
    "¿Cómo se conecta la impresora?",
-   "Solo se buscan impresoras Bluetooth – eso está probado. Para Wi-Fi, USB, el navegador web o dispositivos ya en Home Assistant existe «Prueba suerte»: sin probar, puede que no funcione."
+   "Elige cómo está conectada la impresora. Bluetooth, USB en el servidor de Home Assistant y USB en el navegador web están probados con la PT-P710BT; Wi-Fi/red todavía no."
   ],
-  "luck": [
-   "Prueba suerte",
-   "Prueba suerte: sin probar, puede que no funcione. Sin garantía, bajo tu responsabilidad.\n\n{count} posible(s) impresora(s) encontrada(s) (Wi-Fi, USB, navegador web, Home Assistant). Elige una o introduce una dirección."
+  "usb": [
+   "USB en el servidor de Home Assistant",
+   "Conecta la impresora por USB directamente al servidor de Home Assistant y enciéndela.\n\n{count} impresora(s) USB encontrada(s). Elige una o introduce la ruta."
+  ],
+  "network": [
+   "Wi-Fi / red",
+   "Para impresoras P-Touch con Wi-Fi o puerto de red (puerto 9100). Sin probar, sin garantía, bajo tu responsabilidad.\n\n{count} posible(s) impresora(s) encontrada(s), también de Home Assistant. Elige una o introduce una dirección."
   ],
   "not_found": [
    "No se encontró ninguna impresora",
@@ -203,11 +219,15 @@ STEPS = {
   ],
   "source": [
    "Come si raggiunge la stampante?",
-   "Si cercano solo stampanti Bluetooth – questo è testato. Per Wi-Fi, USB, il browser web o dispositivi già in Home Assistant c'è «Tenta la fortuna»: non testato, potrebbe non funzionare."
+   "Scegli come è collegata la stampante. Bluetooth, USB sul server Home Assistant e USB sul browser web sono testati con la PT-P710BT, Wi-Fi/rete non ancora."
   ],
-  "luck": [
-   "Tenta la fortuna",
-   "Tenta la fortuna: non testato, potrebbe non funzionare. Senza garanzia, a proprio rischio.\n\n{count} possibile/i stampante/i trovata/e (Wi-Fi, USB, browser web, Home Assistant). Scegline una o inserisci un indirizzo."
+  "usb": [
+   "USB sul server Home Assistant",
+   "Collega la stampante via USB direttamente al server Home Assistant e accendila.\n\n{count} stampante/i USB trovata/e. Scegline una o inserisci il percorso."
+  ],
+  "network": [
+   "Wi-Fi / rete",
+   "Per stampanti P-Touch con Wi-Fi o porta di rete (porta 9100). Non testato, senza garanzia, a proprio rischio.\n\n{count} possibile/i stampante/i trovata/e, anche da Home Assistant. Scegline una o inserisci un indirizzo."
   ],
   "not_found": [
    "Nessuna stampante trovata",
@@ -254,11 +274,17 @@ LABELS = {
   "pair": {},
   "source": {
    "_o_adapter": "Bluetooth-Drucker suchen",
-   "_o_luck": "Auf gut Glück (WLAN, USB, Webbrowser, Home Assistant)"
+   "_o_usb": "USB am Home-Assistant-Server",
+   "_o_browser": "USB am Webbrowser (Chrome oder Edge, über HTTPS)",
+   "_o_network": "WLAN / Netzwerk (ungetestet)"
   },
-  "luck": {
+  "usb": {
    "_f_device": "Gefundener Drucker",
-   "_f_host": "Oder Adresse (z. B. 192.168.1.50 oder usb:/dev/usb/lp0)"
+   "_f_host": "Oder Pfad (z. B. /dev/usb/lp0)"
+  },
+  "network": {
+   "_f_device": "Gefundener Drucker",
+   "_f_host": "Oder Adresse (z. B. 192.168.1.50)"
   },
   "not_found": {
    "_o_pair": "Erneut suchen",
@@ -322,11 +348,17 @@ LABELS = {
   "pair": {},
   "source": {
    "_o_adapter": "Search Bluetooth printers",
-   "_o_luck": "Try your luck (Wi-Fi, USB, web browser, Home Assistant)"
+   "_o_usb": "USB on the Home Assistant server",
+   "_o_browser": "USB on the web browser (Chrome or Edge, over HTTPS)",
+   "_o_network": "Wi-Fi / network (untested)"
   },
-  "luck": {
+  "usb": {
    "_f_device": "Printer found",
-   "_f_host": "Or address (e.g. 192.168.1.50 or usb:/dev/usb/lp0)"
+   "_f_host": "Or path (e.g. /dev/usb/lp0)"
+  },
+  "network": {
+   "_f_device": "Printer found",
+   "_f_host": "Or address (e.g. 192.168.1.50)"
   },
   "not_found": {
    "_o_pair": "Search again",
@@ -390,11 +422,17 @@ LABELS = {
   "pair": {},
   "source": {
    "_o_adapter": "Rechercher des imprimantes Bluetooth",
-   "_o_luck": "Tentez votre chance (Wi-Fi, USB, navigateur web, Home Assistant)"
+   "_o_usb": "USB sur le serveur Home Assistant",
+   "_o_browser": "USB sur le navigateur web (Chrome ou Edge, en HTTPS)",
+   "_o_network": "Wi-Fi / réseau (non testé)"
   },
-  "luck": {
+  "usb": {
    "_f_device": "Imprimante trouvée",
-   "_f_host": "Ou adresse (p. ex. 192.168.1.50 ou usb:/dev/usb/lp0)"
+   "_f_host": "Ou chemin (p. ex. /dev/usb/lp0)"
+  },
+  "network": {
+   "_f_device": "Imprimante trouvée",
+   "_f_host": "Ou adresse (p. ex. 192.168.1.50)"
   },
   "not_found": {
    "_o_pair": "Rechercher à nouveau",
@@ -458,11 +496,17 @@ LABELS = {
   "pair": {},
   "source": {
    "_o_adapter": "Buscar impresoras Bluetooth",
-   "_o_luck": "Prueba suerte (Wi-Fi, USB, navegador web, Home Assistant)"
+   "_o_usb": "USB en el servidor de Home Assistant",
+   "_o_browser": "USB en el navegador web (Chrome o Edge, por HTTPS)",
+   "_o_network": "Wi-Fi / red (sin probar)"
   },
-  "luck": {
+  "usb": {
    "_f_device": "Impresora encontrada",
-   "_f_host": "O dirección (p. ej. 192.168.1.50 o usb:/dev/usb/lp0)"
+   "_f_host": "O ruta (p. ej. /dev/usb/lp0)"
+  },
+  "network": {
+   "_f_device": "Impresora encontrada",
+   "_f_host": "O dirección (p. ej. 192.168.1.50)"
   },
   "not_found": {
    "_o_pair": "Buscar de nuevo",
@@ -526,11 +570,17 @@ LABELS = {
   "pair": {},
   "source": {
    "_o_adapter": "Cerca stampanti Bluetooth",
-   "_o_luck": "Tenta la fortuna (Wi-Fi, USB, browser web, Home Assistant)"
+   "_o_usb": "USB sul server Home Assistant",
+   "_o_browser": "USB sul browser web (Chrome o Edge, via HTTPS)",
+   "_o_network": "Wi-Fi / rete (non testato)"
   },
-  "luck": {
+  "usb": {
    "_f_device": "Stampante trovata",
-   "_f_host": "Oppure indirizzo (ad es. 192.168.1.50 o usb:/dev/usb/lp0)"
+   "_f_host": "Oppure percorso (ad es. /dev/usb/lp0)"
+  },
+  "network": {
+   "_f_device": "Stampante trovata",
+   "_f_host": "Oppure indirizzo (ad es. 192.168.1.50)"
   },
   "not_found": {
    "_o_pair": "Cerca di nuovo",

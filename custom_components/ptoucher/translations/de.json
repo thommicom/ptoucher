@@ -31,10 +31,20 @@
         "description": "{_d}",
         "menu_options": {
           "adapter": "{_o_adapter}",
-          "luck": "{_o_luck}"
+          "usb": "{_o_usb}",
+          "browser": "{_o_browser}",
+          "network": "{_o_network}"
         }
       },
-      "luck": {
+      "usb": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "data": {
+          "device": "{_f_device}",
+          "host": "{_f_host}"
+        }
+      },
+      "network": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
@@ -365,15 +375,25 @@
           "description": "{_d}",
           "menu_options": {
             "adapter": "Bluetooth-Drucker suchen",
-            "luck": "Auf gut Glück (WLAN, USB, Webbrowser, Home Assistant)"
+            "usb": "USB am Home-Assistant-Server",
+            "browser": "USB am Webbrowser (Chrome oder Edge, über HTTPS)",
+            "network": "WLAN / Netzwerk (ungetestet)"
           }
         },
-        "luck": {
+        "usb": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
             "device": "Gefundener Drucker",
-            "host": "Oder Adresse (z. B. 192.168.1.50 oder usb:/dev/usb/lp0)"
+            "host": "Oder Pfad (z. B. /dev/usb/lp0)"
+          }
+        },
+        "network": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "data": {
+            "device": "Gefundener Drucker",
+            "host": "Oder Adresse (z. B. 192.168.1.50)"
           }
         },
         "not_found": {

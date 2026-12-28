@@ -31,10 +31,20 @@
         "description": "{_d}",
         "menu_options": {
           "adapter": "{_o_adapter}",
-          "luck": "{_o_luck}"
+          "usb": "{_o_usb}",
+          "browser": "{_o_browser}",
+          "network": "{_o_network}"
         }
       },
-      "luck": {
+      "usb": {
+        "title": "{_t}",
+        "description": "{_d}",
+        "data": {
+          "device": "{_f_device}",
+          "host": "{_f_host}"
+        }
+      },
+      "network": {
         "title": "{_t}",
         "description": "{_d}",
         "data": {
@@ -365,15 +375,25 @@
           "description": "{_d}",
           "menu_options": {
             "adapter": "Buscar impresoras Bluetooth",
-            "luck": "Prueba suerte (Wi-Fi, USB, navegador web, Home Assistant)"
+            "usb": "USB en el servidor de Home Assistant",
+            "browser": "USB en el navegador web (Chrome o Edge, por HTTPS)",
+            "network": "Wi-Fi / red (sin probar)"
           }
         },
-        "luck": {
+        "usb": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
             "device": "Impresora encontrada",
-            "host": "O dirección (p. ej. 192.168.1.50 o usb:/dev/usb/lp0)"
+            "host": "O ruta (p. ej. /dev/usb/lp0)"
+          }
+        },
+        "network": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "data": {
+            "device": "Impresora encontrada",
+            "host": "O dirección (p. ej. 192.168.1.50)"
           }
         },
         "not_found": {
