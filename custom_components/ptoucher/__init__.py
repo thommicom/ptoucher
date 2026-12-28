@@ -1357,18 +1357,31 @@ async def ws_set(hass, connection, msg):
     vol.Optional("orientation"): vol.In(ORIENT_KEYS),
     vol.Optional("cable"): dict,
     vol.Optional("opts"): dict,
+    vol.Optional("device_id"): str,
+    vol.Optional("fields"): [str],
+    vol.Optional("texts"): {str: str},
 })
 @websocket_api.async_response
 async def ws_preview(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
         import base64
 
-        lines = msg.get("lines") if "lines" in msg else ["Küchenlampe", "Küche"]
-        lines = [l for l in lines if l.strip()][:3]
-        if msg["qr_text"].strip():
-            url = msg["qr_text"].strip()
+        if msg.get("device_id"):
+            # Vorschau eines Geraetelabels, so wie es mit den gewaehlten Feldern gedruckt wuerde
+            res = mgr.lines_for(msg["device_id"], msg.get("fields") or mgr.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS],
+                                msg.get("texts"))
+            if res is None:
+                connection.send_error(msg["id"], "not_found", "Gerät nicht gefunden")
+                return
+            _name, lines, url = res
+            lines = [l for l in lines if l.strip()][:3]
         else:
-            url = mgr.qr_base() if msg["qr"] else None
+            lines = msg.get("lines") if "lines" in msg else ["Küchenlampe", "Küche"]
+            lines = [l for l in lines if l.strip()][:3]
+            if msg["qr_text"].strip():
+                url = msg["qr_text"].strip()
+            else:
+                url = mgr.qr_base() if msg["qr"] else None
         if not lines and not url:
             lines = [" "]
         png = await hass.async_add_executor_job(

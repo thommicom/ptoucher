@@ -911,7 +911,9 @@ class PtouchLabelPanel extends HTMLElement {
           ${num("copies", "Kopien pro Druck", 1, 10, 1)}
         </section>
         <div class="sub">Vorbelegt mit den Einstellungen. Gilt nur für diesen Druck.</div>
+        <button data-act="jopreview" data-id="${id}">Vorschau</button>
         <button data-act="printjo" data-id="${id}" class="primary">Mit diesen Optionen drucken</button>
+        ${(this._joPrev || []).map((src) => `<img class="preview" src="${src}" alt="Vorschau"/>`).join("")}
       </div>` : "";
     return `
       ${this._joMore ? "" : `<div class="jostd"><button data-act="print" data-id="${id}" class="primary">Jetzt drucken</button>
@@ -921,9 +923,8 @@ class PtouchLabelPanel extends HTMLElement {
       ${more}`;
   }
 
-  async _printJo(id) {
+  _joPayload() {
     const jo = this._jo || {};
-    if (!(jo.fields || []).length) { this._msg = "Bitte mindestens ein Feld auswählen."; this._render(); return; }
     const texts = {};
     for (const k of ["name", "entity", "area"]) if ((jo["t_" + k] || "").trim()) texts[k] = jo["t_" + k].trim();
     const opts = {
@@ -931,8 +932,34 @@ class PtouchLabelPanel extends HTMLElement {
       margin_mm: Number(jo.margin_mm), trail_mm: Number(jo.trail_mm || 0),
       max_len_mm: jo.max_len_mm === "" ? 0 : Number(jo.max_len_mm),
     };
-    await this._print(id, { fields: jo.fields, texts, opts,
-      copies: Math.max(1, Math.min(10, Number(jo.copies) || 1)), printer: jo.printer || "" });
+    return { fields: jo.fields || [], texts, opts,
+      copies: Math.max(1, Math.min(10, Number(jo.copies) || 1)), printer: jo.printer || "" };
+  }
+
+  async _printJo(id) {
+    const p = this._joPayload();
+    if (!p.fields.length) { this._msg = "Bitte mindestens ein Feld auswählen."; this._render(); return; }
+    await this._print(id, p);
+  }
+
+  async _joPreview(id) {
+    const p = this._joPayload();
+    if (!p.fields.length) { this._msg = "Bitte mindestens ein Feld auswählen."; this._render(); return; }
+    // Mehrere ausgewaehlte Geraete: die ersten sechs Labels des Streifens zeigen
+    const ids = id === "__sel" ? [...this._sel].slice(0, 6) : [id];
+    const out = [];
+    try {
+      for (const did of ids) {
+        const r = await this._hass.callWS({ type: "ptoucher/preview", font: p.opts.font || "system", device_id: did,
+          fields: p.fields, ...(id === "__sel" ? {} : { texts: p.texts }), orientation: p.opts.orientation, opts: p.opts });
+        out.push("data:image/png;base64," + r.png);
+      }
+      this._msg = "";
+    } catch (e) {
+      this._msg = "Vorschau fehlgeschlagen: " + (e.message || e);
+    }
+    this._joPrev = out;
+    this._render();
   }
 
   async _printSelected(extra) {
@@ -1163,9 +1190,10 @@ class PtouchLabelPanel extends HTMLElement {
         case "save": await this._save(id); await this._load(); if (this._tab === "search") await this._runSearch(); break;
         case "opts":
           if (!this._cfg) { try { this._cfg = await this._hass.callWS({ type: "ptoucher/settings" }); } catch (e) { /* ohne */ } }
-          this._open = id; this._initJo(); this._render(); break;
+          this._open = id; this._initJo(); this._joPrev = []; this._render(); break;
         case "jomore": this._joMore = !this._joMore; this._render(); break;
         case "printjo": await this._printJo(id); break;
+        case "jopreview": await this._joPreview(id); break;
         case "savesettings": await this._saveSettings(); break;
         case "close": this._open = null; this._render(); break;
         case "print": await this._print(id); break;

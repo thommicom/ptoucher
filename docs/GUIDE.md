@@ -65,6 +65,7 @@ Under **All options** you can change everything for this one print:
 - **On the label** – turn name, entity ID, area and QR code on or off. The text fields take a different text for the label only; empty means as shown in grey.
 - **Font and orientation** – the font, and whether the text runs along the tape, across it, or letter by letter stacked.
 - **Cutting and tape** – cut, margins, maximum length, copies.
+- **Preview** – shows the label with exactly these settings before you print.
 
 > **Good to know:** changing the name in the table itself renames the device in Home Assistant too. To change it for the label only, use the print dialog or *Custom label*.
 

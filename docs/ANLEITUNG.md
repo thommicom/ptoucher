@@ -65,6 +65,7 @@ Unter **Alle Optionen** kannst du für diesen einen Druck alles anpassen:
 - **Aufs Label** – Name, Entitäts-ID, Bereich und QR-Code an- oder abwählen. In den Textfeldern kannst du einen abweichenden Text nur fürs Label eintragen. Leer bedeutet: so, wie es grau darin steht.
 - **Schrift und Ausrichtung** – Schriftart und ob der Text entlang des Bands, quer oder Buchstabe für Buchstabe untereinander steht.
 - **Schneiden und Band** – Schnitt, Ränder, maximale Länge, Kopien.
+- **Vorschau** – zeigt das Label mit genau diesen Einstellungen, bevor du druckst.
 
 > **Gut zu wissen:** Wer den Namen in der Tabelle selbst ändert, benennt das Gerät auch in Home Assistant um. Nur fürs Label änderst du ihn im Druckdialog oder unter *Eigenes Label*.
 
