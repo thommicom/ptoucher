@@ -355,6 +355,9 @@ class LabelManager:
         # Ganzer Schnitt und Halbschnitt schliessen sich aus
         if key in ("auto_cut", "half_cut") and value:
             new["half_cut" if key == "auto_cut" else "auto_cut"] = False
+        # Neue Geraete: entweder sofort drucken oder nachfragen
+        if key in ("auto_print", CONF_ASK_ON_NEW) and value:
+            new[CONF_ASK_ON_NEW if key == "auto_print" else "auto_print"] = False
         self.opts.update(new)
         self.hass.config_entries.async_update_entry(
             self.entry, options={**self.entry.options, **new}
@@ -1116,7 +1119,7 @@ def clean_job_opts(raw: dict | None) -> dict:
 SETTING_KEYS = {
     "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
     "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str,
-    "default_fields": list, "field_order": list, "default_printer": str, "language": str, "url_mode": str, "custom_url": str,
+    "default_fields": list, "field_order": list, "default_printer": str, "notify_targets": list, "language": str, "url_mode": str, "custom_url": str,
 }
 
 
@@ -1134,7 +1137,20 @@ def ws_settings(hass, connection, msg):
                 for fid, (label, fname) in FONTS.items()
             ],
             "printer_device_id": _printer_device_id(hass, mgr),
+            "notify_targets": _mobile_targets(hass),
         })
+
+
+def _mobile_targets(hass) -> list[dict]:
+    """Handys/Tablets mit der Home-Assistant-App (notify.mobile_app_…), mit lesbarem Namen."""
+    from homeassistant.util import slugify
+    names = {}
+    for e in hass.config_entries.async_entries("mobile_app"):
+        dn = e.data.get("device_name") or e.title
+        if dn:
+            names[f"mobile_app_{slugify(dn)}"] = dn
+    svcs = sorted(s for s in hass.services.async_services().get("notify", {}) if s.startswith("mobile_app_"))
+    return [{"id": s, "name": names.get(s) or s.removeprefix("mobile_app_").replace("_", " ")} for s in svcs]
 
 
 def _printer_device_id(hass, mgr) -> str:
@@ -1167,6 +1183,9 @@ async def ws_set(hass, connection, msg):
             elif key == "language":
                 if value != "auto" and value not in LANGUAGES:
                     raise ValueError("unbekannte Sprache")
+            elif key == "notify_targets":
+                avail = {t["id"] for t in _mobile_targets(hass)}
+                value = [str(t).removeprefix("notify.") for t in value if str(t).removeprefix("notify.") in avail]
             elif key == "default_printer":
                 if value not in mgr.printer_ids():
                     raise ValueError("unbekannter Drucker")
