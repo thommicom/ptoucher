@@ -916,7 +916,14 @@ def ws_settings(hass, connection, msg):
                 {"id": fid, "label": label, "url": f"{FONTS_URL}/{fname}" if fname else ""}
                 for fid, (label, fname) in FONTS.items()
             ],
+            "printer_device_id": _printer_device_id(hass, mgr),
         })
+
+
+def _printer_device_id(hass, mgr) -> str:
+    """Geraet des Druckers selbst (fuer den Link zur Geraeteseite)."""
+    dev = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, mgr.entry.entry_id), mgr.entry.entry_id)
+    return dev.id if dev else ""
 
 
 @websocket_api.websocket_command({
