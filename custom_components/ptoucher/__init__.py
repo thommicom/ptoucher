@@ -631,7 +631,9 @@ class LabelManager:
 
     async def check_printer(self) -> dict:
         if self.browser_mode:
-            self.printer_state = {"ok": True, "text": "Drucker am Webbrowser – Status nur beim Drucken", "at": time.time()}
+            # Home Assistant selbst kommt an den Drucker am Browser nicht heran: Status unbekannt,
+            # geprueft wird ueber "Status pruefen" auf der P-Toucher-Seite im Browser.
+            self.printer_state = {"ok": None, "text": "Drucker am Webbrowser – Status nur über „Status prüfen“ auf der P-Toucher-Seite", "at": time.time()}
             self.notify()
             return self.printer_state
         if any(j["status"] == "druckt" for j in self.queue):
