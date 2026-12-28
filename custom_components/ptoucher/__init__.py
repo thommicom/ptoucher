@@ -660,6 +660,9 @@ class LabelManager:
             meta["printed"] = True
             meta["printed_at"] = time.time()
             await self._save()
+            # Nachfrage zu diesem Geraet erledigt: Meldung in Home Assistant und auf dem Handy entfernen
+            self.pending.discard(job["device_id"])
+            await self._clear(job["device_id"])
         # nur die letzten 100 fertigen behalten
         done = [j for j in self.queue if j["status"] == "fertig"]
         for old in done[:-100]:
@@ -844,7 +847,9 @@ class LabelManager:
         out.sort(key=lambda d: d["added"], reverse=True)
         return out
 
-    def search(self, query: str) -> list[dict]:
+    def search(self, query: str, scope: list[str] | None = None) -> list[dict]:
+        """Suche in Geraetename, Entitaeten, Bereich, Hersteller/Modell (scope waehlt aus, leer = alles)."""
+        scope = set(scope or ("device", "entity", "area", "maker"))
         q = query.strip().lower()
         if not q:
             return []
@@ -858,8 +863,16 @@ class LabelManager:
         for dev in _all_devices(dr.async_get(self.hass)):
             if not self._relevant(dev):
                 continue
-            hay = " ".join([dev.name or "", dev.name_by_user or "", areas.get(dev.area_id or "", ""),
-                            dev.manufacturer or "", dev.model or "", *ents.get(dev.id, [])]).lower()
+            parts = []
+            if "device" in scope:
+                parts += [dev.name or "", dev.name_by_user or ""]
+            if "area" in scope:
+                parts.append(areas.get(dev.area_id or "", ""))
+            if "maker" in scope:
+                parts += [dev.manufacturer or "", dev.model or ""]
+            if "entity" in scope:
+                parts += ents.get(dev.id, [])
+            hay = " ".join(parts).lower()
             if q in hay:
                 out.append(self._row(dev, self.devices.get(dev.id)))
             if len(out) >= 300:
@@ -918,11 +931,12 @@ def ws_data(hass, connection, msg):
         connection.send_result(msg["id"], mgr.snapshot())
 
 
-@websocket_api.websocket_command({vol.Required("type"): "ptoucher/search", vol.Required("query"): str})
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/search", vol.Required("query"): str,
+                                  vol.Optional("scope"): [vol.In(["device", "entity", "area", "maker"])]})
 @callback
 def ws_search(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
-        connection.send_result(msg["id"], mgr.search(msg["query"]))
+        connection.send_result(msg["id"], mgr.search(msg["query"], msg.get("scope")))
 
 
 @websocket_api.websocket_command({
