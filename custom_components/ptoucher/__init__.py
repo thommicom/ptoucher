@@ -173,8 +173,9 @@ class LabelManager:
         dev = dr.async_get(self.hass).async_get(device_id)
         if dev is None:
             return None
-        name = dev.name_by_user or dev.name or "Unbekanntes Geraet"
-        area = "ohne Bereich"
+        lg = msgs.lang_of(self.hass, self.setting("language"))
+        name = dev.name_by_user or dev.name or msgs.t(lg, "unknown")
+        area = msgs.t(lg, "no_area")
         if dev.area_id:
             a = ar.async_get(self.hass).async_get_area(dev.area_id)
             if a:
