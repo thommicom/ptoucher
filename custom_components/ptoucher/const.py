@@ -34,7 +34,7 @@ FONTS = {
     "oswald": ("Oswald", "oswald.ttf"),
     "bebas_neue": ("Bebas Neue (nur Großbuchstaben)", "bebas_neue.ttf"),
     "comic_neue": ("Comic Neue (wie Comic Sans)", "comic_neue.ttf"),
-    "dancing_script": ("Dancing Script (geschwungen)", "dancing_script.ttf"),
+    "caveat": ("Caveat (Handschrift)", "caveat.ttf"),
     "courier_prime": ("Courier Prime (Schreibmaschine)", "courier_prime.ttf"),
 }
 USER_FONT_PREFIX = "user:"

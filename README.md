@@ -212,6 +212,27 @@ The USB path via the printer class `/dev/usb/lp*` is built in and tested with th
 - PT-P300BT over RFCOMM – https://gist.github.com/stecman/ee1fd9a8b1b6f0fdd170ee87ba2ddafd , https://gist.github.com/vsigler/98eafaf8cdf2374669e590328164f5fc
 - Dymo LabelManager (labelle/thermal-label) – https://thermal-label.github.io/labelmanager/hardware.html
 
+## Credits
+
+P-Toucher stands on the shoulders of free software. Thanks to everyone involved:
+
+| Component | Author | License |
+|---|---|---|
+| [segno](https://github.com/heuer/segno) (QR codes) | Lars Heuer | BSD 3-Clause |
+| [Pillow](https://github.com/python-pillow/Pillow) (image rendering, part of Home Assistant) | Fredrik Lundh, Jeffrey A. Clark and contributors | MIT-CMU |
+| DejaVu Sans Condensed | Bitstream, Tavmjong Bah, DejaVu authors | Bitstream Vera / Arev license |
+| Inter | The Inter Project Authors (Rasmus Andersson) | SIL OFL 1.1 |
+| Arimo, Oswald, Roboto Condensed | The respective project authors (Google Fonts) | SIL OFL 1.1 |
+| Bebas Neue | Dharma Type | SIL OFL 1.1 |
+| Comic Neue | The Comic Neue Project Authors (Craig Rozynski) | SIL OFL 1.1 |
+| Courier Prime | The Courier Prime Project Authors (Quote-Unquote Apps) | SIL OFL 1.1 |
+| Caveat | The Caveat Project Authors (Impallari Type) | SIL OFL 1.1 |
+| Poppins (title lettering in the banner image only) | Indian Type Foundry | SIL OFL 1.1 |
+
+The full license texts of all bundled fonts are in [`custom_components/ptoucher/fonts/LICENSE`](custom_components/ptoucher/fonts/LICENSE). Fonts were converted to TTF/OTF and reduced to a Latin subset; their designs are unchanged. The banner image was rendered with [Blender](https://www.blender.org) (GPL; renders are not covered by the GPL). Logo and screenshots are our own.
+
+If you contributed something and would like to be named here, please open an issue.
+
 ## Trademarks
 
 Brother, P-touch and P-touch CUBE are trademarks or registered trademarks of Brother Industries, Ltd. P-Toucher is an independent, unofficial project. It is not affiliated with, endorsed by, sponsored by or supported by Brother Industries, Ltd. or any of its subsidiaries. Model names are used only to describe which printers P-Toucher works with.
