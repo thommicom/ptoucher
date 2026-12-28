@@ -787,7 +787,7 @@ class LabelManager:
             if p["id"] in self.states:
                 return  # Ergebnis der letzten Pruefung im Browser behalten
             self.set_state(p["id"], {**self.state(p["id"]), "ok": None, "at": time.time(),
-                                     "text": "Drucker am Webbrowser – Status nur über „Status prüfen“ auf der P-Toucher-Seite"})
+                                     "text": "Drucker am Webbrowser – noch nicht geprüft"})
             return
         if any(j["status"] == "druckt" and j.get("printer") == p["id"] for j in self.queue):
             return
