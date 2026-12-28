@@ -837,6 +837,30 @@ def ws_job(hass, connection, msg):
 
 
 @websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/browser_status",
+    vol.Optional("status", default=""): str,
+    vol.Optional("error", default=""): str,
+})
+@callback
+def ws_browser_status(hass, connection, msg):
+    """Statusabfrage des Druckers am Browser: Ergebnis fuer Anzeige und Sensoren uebernehmen."""
+    import base64
+    if mgr := _need(hass, connection, msg):
+        if msg["error"]:
+            mgr.printer_state = {"ok": False, "text": msg["error"][:200], "at": time.time()}
+        else:
+            try:
+                st = base64.b64decode(msg["status"])
+                errs = [t for b, t in printer.ERR1.items() if st[8] & b] + [t for b, t in printer.ERR2.items() if st[9] & b]
+                txt = f"am Browser erreichbar, {st[10]} mm Band" + (" – " + ", ".join(errs) if errs else "")
+                mgr.printer_state = {"ok": not errs, "text": txt, "at": time.time(), "width_mm": st[10]}
+            except (ValueError, IndexError):
+                mgr.printer_state = {"ok": False, "text": "keine gueltige Statusmeldung", "at": time.time()}
+        mgr.notify()
+        connection.send_result(msg["id"], {"printer": mgr.printer_state})
+
+
+@websocket_api.websocket_command({
     vol.Required("type"): "ptoucher/browser_claim",
     vol.Required("job_id"): int,
 })
@@ -1043,7 +1067,7 @@ async def ws_preview(hass, connection, msg):
 
 
 WS_COMMANDS = [ws_data, ws_search, ws_print, ws_print_custom, ws_hide, ws_job, ws_check,
-               ws_settings, ws_set, ws_preview, ws_browser_claim, ws_browser_job, ws_browser_done]
+               ws_settings, ws_set, ws_preview, ws_browser_status, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 
 async def _setup_panel(hass: HomeAssistant, show: bool) -> None:
