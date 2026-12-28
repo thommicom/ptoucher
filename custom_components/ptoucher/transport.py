@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import select
 import socket
+import time
 
 
 class TransportError(OSError):
@@ -36,10 +37,22 @@ class _UsbLp:
             view = view[n:]
 
     def recv(self, n: int) -> bytes:
-        r, _, _ = select.select([self._fd], [], [], self._timeout)
-        if not r:
-            raise socket.timeout("keine Antwort")
-        return os.read(self._fd, n)
+        # Der USB-Druckertreiber meldet "lesbar", auch wenn noch nichts da ist (Lesen liefert
+        # dann 0 Byte). Darum bis zur Zeitgrenze immer wieder kurz nachsehen.
+        deadline = time.monotonic() + self._timeout
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise socket.timeout("keine Antwort")
+            r, _, _ = select.select([self._fd], [], [], min(left, 0.5))
+            if r:
+                try:
+                    data = os.read(self._fd, n)
+                except BlockingIOError:
+                    data = b""
+                if data:
+                    return data
+            time.sleep(0.05)
 
     def close(self) -> None:
         os.close(self._fd)

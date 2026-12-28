@@ -95,7 +95,8 @@
       "scan_failed": "{_e_scan_failed}",
       "not_found": "{_e_not_found}",
       "pair_failed": "{_e_pair_failed}",
-      "cannot_connect": "{_e_cannot_connect}"
+      "cannot_connect": "{_e_cannot_connect}",
+      "cannot_reach": "{_e_cannot_reach}"
     },
     "abort": {
       "cancelled": "{_a_cancelled}",

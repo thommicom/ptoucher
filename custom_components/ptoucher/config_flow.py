@@ -218,6 +218,8 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             found.setdefault(k, v)
         for k in usb_candidates():
             found.setdefault(k, f"USB {k[4:]}")
+        if user_input is not None and user_input.get("device") == "__rescan__":
+            user_input = None
         if user_input is not None:
             target = user_input.get("device") or ""
             host = (user_input.get("host") or "").strip()
@@ -228,10 +230,11 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._printer = {"address": target, "name": found.get(target, "P-Touch").split(" (")[0], "path": ""}
                 return await self.async_step_check()
         schema = {}
-        if found:
-            schema[vol.Optional("device")] = selector.SelectSelector(selector.SelectSelectorConfig(
-                options=[selector.SelectOptionDict(value=k, label=v) for k, v in found.items()],
-                mode=selector.SelectSelectorMode.LIST))
+        T = TXT[_lg(self.hass, self._lang)]
+        opts = [selector.SelectOptionDict(value=k, label=v) for k, v in found.items()]
+        opts.append(selector.SelectOptionDict(value="__rescan__", label=T["rescan"]))
+        schema[vol.Optional("device")] = selector.SelectSelector(selector.SelectSelectorConfig(
+            options=opts, mode=selector.SelectSelectorMode.LIST))
         schema[vol.Optional("host")] = str
         return self.async_show_form(step_id="luck", data_schema=vol.Schema(schema),
                                     description_placeholders=_steptext(_lg(self.hass, self._lang), "luck", count=len(found)))
@@ -481,7 +484,9 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 query_status, self._printer["address"], self._adapter["address"]
             )
         except (PrinterError, OSError) as err:
-            errors["base"] = "cannot_connect"
+            # "Gekoppelt" passt nur zu Bluetooth; USB/Netzwerk bekommen einen eigenen Hinweis
+            addr = str(self._printer.get("address") or "")
+            errors["base"] = "cannot_reach" if addr.startswith(("usb:", "tcp:")) else "cannot_connect"
             self._status_text = str(err)
         else:
             T = TXT[_lg(self.hass, self._lang)]

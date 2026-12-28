@@ -238,6 +238,7 @@ LABELS = {
    "_e_not_found": "Kein P-Touch gefunden. Eingeschaltet und blinkt die Bluetooth-Anzeige?",
    "_e_pair_failed": "Koppeln hat nicht geklappt. Bluetooth-Taste erneut lange drücken und nochmal versuchen.",
    "_e_cannot_connect": "Gekoppelt, aber gerade nicht erreichbar. Ist der Drucker eingeschaltet?",
+   "_e_cannot_reach": "Gerade nicht erreichbar. Ist der Drucker eingeschaltet und angeschlossen?",
    "_a_cancelled": "Einrichtung abgebrochen.",
    "_a_no_adapter": "Kein Bluetooth-Adapter gefunden.",
    "_a_declined": "Dann ist die Einrichtung hier leider nicht möglich."
@@ -305,6 +306,7 @@ LABELS = {
    "_e_not_found": "No P-Touch found. Is it on and is the Bluetooth light blinking?",
    "_e_pair_failed": "Pairing failed. Hold the Bluetooth button again and retry.",
    "_e_cannot_connect": "Paired, but not reachable right now. Is the printer on?",
+   "_e_cannot_reach": "Not reachable right now. Is the printer switched on and connected?",
    "_a_cancelled": "Setup cancelled.",
    "_a_no_adapter": "No Bluetooth adapter found.",
    "_a_declined": "Setup is not possible without it, sorry."
@@ -372,6 +374,7 @@ LABELS = {
    "_e_not_found": "Aucune P-Touch trouvée. Est-elle allumée et le voyant Bluetooth clignote-t-il ?",
    "_e_pair_failed": "L'appairage a échoué. Maintenez à nouveau le bouton Bluetooth et réessayez.",
    "_e_cannot_connect": "Appairée, mais injoignable pour le moment. L'imprimante est-elle allumée ?",
+   "_e_cannot_reach": "Injoignable pour le moment. L'imprimante est-elle allumée et branchée ?",
    "_a_cancelled": "Configuration annulée.",
    "_a_no_adapter": "Aucun adaptateur Bluetooth trouvé.",
    "_a_declined": "La configuration n'est alors pas possible, désolé."
@@ -439,6 +442,7 @@ LABELS = {
    "_e_not_found": "No se encontró ninguna P-Touch. ¿Está encendida y parpadea la luz Bluetooth?",
    "_e_pair_failed": "El emparejamiento falló. Mantén pulsado de nuevo el botón Bluetooth y reintenta.",
    "_e_cannot_connect": "Emparejada, pero ahora no accesible. ¿Está encendida la impresora?",
+   "_e_cannot_reach": "No disponible ahora. ¿Está la impresora encendida y conectada?",
    "_a_cancelled": "Configuración cancelada.",
    "_a_no_adapter": "No se encontró ningún adaptador Bluetooth.",
    "_a_declined": "Sin eso no es posible la configuración, lo siento."
@@ -506,6 +510,7 @@ LABELS = {
    "_e_not_found": "Nessuna P-Touch trovata. È accesa e la spia Bluetooth lampeggia?",
    "_e_pair_failed": "Associazione non riuscita. Tieni di nuovo premuto il tasto Bluetooth e riprova.",
    "_e_cannot_connect": "Associata, ma al momento non raggiungibile. La stampante è accesa?",
+   "_e_cannot_reach": "Non raggiungibile ora. La stampante è accesa e collegata?",
    "_a_cancelled": "Configurazione annullata.",
    "_a_no_adapter": "Nessun adattatore Bluetooth trovato.",
    "_a_declined": "Senza di esso la configurazione non è possibile, spiacenti."
