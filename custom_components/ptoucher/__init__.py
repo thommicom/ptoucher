@@ -55,7 +55,7 @@ from .const import (
     FONTS_URL,
 )
 from . import msgs, printer
-from .printer import INIT, PrinterError, build_job, check_status, print_label, query_status
+from .printer import INIT, PrinterError, build_job, build_strip, check_status, print_label, print_strip, query_status
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -523,7 +523,8 @@ class LabelManager:
         }, printer, via)
 
     def enqueue_custom(self, lines: list[str], qr: str | None, cable: dict | None = None,
-                       copies: int | None = None, via: str = "", printer: str | None = None) -> dict | None:
+                       copies: int | None = None, via: str = "", printer: str | None = None,
+                       opts: dict | None = None) -> dict | None:
         """Eigenes Label: bis zu drei freie Zeilen, optional QR-Code mit eigenem Inhalt.
         Mit cable={"text", "diameter", "kind"} wird ein Kabellabel gedruckt."""
         lg = msgs.lang_of(self.hass, self.setting("language"))
@@ -542,7 +543,36 @@ class LabelManager:
                 return None
             name = msgs.t(lg, "custom")
         return self._push({"name": name, "lines": lines, "url": qr, "cable": cable,
-                           "copies": self._copies(copies)}, printer, via)
+                           "copies": self._copies(copies), "opts": clean_job_opts(opts)}, printer, via)
+
+    def enqueue_strip(self, device_ids: list[str], fields: list[str] | None = None, opts: dict | None = None,
+                      copies: int | None = None, via: str = "", printer: str | None = None) -> dict | None:
+        """Mehrere Geraete als ein Streifen in einem Druckdurchgang (spart den Vorlauf je Label)."""
+        fields = fields or self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS]
+        items = []
+        for did in dict.fromkeys(device_ids):
+            res = self.lines_for(did, fields, None)
+            if res is None:
+                continue
+            name, lines, url = res
+            if not lines and not url:
+                continue
+            items.append({"device_id": did, "name": name, "lines": lines, "url": url})
+            if did in self.pending:
+                self.pending.discard(did)
+                self.hass.async_create_task(self._clear(did))
+        if not items:
+            return None
+        if len(items) == 1:
+            it = items[0]
+            return self._push({"device_id": it["device_id"], "name": it["name"], "lines": it["lines"],
+                               "url": it["url"], "copies": self._copies(copies),
+                               "opts": clean_job_opts(opts)}, printer, via)
+        lg = msgs.lang_of(self.hass, self.setting("language"))
+        return self._push({
+            "name": msgs.t(lg, "strip", n=len(items)), "lines": [it["name"] for it in items],
+            "items": items, "copies": self._copies(copies), "opts": clean_job_opts(opts),
+        }, printer, via)
 
     def delete_job(self, job_id: int) -> bool:
         for j in self.queue:
@@ -613,7 +643,11 @@ class LabelManager:
             job["printer"] = prn["id"]
             try:
                 async with self._lock:
-                    for _ in range(job.get("copies", 1)):
+                    if job.get("items"):
+                        await self.hass.async_add_executor_job(
+                            print_strip, prn["mac"], prn["adapter"], job["items"],
+                            {**self.print_settings(), **(job.get("opts") or {})}, job.get("copies", 1))
+                    for _ in range(0 if job.get("items") else job.get("copies", 1)):
                         await self.hass.async_add_executor_job(
                             print_label,
                             prn["mac"],
@@ -648,16 +682,13 @@ class LabelManager:
         job["done"] = time.time()
         self.notify()
         self.set_state(job.get("printer"), {**self.state(job.get("printer")), "ok": True, "text": "zuletzt erfolgreich gedruckt", "at": time.time()})
-        if job["device_id"]:
-            meta = self.devices.setdefault(
-                job["device_id"], {"added": time.time(), "printed": False, "hidden": False}
-            )
+        for did in [job["device_id"]] if job.get("device_id") else [it["device_id"] for it in job.get("items") or []]:
+            meta = self.devices.setdefault(did, {"added": time.time(), "printed": False, "hidden": False})
             meta["printed"] = True
             meta["printed_at"] = time.time()
-            await self._save()
             # Nachfrage zu diesem Geraet erledigt: Meldung in Home Assistant und auf dem Handy entfernen
-            self.pending.discard(job["device_id"])
-            await self._clear(job["device_id"])
+            self.pending.discard(did)
+            await self._clear(did)
         # nur die letzten 100 fertigen behalten
         done = [j for j in self.queue if j["status"] == "fertig"]
         for old in done[:-100]:
@@ -671,14 +702,20 @@ class LabelManager:
         if job is None or job["status"] not in ("wartet", "druckt"):
             raise JobTaken("Auftrag nicht mehr vorhanden")
         check_status(status)
-        data = await self.hass.async_add_executor_job(
-            build_job, status[10], job["lines"], job["url"],
-            {**self.print_settings(), **(job.get("opts") or {})}, job.get("cable"))
+        settings = {**self.print_settings(), **(job.get("opts") or {})}
+        if job.get("items"):
+            data, pages = await self.hass.async_add_executor_job(
+                build_strip, status[10], job["items"], settings, job.get("copies", 1))
+            copies = 1
+        else:
+            data = await self.hass.async_add_executor_job(
+                build_job, status[10], job["lines"], job["url"], settings, job.get("cable"))
+            pages, copies = 1, job.get("copies", 1)
         job["status"] = "druckt"
         job["tries"] += 1
         job["started"] = time.time()
         self.notify()
-        return {"init": INIT, "data": data, "copies": job.get("copies", 1)}
+        return {"init": INIT, "data": data, "copies": copies, "pages": pages}
 
     def browser_claim(self, job_id: int) -> bool:
         """Ein Browser uebernimmt den Auftrag; nur einer bekommt ihn."""
@@ -990,10 +1027,31 @@ def ws_print(hass, connection, msg):
 
 
 @websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/print_strip",
+    vol.Required("device_ids"): [str],
+    vol.Optional("fields"): [str],
+    vol.Optional("opts"): dict,
+    vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=10)),
+    vol.Optional("via", default=""): vol.In(["", "browser"]),
+    vol.Optional("printer", default=""): str,
+})
+@callback
+def ws_print_strip(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        job = mgr.enqueue_strip(msg["device_ids"], msg.get("fields"), msg.get("opts"),
+                                msg.get("copies"), msg["via"], msg["printer"] or None)
+        if job:
+            connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
+        else:
+            connection.send_error(msg["id"], "nothing", "Nichts zu drucken")
+
+
+@websocket_api.websocket_command({
     vol.Required("type"): "ptoucher/print_custom",
     vol.Optional("lines", default=[]): [str],
     vol.Optional("qr", default=""): str,
     vol.Optional("cable"): dict,
+    vol.Optional("opts"): dict,
     vol.Optional("via", default=""): vol.In(["", "browser"]),
     vol.Optional("printer", default=""): str,
 })
@@ -1001,7 +1059,7 @@ def ws_print(hass, connection, msg):
 def ws_print_custom(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
         job = mgr.enqueue_custom(msg["lines"], msg["qr"], msg.get("cable"), via=msg["via"],
-                                 printer=msg["printer"] or None)
+                                 printer=msg["printer"] or None, opts=msg.get("opts"))
         if job:
             connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
         else:
@@ -1118,6 +1176,7 @@ async def ws_browser_job(hass, connection, msg):
             "init": base64.b64encode(res["init"]).decode(),
             "data": base64.b64encode(res["data"]).decode(),
             "copies": res["copies"],
+            "pages": res.get("pages", 1),
         })
 
 
@@ -1319,7 +1378,7 @@ async def ws_preview(hass, connection, msg):
         connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
 
 
-WS_COMMANDS = [ws_data, ws_search, ws_print, ws_print_custom, ws_hide, ws_forget, ws_job, ws_check,
+WS_COMMANDS = [ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_hide, ws_forget, ws_job, ws_check,
                ws_settings, ws_set, ws_preview, ws_browser_status, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 

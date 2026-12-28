@@ -361,8 +361,10 @@ INIT = b"\x00" * 100 + b"\x1b@" + b"\x1biS"
 
 
 def build_job(width_mm: int, lines: list[str], url: str | None,
-              settings: dict | None = None, cable: dict | None = None) -> bytes:
-    """Druckdaten fuer ein Label bei gegebener Bandbreite (ohne Initialisierung)."""
+              settings: dict | None = None, cable: dict | None = None,
+              page: int = 0, last: bool = True) -> bytes:
+    """Druckdaten fuer ein Label bei gegebener Bandbreite (ohne Initialisierung).
+    page/last: Seite in einem Streifen aus mehreren Labels (nicht letzte Seite endet mit 0x0C)."""
     if width_mm not in TAB:
         raise PrinterError(f"unbekannte Bandbreite {width_mm} mm")
     offset, pins = TAB[width_mm]
@@ -379,7 +381,7 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
     rows = _raster(img, offset)
     n = len(rows)
     data = b"\x1bia\x01"
-    data += b"\x1biz" + bytes([0x84, 0, width_mm, 0]) + n.to_bytes(4, "little") + b"\x00\x00"
+    data += b"\x1biz" + bytes([0x84, 0, width_mm, 0]) + n.to_bytes(4, "little") + bytes([0 if page == 0 else 1, 0])
     # Halbschnitt und ganzer Schnitt schliessen sich aus: mit Halbschnitt kein automatischer Ganzschnitt
     mode = 0x40 if s.get("auto_cut", True) and not s.get("half_cut", False) else 0x00
     adv = 0x00
@@ -393,8 +395,17 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
     data += b"\x1bid" + bytes([margin, 0])
     data += b"M\x02"
     data += b"".join(rows)
-    data += b"\x1a"
+    data += b"\x1a" if last else b"\x0c"
     return data
+
+
+def build_strip(width_mm: int, items: list[dict], settings: dict | None = None, copies: int = 1) -> tuple[bytes, int]:
+    """Mehrere Labels als ein Streifen in einem Durchgang: liefert (Druckdaten, Anzahl Seiten)."""
+    pages = [it for it in items for _ in range(max(1, copies))]
+    data = b"".join(
+        build_job(width_mm, it.get("lines") or [], it.get("url"), settings, None, i, i == len(pages) - 1)
+        for i, it in enumerate(pages))
+    return data, len(pages)
 
 
 def check_status(st: bytes) -> None:
@@ -421,6 +432,36 @@ def print_label(mac: str, adapter: str, lines: list[str], url: str | None,
                 raise PrinterError("Druckfehler")
             if st[18] == 0x01:
                 return
+        raise PrinterError("keine Fertigmeldung vom Drucker")
+    finally:
+        sock.close()
+
+
+def print_strip(mac: str, adapter: str, items: list[dict], settings: dict | None = None, copies: int = 1) -> None:
+    """Blockierend: mehrere Labels am Stueck drucken (Schnitt je nach Einstellung dazwischen)."""
+    sock = _open(mac, adapter)
+    try:
+        sock.sendall(INIT)
+        st = _read_status(sock, 10)
+        _check_errors(st)
+        data, n = build_strip(st[10], items, settings, copies)
+        sock.sendall(data)
+        done = 0
+        deadline = time.monotonic() + 30 + 15 * n
+        while time.monotonic() < deadline:
+            try:
+                st = _read_status(sock, max(1.0, deadline - time.monotonic()))
+            except (socket.timeout, TimeoutError):
+                break
+            if st[18] == 0x02:
+                _check_errors(st)
+                raise PrinterError("Druckfehler")
+            if st[18] == 0x01:
+                done += 1
+                if done >= n:
+                    return
+        if done:
+            return  # manche Modelle melden nur das Ende des ganzen Streifens
         raise PrinterError("keine Fertigmeldung vom Drucker")
     finally:
         sock.close()

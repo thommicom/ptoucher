@@ -47,7 +47,7 @@ P-Toucher bringt eine eigene Seite in der Seitenleiste mit:
 
 Hier landet jedes Gerät, das neu in Home Assistant auftaucht. Mit **Label drucken** öffnest du den Druckdialog.
 
-Mehrere Geräte auf einmal: links anhaken, dann **Ausgewählte drucken**, **Ausgewählte ausblenden** oder **Aus der Liste löschen**.
+Mehrere Geräte auf einmal: links anhaken, dann **Ausgewählte drucken**, **Ausgewählte ausblenden** oder **Aus der Liste löschen**. **Ausgewählte drucken** bietet dieselben Optionen wie der Einzeldruck. Die Labels kommen dann als ein Streifen in einem Durchgang heraus, das spart den Vorlauf vor jedem Label. Mit Halbschnitt hängen sie zusammen und lassen sich einzeln abziehen.
 
 Geräte ohne Entität tauchen hier nicht auf, zum Beispiel WLAN-Geräte, die nur der Router gesehen hat. Über die Suche findest und druckst du sie trotzdem.
 
@@ -107,7 +107,7 @@ Die Suche startet schon beim Tippen. Mit den Haken darunter legst du fest, worin
 
 ![Eigenes Label](img/06_custom.png)
 
-- **Eigenes Label** – bis zu drei Zeilen freier Text, auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. **Vorschau** zeigt das Label vorher.
+- **Eigenes Label** – bis zu drei Zeilen freier Text, auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. Die **Ausrichtung** wählst du direkt darunter. **Vorschau** zeigt das Label vorher.
 - **Kabellabel** – *Fahne*: der Text steht an beiden Enden, die Mitte kommt ums Kabel und die Enden werden zusammengeklebt. *Umwickeln*: der Text wiederholt sich, das Label wird ums Kabel gewickelt. Dazu den Kabeldurchmesser eintragen.
 
 ## 9. Einstellungen

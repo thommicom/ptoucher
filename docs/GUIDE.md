@@ -47,7 +47,7 @@ P-Toucher adds its own page to the sidebar:
 
 Every device that newly appears in Home Assistant lands here. **Print label** opens the print dialog.
 
-Several at once: tick them on the left, then **Print selected**, **Hide selected** or **Delete from list**.
+Several at once: tick them on the left, then **Print selected**, **Hide selected** or **Delete from list**. **Print selected** offers the same options as a single print. The labels then come out as one strip in a single pass, which saves the lead-in before every label. With half cut they stay together and peel off one by one.
 
 Devices without any entity don't show up here, for example Wi-Fi clients that only the router has seen. You can still find and print them through the search.
 
@@ -107,7 +107,7 @@ The search starts while you type. The tick boxes below choose where to look: dev
 
 ![Custom label](img/06_custom.png)
 
-- **Custom label** – up to three lines of free text, optionally with a QR code, e.g. a web address or your Wi-Fi details. **Preview** shows the label first.
+- **Custom label** – up to three lines of free text, optionally with a QR code, e.g. a web address or your Wi-Fi details. Pick the **orientation** right below. **Preview** shows the label first.
 - **Cable label** – *Flag*: the text sits at both ends, the middle goes around the cable and the ends are stuck together. *Wrap*: the text repeats and the label is wrapped around the cable. Enter the cable diameter.
 
 ## 9. Settings
