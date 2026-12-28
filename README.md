@@ -1,149 +1,151 @@
-# P-Toucher für Home Assistant
+# P-Toucher for Home Assistant
 
-**Kennst du das?** Da klebt ein Sensor an der Wand, du hast ihn vor drei Wochen eingebunden – und heute weißt du nicht mehr, ob das „Bewegung Flur 2“ oder „Fenster Bad alt“ ist. Das Label wolltest du „gleich nachher“ schreiben. Nachher ist nie gekommen.
+🇩🇪 [Deutsche Fassung](README.de.md)
 
-**Damit ist Schluss.** Sobald ein neues Gerät in Home Assistant auftaucht, fragt dich P-Toucher kurz aufs Handy: *„Label drucken?“* Ein Tipp, und dein Brother P-Touch spuckt ein sauberes Label aus – mit Name, Bereich und auf Wunsch einem QR-Code, der direkt zur Geräteseite in Home Assistant führt. Kein Abtippen, kein Zettelchaos, kein Rätselraten mehr.
+**Sound familiar?** There's a sensor stuck to the wall. You added it three weeks ago, and today you can't tell whether it's "Motion hallway 2" or "Window bathroom old". You meant to write the label "in a minute". That minute never came.
 
-Druckt Labels für neue Geräte in Home Assistant auf einem Brother P-Touch – über Bluetooth Classic oder USB.
-Nicht mit Brother verbunden. Alle Angaben ohne Gewähr, Nutzung auf eigenes Risiko.
+**Not anymore.** As soon as a new device shows up in Home Assistant, P-Toucher asks you on your phone: *"Print label?"* One tap, and your Brother P-Touch prints a clean label with name, area and, if you like, a QR code that opens the device page in Home Assistant. No typing, no sticky notes, no guessing.
 
-## Anschlusswege
-| Weg | Stand | Einrichtung |
+Prints labels for new devices in Home Assistant on a Brother P-Touch – over Bluetooth Classic or USB.
+Not affiliated with Brother. No warranty, use at your own risk.
+
+## Connection types
+| Connection | Status | Setup |
 |---|---|---|
-| **Bluetooth Classic** am Home-Assistant-Server | getestet (PT-P710BT) | „Bluetooth-Drucker suchen“ |
-| **USB** am Home-Assistant-Server (der Rechner, auf dem Home Assistant läuft) | getestet (PT-P710BT über `/dev/usb/lp0`) | „Auf gut Glück“ → „USB lp0“ |
-| **USB am Browser** (der Rechner, auf dem die P-Toucher-Seite offen ist) | ungetestet | Einstellungen → „Drucker an diesem Browser (USB)“ |
-| **WLAN/Netzwerk** (Port 9100) | ungetestet | „Auf gut Glück“ → Adresse eintragen |
+| **Bluetooth Classic** on the Home Assistant server | tested (PT-P710BT) | "Search Bluetooth printers" |
+| **USB** on the Home Assistant server (the machine Home Assistant runs on) | tested (PT-P710BT via `/dev/usb/lp0`) | "Try your luck" → "USB lp0" |
+| **USB on the browser** (the computer that has the P-Toucher page open) | untested | Settings → "Printer on this browser (USB)" |
+| **Wi-Fi / network** (port 9100) | untested | "Try your luck" → enter the address |
 
-USB und WLAN belegen keinen Bluetooth-Adapter, BLE bleibt also frei.
+USB and Wi-Fi don't occupy a Bluetooth adapter, so BLE stays available.
 
-### USB am Browser (ungetestet)
-Unter **Einstellungen → Drucker an diesem Browser (USB)** kann ein P-Touch am USB-Kabel des Rechners genutzt werden, auf dem die P-Toucher-Seite offen ist. Der Browser druckt dann direkt über WebUSB.
+### USB on the browser (untested)
+Under **Settings → Printer on this browser (USB)** you can use a P-Touch plugged into the USB port of the computer that has the P-Toucher page open. The browser then prints directly via WebUSB.
 
-- Nur Chrome oder Edge, und nur über HTTPS.
-- Einmal „Drucker auswählen …“ drücken. Der Browser merkt sich die Freigabe für diese Seite.
-- Gedruckt wird nur, solange die P-Toucher-Seite offen ist. Automationen und das automatische Drucken neuer Geräte nutzen weiter den Drucker in Home Assistant.
-- Ist der Drucker nicht erreichbar oder wird die Seite geschlossen, wird der Auftrag nicht gedruckt. Dann erscheint ein Hinweis in der Seite und in den Benachrichtigungen von Home Assistant.
-- Beim P-Touch muss „Editor Lite“ aus sein. Unter Windows kann der Brother-Druckertreiber den Drucker belegen.
+- Chrome or Edge only, and only over HTTPS.
+- Press "Choose printer …" once. The browser remembers the permission for this page.
+- Printing only works while the P-Toucher page is open. Automations and automatic printing of new devices keep using the printer in Home Assistant.
+- If the printer can't be reached, or the page is closed, the job is not printed. You then get a notice on the page and in the Home Assistant notifications.
+- "Editor Lite" must be off on the P-Touch. On Windows, the Brother printer driver may hold the printer.
 
-## Wichtig bei Bluetooth Classic
-Der Drucker braucht Bluetooth Classic. Der dafür gewählte Adapter steht danach nicht mehr für BLE
-(z. B. Bermuda, BLE-Sensoren) zur Verfügung. Die Einrichtung zeigt, wer welchen Adapter gerade nutzt.
+## Important with Bluetooth Classic
+The printer needs Bluetooth Classic. The adapter you pick for it is then no longer available for BLE
+(e.g. Bermuda, BLE sensors). The setup shows which adapter is currently used by what.
 
 ## Installation
-- **Über HACS / eigenes Repository:** Repository-Adresse hinzufügen, Typ „Integration“, herunterladen.
-- **Von Hand:** Ordner `ptoucher` nach `config/custom_components/` kopieren, Home Assistant neu starten.
-Danach: Einstellungen → Geräte & Dienste → Integration hinzufügen → „P-Toucher“.
+- **Via HACS / custom repository:** add the repository address, type "Integration", download.
+- **Manually:** copy the `ptoucher` folder to `config/custom_components/` and restart Home Assistant.
+Then: Settings → Devices & services → Add integration → "P-Toucher".
 
-## Drucken aus Automationen und Skripten
+## Printing from automations and scripts
 
-- `ptoucher.print_text` – bis zu drei Zeilen (`line1`–`line3`), optional `qr` und `copies`.
-- `ptoucher.print_cable` – Kabellabel: `text`, `diameter` (mm), `type` (`flag` = Fahne, `wrap` = Umwickeln).
-- `ptoucher.print_device` / `print_last` – Label für ein Gerät bzw. das zuletzt erkannte.
+- `ptoucher.print_text` – up to three lines (`line1`–`line3`), optional `qr` and `copies`.
+- `ptoucher.print_cable` – cable label: `text`, `diameter` (mm), `type` (`flag` or `wrap`).
+- `ptoucher.print_device` / `print_last` – label for a device or for the most recently detected one.
 
-Beispiel: Knopf am Gefrierschrank druckt das heutige Datum:
+Example: a button on the freezer prints today's date:
 
 ```yaml
 action: ptoucher.print_text
 data:
-  line1: "Eingefroren"
-  line2: "{{ now().strftime('%d.%m.%Y') }}"
+  line1: "Frozen"
+  line2: "{{ now().strftime('%Y-%m-%d') }}"
 ```
 
-Ist das Band leer, fehlt die Kassette oder ist sie falsch eingelegt, kommt eine Warnung; der Auftrag bleibt in der Warteschlange.
+If the tape is empty, the cassette is missing or inserted wrongly, you get a warning; the job stays in the queue.
 
-## Sprachen
-Deutsch, Englisch, Französisch, Spanisch, Italienisch. Standard: Systemsprache von Home Assistant,
-umstellbar bei der Einrichtung, in der Seitenleiste unter P-Toucher → Einstellungen und auf der Geräteseite.
+## Languages
+English, German, French, Spanish, Italian. Default: the Home Assistant system language.
+You can change it during setup, in the sidebar under P-Toucher → Settings, and on the device page.
 
-## Aufbau (für Forks)
-| Datei | Zuständig für |
+## Structure (for forks)
+| File | Responsible for |
 |---|---|
-| `models.py` | **Modelltabelle** – neue Geräte nur hier eintragen (Pins, dpi, Bandbreiten, Status) |
-| `printer.py` | Brother-Rasterprotokoll, Rendern der Labels |
-| `transport.py` | **Verbindungswege** (Bluetooth, Netzwerk Port 9100, USB) – neue Wege/Bibliotheken hier anbinden |
-| `bt.py` | Bluetooth (BlueZ über D-Bus): Adapter, Suche, Kopplung |
-| `config_flow.py` | Einrichtungsassistent |
-| `msgs.py` | Texte der Benachrichtigungen |
-| `translations/*.json` | Texte für Einrichtung und Entitäten |
-| `frontend/panel.js` | Seitenleiste „P-Touch“ (Texte in der Tabelle `TR`) |
-| `const.py` | Schlüssel, Standardwerte, Schriften |
-| `fonts/` | mitgelieferte Schriften (Lizenzen in `fonts/LICENSE`) |
+| `models.py` | **Model table** – add new devices only here (pins, dpi, tape widths, status) |
+| `printer.py` | Brother raster protocol, label rendering |
+| `transport.py` | **Connection types** (Bluetooth, network port 9100, USB) – add new ways/libraries here |
+| `bt.py` | Bluetooth (BlueZ over D-Bus): adapters, scanning, pairing |
+| `config_flow.py` | Setup wizard |
+| `msgs.py` | Notification texts |
+| `translations/*.json` | Texts for setup and entities |
+| `frontend/panel.js` | "P-Toucher" sidebar page (texts in the `TR` table) |
+| `const.py` | Keys, defaults, fonts |
+| `fonts/` | Bundled fonts (licenses in `fonts/LICENSE`) |
 
-## Kompatible Geräte
+## Compatible devices
 
-Die Integration spricht derzeit den Brother-Rasterbefehlssatz für P-touch (`ESC @`, `ESC i S`, `ESC i a 01`, `ESC i z`, `ESC i M/K`, `M 02`, `G`, `1A`). Sie arbeitet über **Bluetooth Classic (RFCOMM/SPP)** mit **128 Pins bei 180 dpi**. Fast alle P-touch-Modelle der letzten 15 Jahre nutzen denselben Befehlssatz. Was sie trennt, sind vor allem drei Dinge: der **Weg** (Bluetooth, USB oder WLAN), die **Kopfbreite** (112, 128 oder 560 Pins) und kleine **Eigenheiten** bei Initialisierung und Komprimierung. Mit überschaubarem Aufwand lassen sich deshalb deutlich mehr Geräte unterstützen.
+The integration currently speaks the Brother P-touch raster command set (`ESC @`, `ESC i S`, `ESC i a 01`, `ESC i z`, `ESC i M/K`, `M 02`, `G`, `1A`). It works over **Bluetooth Classic (RFCOMM/SPP)** or **USB** with **128 pins at 180 dpi**. Almost all P-touch models of the last 15 years use the same command set. What sets them apart is mainly three things: the **connection** (Bluetooth, USB or Wi-Fi), the **head width** (112, 128 or 560 pins) and small **quirks** in initialisation and compression. With moderate effort, many more devices can therefore be supported.
 
-### Stufe 1 – heute schon (Bluetooth Classic, 128 Pins, 180 dpi)
+### Level 1 – works today (Bluetooth Classic, 128 pins, 180 dpi)
 
-| Modell | Bänder | Stand |
+| Model | Tapes | Status |
 |---|---|---|
-| PT-P710BT (Cube Plus) | 3,5–24 mm | **bestätigt** (selbst getestet) |
-| PT-E560BT | 3,5–24 mm | sehr wahrscheinlich (Datenblatt: 128 Punkte/180 dpi, Bluetooth 5.0 SPP) |
-| PT-P300BT (Cube) | 3,5–12 mm | wahrscheinlich (Community-Mitschnitte: dieselben Befehle über RFCOMM, nur ca. 70 Pins nutzbar) |
+| PT-P710BT (Cube Plus) | 3.5–24 mm | **confirmed** (tested by the author) |
+| PT-E560BT | 3.5–24 mm | very likely (datasheet: 128 dots/180 dpi, Bluetooth 5.0 SPP) |
+| PT-P300BT (Cube) | 3.5–12 mm | likely (community captures: same commands over RFCOMM, only about 70 pins usable) |
 
-### Stufe 2 – kleine Anpassung im Treiber (Bluetooth Classic, andere Eigenheiten)
+### Level 2 – small driver change (Bluetooth Classic, other quirks)
 
-| Modell | Kopf | Was nötig ist | Stand |
+| Model | Head | What's needed | Status |
 |---|---|---|---|
-| PT-D610BT | 128 / 180 dpi | Sonder-Initialisierung („P700-Init“) und Info-Befehl wie in ptouch-print | angenommen |
-| PT-D460BT | 128 / 180 dpi | wie D610BT, Bänder bis 18 mm | angenommen |
-| PT-E310BT | 112 / 180 dpi | eigene Pin-Tabelle (112 statt 128), Bänder bis 18 mm | angenommen |
-| PT-P910BT | 560 / 360 dpi | eigene Zeilenbreite (70 Byte), Pin-Tabellen bis 36 mm, angepasste Statusauswertung; Bluetooth SPP vorhanden | dokumentiert (Brother-Referenz) |
+| PT-D610BT | 128 / 180 dpi | special initialisation ("P700 init") and info command as in ptouch-print | assumed |
+| PT-D460BT | 128 / 180 dpi | like D610BT, tapes up to 18 mm | assumed |
+| PT-E310BT | 112 / 180 dpi | own pin table (112 instead of 128), tapes up to 18 mm | assumed |
+| PT-P910BT | 560 / 360 dpi | own line width (70 bytes), pin tables up to 36 mm, adjusted status parsing; Bluetooth SPP available | documented (Brother reference) |
 
-**Aufwand:** Modelltabelle im Treiber (Pins, dpi, Bandbreiten, Flags), sonst gleicher Code. Das Modell lässt sich am Bluetooth-Namen erkennen (z. B. „PT-P710BT…“).
+**Effort:** model table in the driver (pins, dpi, tape widths, flags), otherwise the same code. The model can be detected from the Bluetooth name (e.g. "PT-P710BT…").
 
-### Stufe 3 – USB-Anschluss am Home-Assistant-Server
+### Level 3 – USB on the Home Assistant server
 
-Der USB-Weg über die Druckerklasse `/dev/usb/lp*` ist eingebaut und mit dem PT-P710BT getestet. Mit derselben Modelltabelle kämen alle USB-P-touch-Geräte dazu, die ptouch-print kennt:
+The USB path via the printer class `/dev/usb/lp*` is built in and tested with the PT-P710BT. With the same model table, all USB P-touch devices known to ptouch-print could be added:
 
-| Modelle | Kopf | Hinweise |
+| Models | Head | Notes |
 |---|---|---|
-| PT-P700, PT-H500, PT-E500, PT-P750W, PT-E550W | 128 / 180 dpi | Brother-Rasterreferenz vorhanden; P700/P750W brauchen „P700-Init“ und den PLite-Modus aus |
-| PT-D600, PT-D450, PT-D410 | 128 / 180 dpi | teils Sonder-Initialisierung |
-| PT-2420PC, PT-2430PC, PT-2450PC, PT-2700, PT-2730, PT-1230PC | 128 / 180 dpi | ältere Modelle; teils ohne Komprimierung |
-| PT-2300, PT-1950 | 112 / 180 dpi | eigene Pin-Tabelle |
-| PT-9200DX | 384 / 360 dpi | eigene Pin-Tabelle |
-| PT-P900, PT-P900W, PT-P950NW, PT-P910BT | 560 / 360 dpi | wie Stufe 2 (P910BT) |
+| PT-P700, PT-H500, PT-E500, PT-P750W, PT-E550W | 128 / 180 dpi | Brother raster reference available; P700/P750W need "P700 init" and PLite mode off |
+| PT-D600, PT-D450, PT-D410 | 128 / 180 dpi | some need special initialisation |
+| PT-2420PC, PT-2430PC, PT-2450PC, PT-2700, PT-2730, PT-1230PC | 128 / 180 dpi | older models; some without compression |
+| PT-2300, PT-1950 | 112 / 180 dpi | own pin table |
+| PT-9200DX | 384 / 360 dpi | own pin table |
+| PT-P900, PT-P900W, PT-P950NW, PT-P910BT | 560 / 360 dpi | like level 2 (P910BT) |
 
-**Aufwand:** nur noch die Modelltabelle. Das USB-Gerät muss an Home Assistant durchgereicht werden (bei HA OS automatisch, bei VM/Docker per Durchreichung). Vorlage für Flags und Tabelle: ptouch-print (C) bzw. dessen Rust-Port ptouch-rs.
+**Effort:** only the model table. The USB device has to be passed through to Home Assistant (automatic on HA OS, pass-through on VM/Docker). Reference for flags and table: ptouch-print (C) or its Rust port ptouch-rs.
 
-### Stufe 4 – WLAN/Netzwerk (Port 9100)
+### Level 4 – Wi-Fi / network (port 9100)
 
-| Modelle | Hinweise |
+| Models | Notes |
 |---|---|
-| PT-P750W, PT-E550W, PT-P900W, PT-P950NW | gleicher Rasterstrom über rohes TCP 9100 |
+| PT-P750W, PT-E550W, PT-P900W, PT-P950NW | same raster stream over raw TCP 9100 |
 
-**Aufwand:** dritter, sehr einfacher Transport (TCP-Socket), Einrichtung über IP-Adresse statt Kopplung. Kein Bluetooth-Adapter nötig, also auch kein BLE-Verlust.
+**Effort:** a very simple transport (TCP socket), set up by IP address instead of pairing. No Bluetooth adapter needed, so no BLE loss.
 
-### Stufe 5 – andere Familien über fremde Bibliotheken
+### Level 5 – other families via third-party libraries
 
-| Familie | Bibliothek | Wege | Was nötig ist |
+| Family | Library | Connections | What's needed |
 |---|---|---|---|
-| Brother QL (QL-500 bis QL-1115NWB, z. B. QL-700, QL-800, QL-820NWB) | `brother_ql` (Python, pip) | USB, TCP 9100, bei QL-820NWB auch Bluetooth SPP | Druckweg über die Bibliothek; andere Medien (DK-Rollen statt TZe), eigene Label-Layouts |
-| Dymo LabelManager (PnP, 280, 420P u. a.) | `labelle` (Python) | USB | eigener Treiberzweig; kein Brother-Protokoll |
+| Brother QL (QL-500 to QL-1115NWB, e.g. QL-700, QL-800, QL-820NWB) | `brother_ql` (Python, pip) | USB, TCP 9100, QL-820NWB also Bluetooth SPP | printing through the library; different media (DK rolls instead of TZe), own label layouts |
+| Dymo LabelManager (PnP, 280, 420P and others) | `labelle` (Python) | USB | separate driver branch; no Brother protocol |
 
-**Aufwand:** QL ist der lohnendste Ausbau. `brother_ql` ist ausgereift, läuft per pip in Home Assistant und deckt rund 20 Modelle ab. Dymo wäre ein eigenes Kapitel.
+**Effort:** QL is the most rewarding extension. `brother_ql` is mature, installs via pip in Home Assistant and covers about 20 models. Dymo would be a chapter of its own.
 
-### Hinweise
+### Notes
 
-- **Bestätigt** ist bisher nur der PT-P710BT. Alles andere ist aus Herstellerdaten und Open-Source-Projekten abgeleitet, ohne Gewähr.
-- Rückmeldungen zu getesteten Modellen bitte als Issue auf GitHub. Damit wandern Geräte von „angenommen“ nach „bestätigt“.
-- Bluetooth Classic belegt den Adapter (kein BLE mehr darüber). USB und WLAN haben diesen Nachteil nicht.
+- Only the PT-P710BT is **confirmed** so far. Everything else is derived from manufacturer data and open-source projects, without warranty.
+- Please report tested models as a GitHub issue. That moves devices from "assumed" to "confirmed".
+- Bluetooth Classic occupies the adapter (no more BLE through it). USB and Wi-Fi don't have this drawback.
 
-### Quellen
+### Sources
 
-- Brother: Command-Reference-Modelle – https://support.brother.com/g/s/es/dev/en/command/reference/index.html
-- Brother: Spezifikationen PT-E310BT / PT-E560BT – https://support.brother.com/g/s/es/htmldoc/ptouch/e310bt/usen/html/GUID-ED88605B-A6A2-4140-882F-2123F3DD8FA3_1.html
-- PT-Rasterprotokoll (128-/560-Pin-Familien, P910BT) – https://thermal-label.github.io/brother-ql/protocol/pt
-- QL-/PT-Hardwareliste (thermal-label) – https://thermal-label.github.io/brother-ql/hardware
-- ptouch-rs Gerätetabelle (nach ptouch-print) – https://docs.rs/ptouch-rs/0.2.0/src/ptouch_rs/printer_stats.rs.html
-- ptouch (Python), Gerätemodell P710BT/P900 – https://ptouch.readthedocs.io/en/latest/adding_devices.html
-- PT-P300BT über RFCOMM – https://gist.github.com/stecman/ee1fd9a8b1b6f0fdd170ee87ba2ddafd , https://gist.github.com/vsigler/98eafaf8cdf2374669e590328164f5fc
+- Brother: command reference models – https://support.brother.com/g/s/es/dev/en/command/reference/index.html
+- Brother: specifications PT-E310BT / PT-E560BT – https://support.brother.com/g/s/es/htmldoc/ptouch/e310bt/usen/html/GUID-ED88605B-A6A2-4140-882F-2123F3DD8FA3_1.html
+- PT raster protocol (128/560-pin families, P910BT) – https://thermal-label.github.io/brother-ql/protocol/pt
+- QL/PT hardware list (thermal-label) – https://thermal-label.github.io/brother-ql/hardware
+- ptouch-rs device table (after ptouch-print) – https://docs.rs/ptouch-rs/0.2.0/src/ptouch_rs/printer_stats.rs.html
+- ptouch (Python), device model P710BT/P900 – https://ptouch.readthedocs.io/en/latest/adding_devices.html
+- PT-P300BT over RFCOMM – https://gist.github.com/stecman/ee1fd9a8b1b6f0fdd170ee87ba2ddafd , https://gist.github.com/vsigler/98eafaf8cdf2374669e590328164f5fc
 - Dymo LabelManager (labelle/thermal-label) – https://thermal-label.github.io/labelmanager/hardware.html
 
-## Autor und Lizenz
+## Author and license
 
-P-Toucher wurde ursprünglich von **Michael Thomas** ([thommicom](https://github.com/thommicom)) entwickelt.
+P-Toucher was originally created by **Michael Thomas** ([thommicom](https://github.com/thommicom)).
 
-Der Code steht unter der [MIT-Lizenz](LICENSE): Jeder darf P-Toucher nutzen, verändern und weiterentwickeln – auch in eigenen Projekten. Einzige Bedingung: Der Hinweis auf den ursprünglichen Autor und die Lizenz muss erhalten bleiben. Verbesserungen und Pull Requests sind ausdrücklich willkommen.
+The code is released under the [MIT License](LICENSE): anyone may use, modify and further develop P-Toucher, including in their own projects. The only condition: the notice naming the original author and the license must be kept. Improvements and pull requests are very welcome.
