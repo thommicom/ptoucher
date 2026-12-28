@@ -353,26 +353,26 @@
       },
       "step": {
         "adapter": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "P-Toucher : choisir l'adaptateur",
+          "description": "Quel adaptateur Bluetooth doit piloter l'imprimante ? À droite : qui l'utilise en BLE en ce moment.\n\n{hint}\n\nDétection automatique, sans garantie – utilisation à vos risques.",
           "data": {
             "adapter": "Adaptateur Bluetooth"
           }
         },
         "confirm_adapter": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Attention : Bluetooth Classic",
+          "description": "L'imprimante a besoin du Bluetooth Classic. L'adaptateur ne sera alors plus disponible pour le BLE (p. ex. Bermuda, capteurs BLE).\n\nAdaptateur : {adapter}\n{extra}\n\nUtiliser cet adaptateur pour l'imprimante ?",
           "data": {
             "accept": "Oui, l'utiliser pour l'imprimante"
           }
         },
         "pair": {
-          "title": "{_t}",
-          "description": "{_d}"
+          "title": "Appairer l'imprimante",
+          "description": "1. Allumer l'imprimante.\n2. Maintenir le bouton Bluetooth jusqu'à ce que le voyant clignote.\n3. Valider – la recherche dure environ 15 secondes."
         },
         "source": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Comment joindre l'imprimante ?",
+          "description": "Choisissez comment l'imprimante est connectée. Bluetooth, USB sur le serveur Home Assistant et USB sur le navigateur web sont testés avec la PT-P710BT, Wi-Fi/réseau pas encore.",
           "menu_options": {
             "adapter": "Rechercher des imprimantes Bluetooth",
             "usb": "USB sur le serveur Home Assistant",
@@ -381,46 +381,46 @@
           }
         },
         "usb": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "USB sur le serveur Home Assistant",
+          "description": "Branchez l'imprimante en USB directement sur le serveur Home Assistant et allumez-la.\n\n{count} imprimante(s) USB trouvée(s). Choisissez ou saisissez le chemin.",
           "data": {
             "device": "Imprimante trouvée",
             "host": "Ou chemin (p. ex. /dev/usb/lp0)"
           }
         },
         "network": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Wi-Fi / réseau",
+          "description": "Pour les imprimantes P-Touch avec Wi-Fi ou port réseau (port 9100). Non testé, sans garantie, à vos risques.\n\n{count} imprimante(s) possible(s) trouvée(s), y compris dans Home Assistant. Choisissez ou saisissez une adresse.",
           "data": {
             "device": "Imprimante trouvée",
             "host": "Ou adresse (p. ex. 192.168.1.50)"
           }
         },
         "not_found": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Aucune imprimante trouvée",
+          "description": "Aucune P-Touch adaptée trouvée. Allumée, voyant Bluetooth clignotant, à proximité ?",
           "menu_options": {
             "pair": "Rechercher à nouveau",
             "cancel_setup": "Annuler la configuration"
           }
         },
         "select_printer": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Choisir l'imprimante",
+          "description": "Imprimantes trouvées – veuillez choisir. Pas encore appairée ? Cela se fait maintenant.",
           "data": {
             "printer": "Imprimante"
           }
         },
         "check": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Vérifier la connexion",
+          "description": "{printer} : {status}\n\nValider vérifie à nouveau ou continue.",
           "data": {
             "skip": "Continuer quand même (vérifier plus tard)"
           }
         },
         "manual": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Saisie manuelle",
+          "description": "Les adaptateurs n'ont pas pu être lus automatiquement. Veuillez saisir les adresses.",
           "data": {
             "adapter": "Adresse de l'adaptateur Bluetooth",
             "printer_mac": "Adresse de l'imprimante"

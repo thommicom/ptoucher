@@ -353,26 +353,26 @@
       },
       "step": {
         "adapter": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "P-Toucher: Adapter wählen",
+          "description": "Welcher Bluetooth-Adapter soll den Drucker ansprechen? Dahinter steht, wer ihn gerade für BLE nutzt.\n\n{hint}\n\nAutomatisch ermittelt, ohne Gewähr – Nutzung auf eigenes Risiko.",
           "data": {
             "adapter": "Bluetooth-Adapter"
           }
         },
         "confirm_adapter": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Achtung: Bluetooth Classic",
+          "description": "Der Drucker braucht Bluetooth Classic. Der Adapter steht danach nicht mehr für BLE zur Verfügung (z. B. Bermuda, BLE-Sensoren).\n\nAdapter: {adapter}\n{extra}\n\nAdapter für den Drucker nehmen?",
           "data": {
             "accept": "Ja, für den Drucker nehmen"
           }
         },
         "pair": {
-          "title": "{_t}",
-          "description": "{_d}"
+          "title": "Drucker koppeln",
+          "description": "1. Drucker einschalten.\n2. Bluetooth-Taste lange drücken, bis die Anzeige blinkt.\n3. Absenden – die Suche dauert ca. 15 Sekunden."
         },
         "source": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Wie ist der Drucker erreichbar?",
+          "description": "Wähle, wie der Drucker angeschlossen ist. Bluetooth, USB am Home-Assistant-Server und USB am Webbrowser sind mit dem PT-P710BT getestet, WLAN/Netzwerk noch nicht.",
           "menu_options": {
             "adapter": "Bluetooth-Drucker suchen",
             "usb": "USB am Home-Assistant-Server",
@@ -381,46 +381,46 @@
           }
         },
         "usb": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "USB am Home-Assistant-Server",
+          "description": "Drucker per USB-Kabel direkt am Home-Assistant-Server anschließen und einschalten.\n\n{count} USB-Drucker gefunden. Auswählen oder den Pfad eintragen.",
           "data": {
             "device": "Gefundener Drucker",
             "host": "Oder Pfad (z. B. /dev/usb/lp0)"
           }
         },
         "network": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "WLAN / Netzwerk",
+          "description": "Für P-Touch-Drucker mit WLAN oder Netzwerkanschluss (Port 9100). Ungetestet, ohne Gewähr, Nutzung auf eigenes Risiko.\n\n{count} mögliche Drucker gefunden, auch aus Home Assistant. Auswählen oder Adresse eintragen.",
           "data": {
             "device": "Gefundener Drucker",
             "host": "Oder Adresse (z. B. 192.168.1.50)"
           }
         },
         "not_found": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Kein Drucker gefunden",
+          "description": "Kein passender P-Touch gefunden. Eingeschaltet, Bluetooth-Anzeige blinkt, in der Nähe?",
           "menu_options": {
             "pair": "Erneut suchen",
             "cancel_setup": "Einrichtung abbrechen"
           }
         },
         "select_printer": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Drucker auswählen",
+          "description": "Gefundene Drucker – bitte auswählen. Noch nicht gekoppelt? Passiert jetzt.",
           "data": {
             "printer": "Drucker"
           }
         },
         "check": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Verbindung prüfen",
+          "description": "{printer}: {status}\n\nAbsenden prüft erneut oder geht weiter.",
           "data": {
             "skip": "Trotzdem weiter (später prüfen)"
           }
         },
         "manual": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Manuelle Eingabe",
+          "description": "Die Adapter ließen sich nicht automatisch lesen. Bitte Adressen eintragen.",
           "data": {
             "adapter": "Adresse des Bluetooth-Adapters",
             "printer_mac": "Adresse des Druckers"

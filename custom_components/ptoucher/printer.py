@@ -251,6 +251,12 @@ def max_content_dots(settings: dict | None) -> int:
 
 
 def render_job(lines, url, height=70, font=None, orientation="horizontal", cable=None):
+    if font == "system":
+        # Die eingebaute Pillow-Schrift kennt nur einfache Buchstaben (keine Umlaute wie ä, ö, ü, ß):
+        # dann die mitgelieferte schmale DejaVu nehmen, die sieht ähnlich aus.
+        texts = list(lines or []) + ([cable.get("text", "")] if cable else [])
+        if any(not t.isascii() for t in texts if t):
+            font = "dejavu_condensed"
     if cable:
         return render_cable(cable.get("text", ""), height, font,
                             cable.get("diameter", 6.0), cable.get("kind", "flag"))

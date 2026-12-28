@@ -219,6 +219,12 @@ class LabelManager:
             for j in self.queue:
                 if j.get("status") == "druckt":
                     j["status"] = "wartet"
+        # Alte Einstellungen bereinigen: Schnittarten und Neue-Geraete-Modi schliessen sich aus.
+        # Es bleibt, was schon bisher galt: Halbschnitt vor ganzem Schnitt, Sofortdruck vor Nachfragen.
+        if self.setting("auto_cut") and self.setting("half_cut"):
+            await self.set_option("half_cut", True)
+        if self.setting("auto_print") and self.opts.get(CONF_ASK_ON_NEW, True):
+            await self.set_option("auto_print", True)
         self._unsubs.append(
             self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._on_device)
         )

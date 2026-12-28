@@ -353,26 +353,26 @@
       },
       "step": {
         "adapter": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "P-Toucher: choose adapter",
+          "description": "Which Bluetooth adapter should talk to the printer? Shown behind each: who uses it for BLE right now.\n\n{hint}\n\nDetected automatically, no guarantee – use at your own risk.",
           "data": {
             "adapter": "Bluetooth adapter"
           }
         },
         "confirm_adapter": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Note: Bluetooth Classic",
+          "description": "The printer needs Bluetooth Classic. The adapter is then no longer available for BLE (e.g. Bermuda, BLE sensors).\n\nAdapter: {adapter}\n{extra}\n\nUse this adapter for the printer?",
           "data": {
             "accept": "Yes, use it for the printer"
           }
         },
         "pair": {
-          "title": "{_t}",
-          "description": "{_d}"
+          "title": "Pair printer",
+          "description": "1. Switch the printer on.\n2. Hold the Bluetooth button until the light blinks.\n3. Submit – the search takes about 15 seconds."
         },
         "source": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "How is the printer reached?",
+          "description": "Choose how the printer is connected. Bluetooth, USB on the Home Assistant server and USB on the web browser are tested with the PT-P710BT, Wi-Fi/network is not yet.",
           "menu_options": {
             "adapter": "Search Bluetooth printers",
             "usb": "USB on the Home Assistant server",
@@ -381,46 +381,46 @@
           }
         },
         "usb": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "USB on the Home Assistant server",
+          "description": "Plug the printer into the Home Assistant server with a USB cable and switch it on.\n\n{count} USB printer(s) found. Choose one or enter the path.",
           "data": {
             "device": "Printer found",
             "host": "Or path (e.g. /dev/usb/lp0)"
           }
         },
         "network": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Wi-Fi / network",
+          "description": "For P-Touch printers with Wi-Fi or a network port (port 9100). Untested, no guarantee, use at your own risk.\n\n{count} possible printer(s) found, including from Home Assistant. Choose one or enter an address.",
           "data": {
             "device": "Printer found",
             "host": "Or address (e.g. 192.168.1.50)"
           }
         },
         "not_found": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "No printer found",
+          "description": "No suitable P-Touch found. Is it on, the Bluetooth light blinking, and nearby?",
           "menu_options": {
             "pair": "Search again",
             "cancel_setup": "Cancel setup"
           }
         },
         "select_printer": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Choose printer",
+          "description": "Printers found – please choose. Not paired yet? Happens now.",
           "data": {
             "printer": "Printer"
           }
         },
         "check": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Check connection",
+          "description": "{printer}: {status}\n\nSubmit checks again or continues.",
           "data": {
             "skip": "Continue anyway (check later)"
           }
         },
         "manual": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Manual entry",
+          "description": "The adapters could not be read automatically. Please enter the addresses.",
           "data": {
             "adapter": "Bluetooth adapter address",
             "printer_mac": "Printer address"

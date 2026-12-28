@@ -353,26 +353,26 @@
       },
       "step": {
         "adapter": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "P-Toucher: elegir adaptador",
+          "description": "¿Qué adaptador Bluetooth debe hablar con la impresora? Detrás: quién lo usa ahora para BLE.\n\n{hint}\n\nDetectado automáticamente, sin garantía – uso bajo tu responsabilidad.",
           "data": {
             "adapter": "Adaptador Bluetooth"
           }
         },
         "confirm_adapter": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Atención: Bluetooth Classic",
+          "description": "La impresora necesita Bluetooth Classic. Después, el adaptador ya no estará disponible para BLE (p. ej. Bermuda, sensores BLE).\n\nAdaptador: {adapter}\n{extra}\n\n¿Usar este adaptador para la impresora?",
           "data": {
             "accept": "Sí, usarlo para la impresora"
           }
         },
         "pair": {
-          "title": "{_t}",
-          "description": "{_d}"
+          "title": "Emparejar impresora",
+          "description": "1. Enciende la impresora.\n2. Mantén pulsado el botón Bluetooth hasta que parpadee la luz.\n3. Enviar – la búsqueda tarda unos 15 segundos."
         },
         "source": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "¿Cómo se conecta la impresora?",
+          "description": "Elige cómo está conectada la impresora. Bluetooth, USB en el servidor de Home Assistant y USB en el navegador web están probados con la PT-P710BT; Wi-Fi/red todavía no.",
           "menu_options": {
             "adapter": "Buscar impresoras Bluetooth",
             "usb": "USB en el servidor de Home Assistant",
@@ -381,46 +381,46 @@
           }
         },
         "usb": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "USB en el servidor de Home Assistant",
+          "description": "Conecta la impresora por USB directamente al servidor de Home Assistant y enciéndela.\n\n{count} impresora(s) USB encontrada(s). Elige una o introduce la ruta.",
           "data": {
             "device": "Impresora encontrada",
             "host": "O ruta (p. ej. /dev/usb/lp0)"
           }
         },
         "network": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Wi-Fi / red",
+          "description": "Para impresoras P-Touch con Wi-Fi o puerto de red (puerto 9100). Sin probar, sin garantía, bajo tu responsabilidad.\n\n{count} posible(s) impresora(s) encontrada(s), también de Home Assistant. Elige una o introduce una dirección.",
           "data": {
             "device": "Impresora encontrada",
             "host": "O dirección (p. ej. 192.168.1.50)"
           }
         },
         "not_found": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "No se encontró ninguna impresora",
+          "description": "No se encontró ninguna P-Touch adecuada. ¿Encendida, luz Bluetooth parpadeando, cerca?",
           "menu_options": {
             "pair": "Buscar de nuevo",
             "cancel_setup": "Cancelar configuración"
           }
         },
         "select_printer": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Elegir impresora",
+          "description": "Impresoras encontradas – elige una. ¿Aún no emparejada? Se hace ahora.",
           "data": {
             "printer": "Impresora"
           }
         },
         "check": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Comprobar conexión",
+          "description": "{printer}: {status}\n\nEnviar vuelve a comprobar o continúa.",
           "data": {
             "skip": "Continuar de todos modos (comprobar después)"
           }
         },
         "manual": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Entrada manual",
+          "description": "No se pudieron leer los adaptadores automáticamente. Introduce las direcciones.",
           "data": {
             "adapter": "Dirección del adaptador Bluetooth",
             "printer_mac": "Dirección de la impresora"

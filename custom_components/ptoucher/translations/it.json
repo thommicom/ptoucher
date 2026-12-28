@@ -353,26 +353,26 @@
       },
       "step": {
         "adapter": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "P-Toucher: scegli l'adattatore",
+          "description": "Quale adattatore Bluetooth deve comunicare con la stampante? Accanto: chi lo usa ora per BLE.\n\n{hint}\n\nRilevato automaticamente, senza garanzia – uso a proprio rischio.",
           "data": {
             "adapter": "Adattatore Bluetooth"
           }
         },
         "confirm_adapter": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Attenzione: Bluetooth Classic",
+          "description": "La stampante richiede Bluetooth Classic. In seguito l'adattatore non sarà più disponibile per BLE (ad es. Bermuda, sensori BLE).\n\nAdattatore: {adapter}\n{extra}\n\nUsare questo adattatore per la stampante?",
           "data": {
             "accept": "Sì, usalo per la stampante"
           }
         },
         "pair": {
-          "title": "{_t}",
-          "description": "{_d}"
+          "title": "Associa stampante",
+          "description": "1. Accendi la stampante.\n2. Tieni premuto il tasto Bluetooth finché la spia lampeggia.\n3. Invia – la ricerca dura circa 15 secondi."
         },
         "source": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Come si raggiunge la stampante?",
+          "description": "Scegli come è collegata la stampante. Bluetooth, USB sul server Home Assistant e USB sul browser web sono testati con la PT-P710BT, Wi-Fi/rete non ancora.",
           "menu_options": {
             "adapter": "Cerca stampanti Bluetooth",
             "usb": "USB sul server Home Assistant",
@@ -381,46 +381,46 @@
           }
         },
         "usb": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "USB sul server Home Assistant",
+          "description": "Collega la stampante via USB direttamente al server Home Assistant e accendila.\n\n{count} stampante/i USB trovata/e. Scegline una o inserisci il percorso.",
           "data": {
             "device": "Stampante trovata",
             "host": "Oppure percorso (ad es. /dev/usb/lp0)"
           }
         },
         "network": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Wi-Fi / rete",
+          "description": "Per stampanti P-Touch con Wi-Fi o porta di rete (porta 9100). Non testato, senza garanzia, a proprio rischio.\n\n{count} possibile/i stampante/i trovata/e, anche da Home Assistant. Scegline una o inserisci un indirizzo.",
           "data": {
             "device": "Stampante trovata",
             "host": "Oppure indirizzo (ad es. 192.168.1.50)"
           }
         },
         "not_found": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Nessuna stampante trovata",
+          "description": "Nessuna P-Touch adatta trovata. È accesa, la spia Bluetooth lampeggia, è vicina?",
           "menu_options": {
             "pair": "Cerca di nuovo",
             "cancel_setup": "Annulla configurazione"
           }
         },
         "select_printer": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Scegli la stampante",
+          "description": "Stampanti trovate – scegline una. Non ancora associata? Succede ora.",
           "data": {
             "printer": "Stampante"
           }
         },
         "check": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Verifica connessione",
+          "description": "{printer}: {status}\n\nInvia verifica di nuovo o prosegue.",
           "data": {
             "skip": "Continua comunque (verifica dopo)"
           }
         },
         "manual": {
-          "title": "{_t}",
-          "description": "{_d}",
+          "title": "Inserimento manuale",
+          "description": "Non è stato possibile leggere gli adattatori automaticamente. Inserisci gli indirizzi.",
           "data": {
             "adapter": "Indirizzo dell'adattatore Bluetooth",
             "printer_mac": "Indirizzo della stampante"
