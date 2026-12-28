@@ -550,8 +550,10 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def _printer_sub(self) -> dict:
         from . import printer_title
         mac = self._printer["address"]
+        entry = self._get_entry() if isinstance(self, config_entries.ConfigSubentryFlow) else None
+        taken = [s.title for s in entry.subentries.values()] if entry else []
         return {"mac": mac, "adapter": (self._adapter or {}).get("address", ""),
-                "name": printer_title(self._printer["name"], mac)}
+                "name": printer_title(mac, taken)}
 
     # 5) Meldungen, QR-Adresse, Felder
     async def async_step_settings(self, user_input=None):
