@@ -100,9 +100,10 @@
     },
     "abort": {
       "cancelled": "{_a_cancelled}",
-      "single_instance_allowed": "P-Toucher è già configurato.",
+      "single_instance_allowed": "P-Toucher è già configurato. Aggiungi un'altra stampante dalla voce P-Toucher con «Aggiungi stampante».",
       "no_adapter": "{_a_no_adapter}",
-      "declined": "{_a_declined}"
+      "declined": "{_a_declined}",
+      "already_configured": "{_a_already_configured}"
     }
   },
   "options": {
@@ -117,9 +118,7 @@
           "default_fields": "{_f_default_fields}",
           "ask_on_new": "{_f_ask_on_new}",
           "show_sidebar": "{_f_show_sidebar}",
-          "font": "{_f_font}",
-          "adapter": "{_f_adapter}",
-          "printer_mac": "{_f_printer_mac}"
+          "font": "{_f_font}"
         },
         "data_description": {
           "font": "{_h_font}",
@@ -140,6 +139,10 @@
         "fields": {
           "name": "Contenuto",
           "description": "name, entity, area, qr"
+        },
+        "printer": {
+          "name": "Stampante",
+          "description": "Nome della stampante. Vuoto = stampante predefinita."
         }
       }
     },
@@ -170,6 +173,10 @@
         "copies": {
           "name": "Copie",
           "description": "Vuoto = valore dalle impostazioni."
+        },
+        "printer": {
+          "name": "Stampante",
+          "description": "Nome della stampante. Vuoto = stampante predefinita."
         }
       }
     },
@@ -192,6 +199,10 @@
         "copies": {
           "name": "Copie",
           "description": "Vuoto = valore dalle impostazioni."
+        },
+        "printer": {
+          "name": "Stampante",
+          "description": "Nome della stampante. Vuoto = stampante predefinita."
         }
       }
     }
@@ -320,6 +331,93 @@
       "options": {
         "flag": "Bandiera",
         "wrap": "Avvolgente"
+      }
+    }
+  },
+  "config_subentries": {
+    "printer": {
+      "entry_type": "Stampante",
+      "initiate_flow": {
+        "user": "Aggiungi stampante"
+      },
+      "step": {
+        "adapter": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "data": {
+            "adapter": "{_f_adapter}"
+          }
+        },
+        "confirm_adapter": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "data": {
+            "accept": "{_f_accept}"
+          }
+        },
+        "pair": {
+          "title": "{_t}",
+          "description": "{_d}"
+        },
+        "source": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "menu_options": {
+            "adapter": "{_o_adapter}",
+            "luck": "{_o_luck}"
+          }
+        },
+        "luck": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "data": {
+            "device": "{_f_device}",
+            "host": "{_f_host}"
+          }
+        },
+        "not_found": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "menu_options": {
+            "pair": "{_o_pair}",
+            "cancel_setup": "{_o_cancel_setup}"
+          }
+        },
+        "select_printer": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "data": {
+            "printer": "{_f_printer}"
+          }
+        },
+        "check": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "data": {
+            "skip": "{_f_skip}"
+          }
+        },
+        "manual": {
+          "title": "{_t}",
+          "description": "{_d}",
+          "data": {
+            "adapter": "{_f_adapter}",
+            "printer_mac": "{_f_printer_mac}"
+          }
+        }
+      },
+      "error": {
+        "scan_failed": "{_e_scan_failed}",
+        "not_found": "{_e_not_found}",
+        "pair_failed": "{_e_pair_failed}",
+        "cannot_connect": "{_e_cannot_connect}",
+        "cannot_reach": "{_e_cannot_reach}"
+      },
+      "abort": {
+        "cancelled": "{_a_cancelled}",
+        "no_adapter": "{_a_no_adapter}",
+        "declined": "{_a_declined}",
+        "already_configured": "{_a_already_configured}"
       }
     }
   }

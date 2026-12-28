@@ -28,6 +28,17 @@ Under **Settings → Printer on this browser (USB)** you can use a P-Touch plugg
 - If the printer can't be reached, or the page is closed, the job is not printed. You then get a notice on the page and in the Home Assistant notifications.
 - "Editor Lite" must be off on the P-Touch. On Windows, the Brother printer driver may hold the printer.
 
+## Several printers
+Each printer is set up on its own: on the P-Toucher entry under Settings → Devices & services, choose **Add printer** and go through the same steps as the first time (Bluetooth, USB on the server, USB on the browser).
+
+- The first printer is the default printer. With more than one, the P-Toucher settings show a **Default printer** field.
+- "Print now", notifications, automatic printing of new devices and automations without a printer set use the default printer.
+- In the print dialog, "All options" lets you pick another printer. The queue shows which printer a job went to.
+- "Check status" checks every printer; a printer on the browser is checked through the browser.
+- Font, margins and device lists are shared by all printers.
+- If the default printer is removed, the next one becomes the default.
+- With only a printer on the browser, the device page has no "Check status" or "Print last new device" buttons: the server cannot reach the browser's USB port. Use the P-Toucher page instead.
+
 ## Important with Bluetooth Classic
 The printer needs Bluetooth Classic. The adapter you pick for it is then no longer available for BLE
 (e.g. Bermuda, BLE sensors). The setup shows which adapter is currently used by what.
@@ -42,6 +53,7 @@ Then: Settings → Devices & services → Add integration → "P-Toucher".
 - `ptoucher.print_text` – up to three lines (`line1`–`line3`), optional `qr` and `copies`.
 - `ptoucher.print_cable` – cable label: `text`, `diameter` (mm), `type` (`flag` or `wrap`).
 - `ptoucher.print_device` / `print_last` – label for a device or for the most recently detected one.
+- `print_text`, `print_cable` and `print_device` take an optional `printer` (the printer's name); empty means the default printer.
 
 Example: a button on the freezer prints today's date:
 

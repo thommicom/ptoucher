@@ -241,7 +241,8 @@ LABELS = {
    "_e_cannot_reach": "Gerade nicht erreichbar. Ist der Drucker eingeschaltet und angeschlossen?",
    "_a_cancelled": "Einrichtung abgebrochen.",
    "_a_no_adapter": "Kein Bluetooth-Adapter gefunden.",
-   "_a_declined": "Dann ist die Einrichtung hier leider nicht möglich."
+   "_a_declined": "Dann ist die Einrichtung hier leider nicht möglich.",
+   "_a_already_configured": "Dieser Drucker ist schon eingerichtet."
   },
   "adapter": {
    "_f_adapter": "Bluetooth-Adapter"
@@ -286,16 +287,14 @@ LABELS = {
   },
   "init": {
    "_t": "P-Toucher Einstellungen",
-   "_f_url_mode": "Adresse im QR-Code",
-   "_f_custom_url": "Eigene Adresse",
-   "_f_base_url": "Adresse für den QR-Code",
-   "_f_notify_targets": "Wer soll bei neuen Geräten gefragt werden?",
-   "_f_default_fields": "Was soll standardmäßig aufs Label?",
-   "_f_ask_on_new": "Bei neuen Geräten nachfragen",
-   "_f_show_sidebar": "Eintrag P-Toucher in der Seitenleiste anzeigen",
-   "_f_font": "Schriftart",
-   "_f_adapter": "Adresse des Bluetooth-Adapters",
-   "_f_printer_mac": "Adresse des Druckers",
+   "_f_url_mode": "{_f_url_mode}",
+   "_f_custom_url": "{_f_custom_url}",
+   "_f_base_url": "{_f_base_url}",
+   "_f_notify_targets": "{_f_notify_targets}",
+   "_f_default_fields": "{_f_default_fields}",
+   "_f_ask_on_new": "{_f_ask_on_new}",
+   "_f_show_sidebar": "{_f_show_sidebar}",
+   "_f_font": "{_f_font}",
    "_h_font": "Schrift für die Labels (Vorschau unter P-Toucher → Einstellungen)",
    "_h_custom_url": "Nur bei „Eigene Adresse“. Vorgefüllt mit der externen Adresse von Home Assistant."
   }
@@ -309,7 +308,8 @@ LABELS = {
    "_e_cannot_reach": "Not reachable right now. Is the printer switched on and connected?",
    "_a_cancelled": "Setup cancelled.",
    "_a_no_adapter": "No Bluetooth adapter found.",
-   "_a_declined": "Setup is not possible without it, sorry."
+   "_a_declined": "Setup is not possible without it, sorry.",
+   "_a_already_configured": "This printer is already set up."
   },
   "adapter": {
    "_f_adapter": "Bluetooth adapter"
@@ -354,16 +354,14 @@ LABELS = {
   },
   "init": {
    "_t": "P-Toucher settings",
-   "_f_url_mode": "Address in the QR code",
-   "_f_custom_url": "Custom address",
-   "_f_base_url": "Address for the QR code",
-   "_f_notify_targets": "Who should be asked about new devices?",
-   "_f_default_fields": "What goes on the label by default?",
-   "_f_ask_on_new": "Ask when new devices appear",
-   "_f_show_sidebar": "Show P-Toucher in the sidebar",
-   "_f_font": "Font",
-   "_f_adapter": "Bluetooth adapter address",
-   "_f_printer_mac": "Printer address",
+   "_f_url_mode": "{_f_url_mode}",
+   "_f_custom_url": "{_f_custom_url}",
+   "_f_base_url": "{_f_base_url}",
+   "_f_notify_targets": "{_f_notify_targets}",
+   "_f_default_fields": "{_f_default_fields}",
+   "_f_ask_on_new": "{_f_ask_on_new}",
+   "_f_show_sidebar": "{_f_show_sidebar}",
+   "_f_font": "{_f_font}",
    "_h_font": "Font for labels (preview under P-Toucher → Settings)",
    "_h_custom_url": "Only for “Custom address”. Prefilled with Home Assistant's external address."
   }
@@ -377,7 +375,8 @@ LABELS = {
    "_e_cannot_reach": "Injoignable pour le moment. L'imprimante est-elle allumée et branchée ?",
    "_a_cancelled": "Configuration annulée.",
    "_a_no_adapter": "Aucun adaptateur Bluetooth trouvé.",
-   "_a_declined": "La configuration n'est alors pas possible, désolé."
+   "_a_declined": "La configuration n'est alors pas possible, désolé.",
+   "_a_already_configured": "Cette imprimante est déjà configurée."
   },
   "adapter": {
    "_f_adapter": "Adaptateur Bluetooth"
@@ -422,16 +421,14 @@ LABELS = {
   },
   "init": {
    "_t": "Paramètres P-Toucher",
-   "_f_url_mode": "Adresse dans le code QR",
-   "_f_custom_url": "Adresse personnalisée",
-   "_f_base_url": "Adresse du code QR",
-   "_f_notify_targets": "Qui doit être consulté pour les nouveaux appareils ?",
-   "_f_default_fields": "Que mettre sur l'étiquette par défaut ?",
-   "_f_ask_on_new": "Demander pour les nouveaux appareils",
-   "_f_show_sidebar": "Afficher P-Toucher dans la barre latérale",
-   "_f_font": "Police",
-   "_f_adapter": "Adresse de l'adaptateur Bluetooth",
-   "_f_printer_mac": "Adresse de l'imprimante",
+   "_f_url_mode": "{_f_url_mode}",
+   "_f_custom_url": "{_f_custom_url}",
+   "_f_base_url": "{_f_base_url}",
+   "_f_notify_targets": "{_f_notify_targets}",
+   "_f_default_fields": "{_f_default_fields}",
+   "_f_ask_on_new": "{_f_ask_on_new}",
+   "_f_show_sidebar": "{_f_show_sidebar}",
+   "_f_font": "{_f_font}",
    "_h_font": "Police des étiquettes (aperçu sous P-Toucher → Paramètres)",
    "_h_custom_url": "Uniquement pour « Adresse personnalisée ». Préremplie avec l'adresse externe de Home Assistant."
   }
@@ -445,7 +442,8 @@ LABELS = {
    "_e_cannot_reach": "No disponible ahora. ¿Está la impresora encendida y conectada?",
    "_a_cancelled": "Configuración cancelada.",
    "_a_no_adapter": "No se encontró ningún adaptador Bluetooth.",
-   "_a_declined": "Sin eso no es posible la configuración, lo siento."
+   "_a_declined": "Sin eso no es posible la configuración, lo siento.",
+   "_a_already_configured": "Esta impresora ya está configurada."
   },
   "adapter": {
    "_f_adapter": "Adaptador Bluetooth"
@@ -490,16 +488,14 @@ LABELS = {
   },
   "init": {
    "_t": "Ajustes de P-Toucher",
-   "_f_url_mode": "Dirección en el código QR",
-   "_f_custom_url": "Dirección propia",
-   "_f_base_url": "Dirección para el código QR",
-   "_f_notify_targets": "¿A quién se pregunta por dispositivos nuevos?",
-   "_f_default_fields": "¿Qué va en la etiqueta por defecto?",
-   "_f_ask_on_new": "Preguntar por dispositivos nuevos",
-   "_f_show_sidebar": "Mostrar P-Toucher en la barra lateral",
-   "_f_font": "Fuente",
-   "_f_adapter": "Dirección del adaptador Bluetooth",
-   "_f_printer_mac": "Dirección de la impresora",
+   "_f_url_mode": "{_f_url_mode}",
+   "_f_custom_url": "{_f_custom_url}",
+   "_f_base_url": "{_f_base_url}",
+   "_f_notify_targets": "{_f_notify_targets}",
+   "_f_default_fields": "{_f_default_fields}",
+   "_f_ask_on_new": "{_f_ask_on_new}",
+   "_f_show_sidebar": "{_f_show_sidebar}",
+   "_f_font": "{_f_font}",
    "_h_font": "Fuente de las etiquetas (vista previa en P-Toucher → Ajustes)",
    "_h_custom_url": "Solo para «Dirección propia». Rellenada con la dirección externa de Home Assistant."
   }
@@ -513,7 +509,8 @@ LABELS = {
    "_e_cannot_reach": "Non raggiungibile ora. La stampante è accesa e collegata?",
    "_a_cancelled": "Configurazione annullata.",
    "_a_no_adapter": "Nessun adattatore Bluetooth trovato.",
-   "_a_declined": "Senza di esso la configurazione non è possibile, spiacenti."
+   "_a_declined": "Senza di esso la configurazione non è possibile, spiacenti.",
+   "_a_already_configured": "Questa stampante è già configurata."
   },
   "adapter": {
    "_f_adapter": "Adattatore Bluetooth"
@@ -558,16 +555,14 @@ LABELS = {
   },
   "init": {
    "_t": "Impostazioni P-Toucher",
-   "_f_url_mode": "Indirizzo nel codice QR",
-   "_f_custom_url": "Indirizzo personalizzato",
-   "_f_base_url": "Indirizzo per il codice QR",
-   "_f_notify_targets": "Chi deve essere avvisato per i nuovi dispositivi?",
-   "_f_default_fields": "Cosa va sull'etichetta per impostazione predefinita?",
-   "_f_ask_on_new": "Chiedi per nuovi dispositivi",
-   "_f_show_sidebar": "Mostra P-Toucher nella barra laterale",
-   "_f_font": "Carattere",
-   "_f_adapter": "Indirizzo dell'adattatore Bluetooth",
-   "_f_printer_mac": "Indirizzo della stampante",
+   "_f_url_mode": "{_f_url_mode}",
+   "_f_custom_url": "{_f_custom_url}",
+   "_f_base_url": "{_f_base_url}",
+   "_f_notify_targets": "{_f_notify_targets}",
+   "_f_default_fields": "{_f_default_fields}",
+   "_f_ask_on_new": "{_f_ask_on_new}",
+   "_f_show_sidebar": "{_f_show_sidebar}",
+   "_f_font": "{_f_font}",
    "_h_font": "Carattere delle etichette (anteprima in P-Toucher → Impostazioni)",
    "_h_custom_url": "Solo per «Indirizzo personalizzato». Precompilato con l'indirizzo esterno di Home Assistant."
   }

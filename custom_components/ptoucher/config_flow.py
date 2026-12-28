@@ -29,6 +29,8 @@ from .const import (
 )
 from .printer import PrinterError, query_status
 
+SUBENTRY_PRINTER = "printer"
+
 _LOGGER = logging.getLogger(__name__)
 
 def _dev_entry_ids(dev) -> list:
@@ -224,7 +226,7 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             # Drucker am Webbrowser: kein Test von hier aus moeglich, gedruckt wird ueber die P-Toucher-Seite
             self._adapter = {"address": "", "hci": "", "path": ""}
             self._printer = {"address": "browser", "name": "P-Touch (Browser)", "path": ""}
-            return await self.async_step_settings()
+            return await self._printer_done()
         if user_input is not None:
             target = user_input.get("device") or ""
             host = (user_input.get("host") or "").strip()
@@ -484,7 +486,7 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_check(self, user_input=None):
         errors = {}
         if user_input is not None and user_input.get("skip"):
-            return await self.async_step_settings()
+            return await self._printer_done()
         try:
             st = await self.hass.async_add_executor_job(
                 query_status, self._printer["address"], self._adapter["address"]
@@ -499,7 +501,7 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             extra = (T["note"] + ", ".join(st["errors"])) if st["errors"] else ""
             self._status_text = T["ok"].format(w=st["width_mm"]) + extra
             if user_input is not None:
-                return await self.async_step_settings()
+                return await self._printer_done()
         return self.async_show_form(
             step_id="check",
             # "Trotzdem weiter" nur anbieten, wenn der Drucker nicht erreicht wurde
@@ -523,19 +525,24 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders=_steptext(_lg(self.hass, self._lang), "manual"),
         )
 
+    async def _printer_done(self):
+        """Drucker gefunden: in der Ersteinrichtung weiter zu den Einstellungen."""
+        return await self.async_step_settings()
+
+    def _printer_sub(self) -> dict:
+        return {"mac": self._printer["address"], "adapter": (self._adapter or {}).get("address", ""),
+                "name": self._printer["name"]}
+
     # 5) Meldungen, QR-Adresse, Felder
     async def async_step_settings(self, user_input=None):
         if user_input is not None:
+            sub = self._printer_sub()
             return self.async_create_entry(
-                title=self._printer["name"],
+                title="P-Toucher",
                 data={},
-                options={
-                    CONF_ADAPTER: self._adapter["address"],
-                    CONF_PRINTER_MAC: self._printer["address"],
-                    CONF_PRINTER_NAME: self._printer["name"],
-                    "language": self._lang,
-                    **user_input,
-                },
+                options={"language": self._lang, **user_input},
+                subentries=[{"data": sub, "subentry_type": SUBENTRY_PRINTER,
+                             "title": sub["name"], "unique_id": sub["mac"]}],
             )
         ph = _steptext(_lg(self.hass, self._lang), "settings")
         if (self._printer or {}).get("address") == "browser":
@@ -548,16 +555,45 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry):
         return PtouchOptionsFlow()
 
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(cls, config_entry):
+        return {SUBENTRY_PRINTER: PrinterSubentryFlow}
+
+
+class PrinterSubentryFlow(config_entries.ConfigSubentryFlow):
+    """Weiteren Drucker einrichten: dieselben Schritte wie bei der Ersteinrichtung."""
+
+    def __init__(self) -> None:
+        PtouchConfigFlow.__init__(self)
+
+    async def async_step_user(self, user_input=None):
+        self._lang = self._get_entry().options.get("language") or "auto"
+        return await self.async_step_source()
+
+    async def _printer_done(self):
+        sub = self._printer_sub()
+        entry = self._get_entry()
+        if any(s.unique_id == sub["mac"] for s in entry.subentries.values()):
+            return self.async_abort(reason="already_configured",
+                                    description_placeholders=_steptext(_lg(self.hass, self._lang), "_abort"))
+        return self.async_create_entry(title=sub["name"], data=sub, unique_id=sub["mac"])
+
+
+for _n, _f in list(PtouchConfigFlow.__dict__.items()):
+    # Suche, Kopplung und Pruefung des Druckers aus der Ersteinrichtung uebernehmen
+    if callable(_f) and _n not in ("__init__", "async_step_user", "async_step_settings", "_printer_done",
+                                   "async_get_options_flow", "async_get_supported_subentry_types") \
+            and not _n.startswith("__"):
+        setattr(PrinterSubentryFlow, _n, _f)
+
 
 class PtouchOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         cur = {**DEFAULTS, **self.config_entry.options}
         if user_input is not None:
             return self.async_create_entry(data={**cur, **user_input})
-        schema = _settings_schema(self.hass, cur, _lg(self.hass, cur.get("language"))).extend({
-            vol.Required(CONF_ADAPTER, default=cur[CONF_ADAPTER]): str,
-            vol.Required(CONF_PRINTER_MAC, default=cur[CONF_PRINTER_MAC]): str,
-        })
+        schema = _settings_schema(self.hass, cur, _lg(self.hass, cur.get("language")))
         lab = _LABELS.get(_lg(self.hass, cur.get("language")), _LABELS["en"])
         return self.async_show_form(step_id="init", data_schema=schema,
                                     description_placeholders={**lab.get("_common", {}), **lab.get("init", {})})

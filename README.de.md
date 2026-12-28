@@ -28,6 +28,17 @@ Unter **Einstellungen → Drucker an diesem Browser (USB)** kann ein P-Touch am 
 - Ist der Drucker nicht erreichbar oder wird die Seite geschlossen, wird der Auftrag nicht gedruckt. Dann erscheint ein Hinweis in der Seite und in den Benachrichtigungen von Home Assistant.
 - Beim P-Touch muss „Editor Lite“ aus sein. Unter Windows kann der Brother-Druckertreiber den Drucker belegen.
 
+## Mehrere Drucker
+Jeder Drucker wird einzeln eingerichtet: beim P-Toucher-Eintrag unter Einstellungen → Geräte & Dienste auf **Drucker hinzufügen** gehen und dieselben Schritte wie beim ersten Mal durchlaufen (Bluetooth, USB am Server, USB am Browser).
+
+- Der erste Drucker ist der Standarddrucker. Bei mehr als einem gibt es in den P-Toucher-Einstellungen das Feld **Standarddrucker**.
+- „Jetzt drucken“, Benachrichtigungen, das automatische Drucken neuer Geräte und Automationen ohne Angabe nutzen den Standarddrucker.
+- Im Druckdialog lässt sich unter „Alle Optionen“ ein anderer Drucker wählen. Die Warteschlange zeigt, an welchen Drucker ein Auftrag ging.
+- „Status prüfen“ prüft jeden Drucker; ein Drucker am Browser wird über den Browser geprüft.
+- Schrift, Ränder und Gerätelisten gelten für alle Drucker gemeinsam.
+- Wird der Standarddrucker entfernt, wird der nächste zum Standard.
+- Gibt es nur einen Drucker am Browser, fehlen auf der Geräteseite die Knöpfe „Status prüfen“ und „Letztes neues Gerät drucken“: Der Server kommt an den USB des Browsers nicht ran. Dafür die P-Toucher-Seite nutzen.
+
 ## Wichtig bei Bluetooth Classic
 Der Drucker braucht Bluetooth Classic. Der dafür gewählte Adapter steht danach nicht mehr für BLE
 (z. B. Bermuda, BLE-Sensoren) zur Verfügung. Die Einrichtung zeigt, wer welchen Adapter gerade nutzt.
@@ -42,6 +53,7 @@ Danach: Einstellungen → Geräte & Dienste → Integration hinzufügen → „P
 - `ptoucher.print_text` – bis zu drei Zeilen (`line1`–`line3`), optional `qr` und `copies`.
 - `ptoucher.print_cable` – Kabellabel: `text`, `diameter` (mm), `type` (`flag` = Fahne, `wrap` = Umwickeln).
 - `ptoucher.print_device` / `print_last` – Label für ein Gerät bzw. das zuletzt erkannte.
+- `print_text`, `print_cable` und `print_device` nehmen optional `printer` (Name des Druckers); leer = Standarddrucker.
 
 Beispiel: Knopf am Gefrierschrank druckt das heutige Datum:
 

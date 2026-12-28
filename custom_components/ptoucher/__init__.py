@@ -76,6 +76,25 @@ def _all_devices(reg) -> list:
     return items
 
 
+SUBENTRY_PRINTER = "printer"
+
+
+def printer_kind(mac: str) -> str:
+    """Art des Anschlusses: bt, usb (am Server), tcp (Netzwerk) oder browser."""
+    mac = str(mac or "")
+    if mac == "browser":
+        return "browser"
+    if mac.startswith("usb:"):
+        return "usb"
+    if mac.startswith("tcp:"):
+        return "tcp"
+    return "bt"
+
+
+def _is_bt_mac(mac: str) -> bool:
+    return bool(re.fullmatch(r"(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", str(mac or "")))
+
+
 class JobTaken(Exception):
     """Ein anderer Browser druckt den Auftrag schon."""
 
@@ -100,7 +119,9 @@ class LabelManager:
         self.queue: list[dict] = []
         self._job_no = 0
         self._wake = asyncio.Event()
-        self.printer_state: dict = {"ok": None, "text": "noch nicht geprueft", "at": 0}
+        self.states: dict[str, dict] = {}
+        self._subs = set(self.printer_ids())
+        self._known_printers = self.printers()
 
     # ---------- Hilfen ----------
     @property
@@ -316,13 +337,59 @@ class LabelManager:
     def notify(self) -> None:
         async_dispatcher_send(self.hass, SIGNAL_UPDATE)
 
+    # ---------- Drucker (je Drucker ein Untereintrag) ----------
+    def printers(self) -> list[dict]:
+        out = []
+        for sid, sub in self.entry.subentries.items():
+            if sub.subentry_type != SUBENTRY_PRINTER:
+                continue
+            d = sub.data
+            mac = str(d.get("mac") or "")
+            out.append({"id": sid, "name": sub.title or d.get("name") or "P-Touch", "mac": mac,
+                        "adapter": str(d.get("adapter") or ""), "kind": printer_kind(mac)})
+        return out
+
+    def printer_ids(self) -> list[str]:
+        return [p["id"] for p in self.printers()]
+
+    def printer(self, pid: str | None = None) -> dict | None:
+        """Drucker nach ID; ohne ID der Standarddrucker (sonst der erste)."""
+        ps = self.printers()
+        if not ps:
+            return None
+        if pid:
+            return next((p for p in ps if p["id"] == pid), None)
+        want = self.setting("default_printer")
+        return next((p for p in ps if p["id"] == want), ps[0])
+
+    def state(self, pid: str | None) -> dict:
+        return self.states.get(pid or "", {"ok": None, "text": "noch nicht geprueft", "at": 0})
+
+    def set_state(self, pid: str | None, st: dict) -> None:
+        if pid:
+            self.states[pid] = st
+
+    @property
+    def printer_state(self) -> dict:
+        """Status des Standarddruckers (fuer die Kopfzeile)."""
+        p = self.printer()
+        return self.state(p["id"] if p else None)
+
     @property
     def browser_mode(self) -> bool:
-        """Drucker haengt am Webbrowser (per USB), nicht am Home-Assistant-Server."""
-        return self.opts.get(CONF_PRINTER_MAC) == "browser"
+        """Standarddrucker haengt am Webbrowser (per USB)."""
+        p = self.printer()
+        return bool(p and p["kind"] == "browser")
 
-    def _via(self, via: str | None) -> str:
-        return "browser" if self.browser_mode else (via or "")
+    def _resolve(self, printer: str | None, via: str | None) -> tuple[str, str]:
+        """Drucker-ID und Weg eines neuen Auftrags."""
+        p = self.printer(printer) if printer else self.printer()
+        if p is None and printer:
+            p = self.printer()
+        pid = p["id"] if p else ""
+        if p and p["kind"] == "browser":
+            return pid, "browser"
+        return pid, (via or "")
 
     def field_order(self) -> list[str]:
         base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA]
@@ -356,7 +423,7 @@ class LabelManager:
 
     def enqueue(self, device_id: str, fields: list[str] | None = None,
                 texts: dict | None = None, opts: dict | None = None,
-                copies: int | None = None, via: str = "") -> dict | None:
+                copies: int | None = None, via: str = "", printer: str | None = None) -> dict | None:
         fields = fields or self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS]
         res = self.lines_for(device_id, fields, texts)
         if res is None:
@@ -380,8 +447,8 @@ class LabelManager:
             "tries": 0,
             "copies": max(1, min(10, int(copies or self.setting(CONF_COPIES) or 1))),
             "opts": clean_job_opts(opts),
-            "via": self._via(via),
         }
+        job["printer"], job["via"] = self._resolve(printer, via)
         self.queue.append(job)
         self._wake.set()
         self.notify()
@@ -402,7 +469,7 @@ class LabelManager:
         return job
 
     def enqueue_custom(self, lines: list[str], qr: str | None, cable: dict | None = None,
-                       copies: int | None = None, via: str = "") -> dict | None:
+                       copies: int | None = None, via: str = "", printer: str | None = None) -> dict | None:
         """Eigenes Label: bis zu drei freie Zeilen, optional QR-Code mit eigenem Inhalt.
         Mit cable={"text", "diameter", "kind"} wird ein Kabellabel gedruckt."""
         lg = msgs.lang_of(self.hass, self.setting("language"))
@@ -426,8 +493,8 @@ class LabelManager:
             "lines": lines, "url": qr, "cable": cable,
             "status": "wartet", "error": "", "created": time.time(), "tries": 0,
             "copies": max(1, int(copies or self.setting(CONF_COPIES) or 1)),
-            "via": self._via(via),
         }
+        job["printer"], job["via"] = self._resolve(printer, via)
         self.queue.append(job)
         self._wake.set()
         self.notify()
@@ -451,8 +518,12 @@ class LabelManager:
         self._job_no += 1
         job = {**old, "id": self._job_no, "status": "wartet", "error": "",
                "created": time.time(), "tries": 0}
-        if via is not None or self.browser_mode:
-            job["via"] = self._via(via)
+        p = self.printer(job.get("printer")) or self.printer()
+        if p and p["kind"] == "browser":
+            job["via"] = "browser"
+        elif via is not None:
+            job["via"] = via
+        job["printer"] = p["id"] if p else ""
         job.pop("done", None)
         self.queue.append(job)
         self._wake.set()
@@ -489,13 +560,20 @@ class LabelManager:
             job["status"] = "druckt"
             job["tries"] += 1
             self.notify()
+            prn = self.printer(job.get("printer")) or self.printer()
+            if prn is None:
+                job["status"] = "Fehler"
+                job["error"] = "kein Drucker eingerichtet"
+                self.notify()
+                continue
+            job["printer"] = prn["id"]
             try:
                 async with self._lock:
                     for _ in range(job.get("copies", 1)):
                         await self.hass.async_add_executor_job(
                             print_label,
-                            self.opts[CONF_PRINTER_MAC],
-                            self.opts.get(CONF_ADAPTER) or "",
+                            prn["mac"],
+                            prn["adapter"],
                             job["lines"],
                             job["url"],
                             {**self.print_settings(), **(job.get("opts") or {})},
@@ -504,7 +582,7 @@ class LabelManager:
             except (PrinterError, OSError) as err:
                 job["status"] = "Fehler"
                 job["error"] = str(err)
-                self.printer_state = {"ok": False, "text": str(err), "at": time.time()}
+                self.set_state(prn["id"], {**self.state(prn["id"]), "ok": False, "text": str(err), "at": time.time()})
                 _LOGGER.warning("Druckauftrag %s: %s", job["id"], err)
                 self.notify()
                 if any(t in str(err) for t in printer.TAPE_ERRORS):
@@ -524,7 +602,7 @@ class LabelManager:
         job["status"] = "fertig"
         job["done"] = time.time()
         self.notify()
-        self.printer_state = {"ok": True, "text": "zuletzt erfolgreich gedruckt", "at": time.time()}
+        self.set_state(job.get("printer"), {**self.state(job.get("printer")), "ok": True, "text": "zuletzt erfolgreich gedruckt", "at": time.time()})
         if job["device_id"]:
             meta = self.devices.setdefault(
                 job["device_id"], {"added": time.time(), "printed": False, "hidden": False}
@@ -579,7 +657,7 @@ class LabelManager:
                 error = str(err)
         job["status"] = "Fehler"
         job["error"] = error or "Druckfehler"
-        self.printer_state = {"ok": False, "text": job["error"], "at": time.time()}
+        self.set_state(job.get("printer"), {**self.state(job.get("printer")), "ok": False, "text": job["error"], "at": time.time()})
         self.notify()
         await self._save()
         if any(t in job["error"] for t in printer.TAPE_ERRORS):
@@ -639,31 +717,31 @@ class LabelManager:
                         title=title, notification_id="ptouch_tape")
 
     async def check_printer(self) -> dict:
-        if self.browser_mode:
-            # Home Assistant selbst kommt an den Drucker am Browser nicht heran: Status unbekannt,
-            # geprueft wird ueber "Status pruefen" auf der P-Toucher-Seite im Browser.
-            self.printer_state = {"ok": None, "text": "Drucker am Webbrowser – Status nur über „Status prüfen“ auf der P-Toucher-Seite", "at": time.time()}
-            self.notify()
-            return self.printer_state
-        if any(j["status"] == "druckt" for j in self.queue):
-            return self.printer_state
+        """Alle Drucker am Home-Assistant-Server pruefen; die am Browser prueft der Browser."""
+        for p in self.printers():
+            await self._check_one(p)
+        self.notify()
+        return self.printer_state
+
+    async def _check_one(self, p: dict) -> None:
+        if p["kind"] == "browser":
+            self.set_state(p["id"], {**self.state(p["id"]), "ok": None, "at": time.time(),
+                                     "text": "Drucker am Webbrowser – Status nur über „Status prüfen“ auf der P-Toucher-Seite"})
+            return
+        if any(j["status"] == "druckt" and j.get("printer") == p["id"] for j in self.queue):
+            return
         try:
             async with self._lock:
-                st = await self.hass.async_add_executor_job(
-                    query_status, self.opts[CONF_PRINTER_MAC], self.opts.get(CONF_ADAPTER) or ""
-                )
+                st = await self.hass.async_add_executor_job(query_status, p["mac"], p["adapter"])
         except (PrinterError, OSError) as err:
-            self.printer_state = {"ok": False, "text": str(err), "at": time.time()}
+            self.set_state(p["id"], {"ok": False, "text": str(err), "at": time.time()})
         else:
             txt = f'erreichbar, {st["width_mm"]} mm Band, Modellcode {st["model_code"]:#04x}'
             if st["errors"]:
                 txt += " – " + ", ".join(st["errors"])
-            self.printer_state = {"ok": not st["errors"], "text": txt, "at": time.time()}
-            self.printer_state["width_mm"] = st["width_mm"]
+            self.set_state(p["id"], {"ok": not st["errors"], "text": txt, "at": time.time(), "width_mm": st["width_mm"]})
             if not st["errors"]:
                 self._wake.set()
-        self.notify()
-        return self.printer_state
 
     async def print_device(self, device_id: str) -> str | None:
         return None if self.enqueue(device_id) else "Geraet nicht gefunden"
@@ -746,10 +824,12 @@ class LabelManager:
             "queue": [{k: v for k, v in j.items() if k != "url"}
                       | {"qr": bool(j["url"]), "qr_text": "" if j["device_id"] else (j["url"] or "")}
                       for j in self.queue],
-            "printer": {**self.printer_state, "name": self.opts.get(CONF_PRINTER_NAME) or "P-Touch"},
+            "printer": {**self.printer_state, "name": (self.printer() or {}).get("name") or "P-Touch"},
+            "printers": [{**p, **self.state(p["id"]), "id": p["id"], "name": p["name"]} for p in self.printers()],
+            "default_printer": (self.printer() or {}).get("id", ""),
             "default_fields": self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS],
             "language": self.setting("language") or "auto",
-            "browser_printer": self.browser_mode,
+            "browser_printer": any(p["kind"] == "browser" for p in self.printers()),
             "field_order": self.field_order(),
         }
 
@@ -784,14 +864,15 @@ def ws_search(hass, connection, msg):
     vol.Optional("opts"): dict,
     vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=10)),
     vol.Optional("via", default=""): vol.In(["", "browser"]),
+    vol.Optional("printer", default=""): str,
 })
 @callback
 def ws_print(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
         job = mgr.enqueue(msg["device_id"], msg.get("fields"), msg.get("texts"),
-                          msg.get("opts"), msg.get("copies"), msg["via"])
+                          msg.get("opts"), msg.get("copies"), msg["via"], msg["printer"] or None)
         if job:
-            connection.send_result(msg["id"], {"job": job["id"]})
+            connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
         else:
             connection.send_error(msg["id"], "nothing", "Nichts zu drucken")
 
@@ -802,13 +883,15 @@ def ws_print(hass, connection, msg):
     vol.Optional("qr", default=""): str,
     vol.Optional("cable"): dict,
     vol.Optional("via", default=""): vol.In(["", "browser"]),
+    vol.Optional("printer", default=""): str,
 })
 @callback
 def ws_print_custom(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
-        job = mgr.enqueue_custom(msg["lines"], msg["qr"], msg.get("cable"), via=msg["via"])
+        job = mgr.enqueue_custom(msg["lines"], msg["qr"], msg.get("cable"), via=msg["via"],
+                                 printer=msg["printer"] or None)
         if job:
-            connection.send_result(msg["id"], {"job": job["id"]})
+            connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
         else:
             connection.send_error(msg["id"], "nothing", "Nichts zu drucken")
 
@@ -850,6 +933,7 @@ def ws_job(hass, connection, msg):
 
 @websocket_api.websocket_command({
     vol.Required("type"): "ptoucher/browser_status",
+    vol.Optional("printer", default=""): str,
     vol.Optional("status", default=""): str,
     vol.Optional("error", default=""): str,
 })
@@ -859,17 +943,20 @@ def ws_browser_status(hass, connection, msg):
     import base64
     if mgr := _need(hass, connection, msg):
         if msg["error"]:
-            mgr.printer_state = {"ok": False, "text": msg["error"][:200], "at": time.time()}
+            st = {"ok": False, "text": msg["error"][:200], "at": time.time()}
         else:
             try:
-                st = base64.b64decode(msg["status"])
-                errs = [t for b, t in printer.ERR1.items() if st[8] & b] + [t for b, t in printer.ERR2.items() if st[9] & b]
-                txt = f"am Browser erreichbar, {st[10]} mm Band" + (" – " + ", ".join(errs) if errs else "")
-                mgr.printer_state = {"ok": not errs, "text": txt, "at": time.time(), "width_mm": st[10]}
+                raw = base64.b64decode(msg["status"])
+                errs = [t for b, t in printer.ERR1.items() if raw[8] & b] + [t for b, t in printer.ERR2.items() if raw[9] & b]
+                txt = f"am Browser erreichbar, {raw[10]} mm Band" + (" – " + ", ".join(errs) if errs else "")
+                st = {"ok": not errs, "text": txt, "at": time.time(), "width_mm": raw[10]}
             except (ValueError, IndexError):
-                mgr.printer_state = {"ok": False, "text": "keine gueltige Statusmeldung", "at": time.time()}
+                st = {"ok": False, "text": "keine gueltige Statusmeldung", "at": time.time()}
+        targets = [msg["printer"]] if msg["printer"] else [p["id"] for p in mgr.printers() if p["kind"] == "browser"]
+        for pid in targets:
+            mgr.set_state(pid, st)
         mgr.notify()
-        connection.send_result(msg["id"], {"printer": mgr.printer_state})
+        connection.send_result(msg["id"], {"printer": st})
 
 
 @websocket_api.websocket_command({
@@ -977,7 +1064,7 @@ def clean_job_opts(raw: dict | None) -> dict:
 SETTING_KEYS = {
     "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
     "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str,
-    "default_fields": list, "field_order": list, "language": str, "url_mode": str, "custom_url": str,
+    "default_fields": list, "field_order": list, "default_printer": str, "language": str, "url_mode": str, "custom_url": str,
 }
 
 
@@ -986,7 +1073,9 @@ SETTING_KEYS = {
 def ws_settings(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
         connection.send_result(msg["id"], {
-            "settings": {k: mgr.setting(k) for k in SETTING_KEYS},
+            "settings": {**{k: mgr.setting(k) for k in SETTING_KEYS},
+                         "default_printer": (mgr.printer() or {}).get("id", "")},
+            "printers": [{"id": p["id"], "name": p["name"], "kind": p["kind"]} for p in mgr.printers()],
             "urls": _urls(hass),
             "fonts": [
                 {"id": fid, "label": label, "url": f"{FONTS_URL}/{fname}" if fname else ""}
@@ -1026,6 +1115,9 @@ async def ws_set(hass, connection, msg):
             elif key == "language":
                 if value != "auto" and value not in LANGUAGES:
                     raise ValueError("unbekannte Sprache")
+            elif key == "default_printer":
+                if value not in mgr.printer_ids():
+                    raise ValueError("unbekannter Drucker")
             elif key == "field_order":
                 base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA]
                 value = [f for f in value if f in base]
@@ -1118,33 +1210,63 @@ async def _setup_panel(hass: HomeAssistant, show: bool) -> None:
 
 
 # ---------- Setup ----------
+def _migrate_printer(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Fruehere Fassung: Drucker stand in den Optionen. Einmalig als Untereintrag anlegen."""
+    if any(s.subentry_type == SUBENTRY_PRINTER for s in entry.subentries.values()):
+        return
+    mac = str(entry.options.get(CONF_PRINTER_MAC) or "")
+    if not mac:
+        return
+    from types import MappingProxyType
+    from homeassistant.config_entries import ConfigSubentry
+    name = entry.options.get(CONF_PRINTER_NAME) or entry.title or "P-Touch"
+    hass.config_entries.async_add_subentry(entry, ConfigSubentry(
+        data=MappingProxyType({"mac": mac, "adapter": str(entry.options.get(CONF_ADAPTER) or ""), "name": name}),
+        subentry_type=SUBENTRY_PRINTER, title=name, unique_id=mac,
+    ))
+    if entry.title != "P-Toucher":
+        hass.config_entries.async_update_entry(entry, title="P-Toucher")
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    _migrate_printer(hass, entry)
     mgr = LabelManager(hass, entry)
     await mgr.async_start()
     entry.runtime_data = mgr
     hass.data[DOMAIN] = mgr
 
+    def _pid(call: ServiceCall) -> str | None:
+        """Drucker aus der Aktion: ID oder Name; leer = Standarddrucker."""
+        want = str(call.data.get("printer") or "").strip()
+        if not want:
+            return None
+        for p in mgr.printers():
+            if want in (p["id"], p["name"]):
+                return p["id"]
+        raise vol.Invalid(f"Drucker nicht gefunden: {want}")
+
     async def _svc_print_device(call: ServiceCall) -> None:
-        mgr.enqueue(call.data["device_id"], call.data.get("fields"))
+        mgr.enqueue(call.data["device_id"], call.data.get("fields"), printer=_pid(call))
 
     async def _svc_print_last(call: ServiceCall) -> None:
         await mgr.print_last()
 
     hass.services.async_register(
         DOMAIN, "print_device", _svc_print_device,
-        schema=vol.Schema({vol.Required("device_id"): str, vol.Optional("fields"): [str]}),
+        schema=vol.Schema({vol.Required("device_id"): str, vol.Optional("fields"): [str],
+                           vol.Optional("printer"): cv.string}),
     )
     hass.services.async_register(DOMAIN, "print_last", _svc_print_last)
 
     async def _svc_print_text(call: ServiceCall) -> None:
         d = call.data
         mgr.enqueue_custom([d.get("line1", ""), d.get("line2", ""), d.get("line3", "")],
-                           d.get("qr", ""), copies=d.get("copies"))
+                           d.get("qr", ""), copies=d.get("copies"), printer=_pid(call))
 
     async def _svc_print_cable(call: ServiceCall) -> None:
         d = call.data
         mgr.enqueue_custom([], None, {"text": d["text"], "diameter": d.get("diameter", 6),
-                                      "kind": d.get("type", "flag")}, copies=d.get("copies"))
+                                      "kind": d.get("type", "flag")}, copies=d.get("copies"), printer=_pid(call))
 
     hass.services.async_register(
         DOMAIN, "print_text", _svc_print_text,
@@ -1152,6 +1274,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             vol.Optional("line1", default=""): cv.string, vol.Optional("line2", default=""): cv.string,
             vol.Optional("line3", default=""): cv.string, vol.Optional("qr", default=""): cv.string,
             vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
+            vol.Optional("printer"): cv.string,
         }),
     )
     hass.services.async_register(
@@ -1161,6 +1284,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             vol.Optional("diameter", default=6): vol.All(vol.Coerce(float), vol.Range(min=1, max=60)),
             vol.Optional("type", default="flag"): vol.In(["flag", "wrap"]),
             vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
+            vol.Optional("printer"): cv.string,
         }),
     )
 
@@ -1170,8 +1294,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
+def _pairing_issue(hass: HomeAssistant, mac: str, adapter: str) -> None:
+    from homeassistant.helpers import issue_registry as ir
+    ir.async_create_issue(
+        hass, DOMAIN, f"remove_pairing_{mac.replace(':', '').lower()}",
+        is_fixable=True, is_persistent=False, severity=ir.IssueSeverity.WARNING,
+        translation_key="remove_pairing", translation_placeholders={"mac": mac},
+        data={"mac": mac, "adapter": adapter},
+    )
+
+
 async def _update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
     mgr = entry.runtime_data
+    subs = {sid for sid, s in entry.subentries.items() if s.subentry_type == SUBENTRY_PRINTER}
+    if subs != mgr._subs:
+        # Drucker hinzugefuegt oder entfernt: bei entferntem Bluetooth-Drucker die Kopplung anbieten
+        for p in mgr._known_printers:
+            if p["id"] not in subs and p["kind"] == "bt" and _is_bt_mac(p["mac"]) \
+                    and not any(o["mac"] == p["mac"] for o in mgr.printers()):
+                _pairing_issue(hass, p["mac"], p["adapter"])
+        await hass.config_entries.async_reload(entry.entry_id)
+        return
     new = {**DEFAULTS, **entry.options}
     changed = {k for k in new if new.get(k) != mgr.opts.get(k)}
     if changed and not changed <= LIVE_KEYS:
@@ -1186,17 +1329,18 @@ async def _update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Nach dem Loeschen: bei Bluetooth anbieten, die Kopplung mit dem Drucker zu entfernen."""
-    from homeassistant.helpers import issue_registry as ir
+    """Nach dem Loeschen: bei Bluetooth-Druckern anbieten, die Kopplung zu entfernen."""
+    seen = set()
+    for sub in entry.subentries.values():
+        if sub.subentry_type != SUBENTRY_PRINTER:
+            continue
+        mac = str(sub.data.get("mac") or "")
+        if _is_bt_mac(mac) and mac not in seen:
+            seen.add(mac)
+            _pairing_issue(hass, mac, str(sub.data.get("adapter") or ""))
     mac = str(entry.options.get(CONF_PRINTER_MAC) or "")
-    if not re.fullmatch(r"(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", mac):
-        return
-    ir.async_create_issue(
-        hass, DOMAIN, f"remove_pairing_{mac.replace(':', '').lower()}",
-        is_fixable=True, is_persistent=False, severity=ir.IssueSeverity.WARNING,
-        translation_key="remove_pairing", translation_placeholders={"mac": mac},
-        data={"mac": mac, "adapter": str(entry.options.get(CONF_ADAPTER) or "")},
-    )
+    if _is_bt_mac(mac) and mac not in seen:
+        _pairing_issue(hass, mac, str(entry.options.get(CONF_ADAPTER) or ""))
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

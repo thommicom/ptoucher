@@ -15,6 +15,14 @@ async def async_setup_entry(hass, entry, async_add_entities):
     reg = er.async_get(hass)
     if old := reg.async_get_entity_id("button", DOMAIN, f"{entry.entry_id}_test"):
         reg.async_remove(old)
+    ps = entry.runtime_data.printers()
+    if ps and all(p["kind"] == "browser" for p in ps):
+        # Nur Drucker am Webbrowser: der Server kommt an den USB des Browsers nicht ran,
+        # also keine Knoepfe auf der Geraeteseite (geht auf der P-Toucher-Seite)
+        for key in ("print_last", "check"):
+            if old := reg.async_get_entity_id("button", DOMAIN, f"{entry.entry_id}_{key}"):
+                reg.async_remove(old)
+        return
     async_add_entities([LastDeviceButton(entry), CheckButton(entry)])
 
 
