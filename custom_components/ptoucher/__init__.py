@@ -387,7 +387,8 @@ class LabelManager:
         taken = [s.title for k, s in self.entry.subentries.items() if k != pid]
         want = printer_title(product, sub.data.get("mac"), taken)
         self.hass.config_entries.async_update_subentry(self.entry, sub, title=want, data={**sub.data, "name": want})
-        dev = dr.async_get(self.hass).async_get_device(identifiers={(DOMAIN, f"{self.entry.entry_id}_{pid}")})
+        dev = dr.async_get(self.hass).async_get_device_by_identifier(
+            (DOMAIN, f"{self.entry.entry_id}_{pid}"), self.entry.entry_id)
         if dev:
             dr.async_get(self.hass).async_update_device(dev.id, name=want)
 
