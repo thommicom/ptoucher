@@ -4,10 +4,29 @@
 
 **Damit ist Schluss.** Sobald ein neues Gerät in Home Assistant auftaucht, fragt dich P-Toucher kurz aufs Handy: *„Label drucken?“* Ein Tipp, und dein Brother P-Touch spuckt ein sauberes Label aus – mit Name, Bereich und auf Wunsch einem QR-Code, der direkt zur Geräteseite in Home Assistant führt. Kein Abtippen, kein Zettelchaos, kein Rätselraten mehr.
 
-Druckt Labels für neue Geräte in Home Assistant auf einem Brother P-Touch über Bluetooth Classic.
+Druckt Labels für neue Geräte in Home Assistant auf einem Brother P-Touch – über Bluetooth Classic oder USB.
 Nicht mit Brother verbunden. Alle Angaben ohne Gewähr, Nutzung auf eigenes Risiko.
 
-## Wichtig: Bluetooth Classic
+## Anschlusswege
+| Weg | Stand | Einrichtung |
+|---|---|---|
+| **Bluetooth Classic** am Home-Assistant-Server | getestet (PT-P710BT) | „Bluetooth-Drucker suchen“ |
+| **USB** am Home-Assistant-Server (der Rechner, auf dem Home Assistant läuft) | getestet (PT-P710BT über `/dev/usb/lp0`) | „Auf gut Glück“ → „USB lp0“ |
+| **USB am Browser** (der Rechner, auf dem die P-Toucher-Seite offen ist) | ungetestet | Einstellungen → „Drucker an diesem Browser (USB)“ |
+| **WLAN/Netzwerk** (Port 9100) | ungetestet | „Auf gut Glück“ → Adresse eintragen |
+
+USB und WLAN belegen keinen Bluetooth-Adapter, BLE bleibt also frei.
+
+### USB am Browser (ungetestet)
+Unter **Einstellungen → Drucker an diesem Browser (USB)** kann ein P-Touch am USB-Kabel des Rechners genutzt werden, auf dem die P-Toucher-Seite offen ist. Der Browser druckt dann direkt über WebUSB.
+
+- Nur Chrome oder Edge, und nur über HTTPS.
+- Einmal „Drucker auswählen …“ drücken. Der Browser merkt sich die Freigabe für diese Seite.
+- Gedruckt wird nur, solange die P-Toucher-Seite offen ist. Automationen und das automatische Drucken neuer Geräte nutzen weiter den Drucker in Home Assistant.
+- Ist der Drucker nicht erreichbar oder wird die Seite geschlossen, wird der Auftrag nicht gedruckt. Dann erscheint ein Hinweis in der Seite und in den Benachrichtigungen von Home Assistant.
+- Beim P-Touch muss „Editor Lite“ aus sein. Unter Windows kann der Brother-Druckertreiber den Drucker belegen.
+
+## Wichtig bei Bluetooth Classic
 Der Drucker braucht Bluetooth Classic. Der dafür gewählte Adapter steht danach nicht mehr für BLE
 (z. B. Bermuda, BLE-Sensoren) zur Verfügung. Die Einrichtung zeigt, wer welchen Adapter gerade nutzt.
 
@@ -35,7 +54,7 @@ Ist das Band leer, fehlt die Kassette oder ist sie falsch eingelegt, kommt eine 
 
 ## Sprachen
 Deutsch, Englisch, Französisch, Spanisch, Italienisch. Standard: Systemsprache von Home Assistant,
-umstellbar bei der Einrichtung, in der Seitenleiste unter P-Touch → Einstellungen und auf der Geräteseite.
+umstellbar bei der Einrichtung, in der Seitenleiste unter P-Toucher → Einstellungen und auf der Geräteseite.
 
 ## Aufbau (für Forks)
 | Datei | Zuständig für |
@@ -74,9 +93,9 @@ Die Integration spricht derzeit den Brother-Rasterbefehlssatz für P-touch (`ESC
 
 **Aufwand:** Modelltabelle im Treiber (Pins, dpi, Bandbreiten, Flags), sonst gleicher Code. Das Modell lässt sich am Bluetooth-Namen erkennen (z. B. „PT-P710BT…“).
 
-### Stufe 3 – USB-Anschluss am Home-Assistant-Rechner
+### Stufe 3 – USB-Anschluss am Home-Assistant-Server
 
-Mit einem USB-Weg (Pyusb oder Druckerklasse `/dev/usb/lp*`) und derselben Modelltabelle kämen alle USB-P-touch-Geräte dazu, die ptouch-print kennt:
+Der USB-Weg über die Druckerklasse `/dev/usb/lp*` ist eingebaut und mit dem PT-P710BT getestet. Mit derselben Modelltabelle kämen alle USB-P-touch-Geräte dazu, die ptouch-print kennt:
 
 | Modelle | Kopf | Hinweise |
 |---|---|---|
@@ -87,7 +106,7 @@ Mit einem USB-Weg (Pyusb oder Druckerklasse `/dev/usb/lp*`) und derselben Modell
 | PT-9200DX | 384 / 360 dpi | eigene Pin-Tabelle |
 | PT-P900, PT-P900W, PT-P950NW, PT-P910BT | 560 / 360 dpi | wie Stufe 2 (P910BT) |
 
-**Aufwand:** zweiter Transport neben Bluetooth. Außerdem muss das USB-Gerät an Home Assistant durchgereicht werden (bei HA OS meist automatisch, bei VM/Docker per Durchreichung). Vorlage für Flags und Tabelle: ptouch-print (C) bzw. dessen Rust-Port ptouch-rs.
+**Aufwand:** nur noch die Modelltabelle. Das USB-Gerät muss an Home Assistant durchgereicht werden (bei HA OS automatisch, bei VM/Docker per Durchreichung). Vorlage für Flags und Tabelle: ptouch-print (C) bzw. dessen Rust-Port ptouch-rs.
 
 ### Stufe 4 – WLAN/Netzwerk (Port 9100)
 
@@ -122,15 +141,6 @@ Mit einem USB-Weg (Pyusb oder Druckerklasse `/dev/usb/lp*`) und derselben Modell
 - ptouch (Python), Gerätemodell P710BT/P900 – https://ptouch.readthedocs.io/en/latest/adding_devices.html
 - PT-P300BT über RFCOMM – https://gist.github.com/stecman/ee1fd9a8b1b6f0fdd170ee87ba2ddafd , https://gist.github.com/vsigler/98eafaf8cdf2374669e590328164f5fc
 - Dymo LabelManager (labelle/thermal-label) – https://thermal-label.github.io/labelmanager/hardware.html
-
-## Drucker am Browser (USB, ungetestet)
-Unter **Einstellungen → Drucker an diesem Browser (USB)** kann ein P-Touch am USB-Kabel des Rechners genutzt werden, auf dem die P-Toucher-Seite offen ist. Der Browser druckt dann direkt über WebUSB.
-
-- Nur Chrome oder Edge, und nur über HTTPS.
-- Einmal „Drucker auswählen …“ drücken. Der Browser merkt sich die Freigabe für diese Seite.
-- Gedruckt wird nur, solange die P-Toucher-Seite offen ist. Automationen und das automatische Drucken neuer Geräte nutzen weiter den Drucker in Home Assistant.
-- Ist der Drucker nicht erreichbar oder wird die Seite geschlossen, wird der Auftrag nicht gedruckt. Dann erscheint ein Hinweis in der Seite und in den Benachrichtigungen von Home Assistant.
-- Beim P-Touch muss „Editor Lite“ aus sein. Unter Windows kann der Brother-Druckertreiber den Drucker belegen.
 
 ## Autor und Lizenz
 
