@@ -40,27 +40,27 @@ def _dev_entry_ids(dev) -> list:
 
 
 TXT = {
-    "de": {"br_hint": "Wichtig: Drucker am Webbrowser – nach der Einrichtung die P-Toucher-Seite in Chrome oder Edge öffnen, Einstellungen → „Drucker auswählen …“. Alternativ fragt der Browser beim ersten Druck danach.", "browser_opt": "USB am Webbrowser – Drucker hängt am Rechner, auf dem die P-Toucher-Seite offen ist (nur Chrome/Edge über HTTPS)", "paired": "schon gekoppelt", "unpaired": "noch nicht gekoppelt", "rescan": "Nicht dabei – erneut suchen", "m_tested": "getestet", "m_likely": "wahrscheinlich kompatibel", "m_untested": "ungetestet", "m_unknown": "unbekanntes Modell, ohne Gewähr","name": "Gerätename", "entity": "Entitäts-ID", "area": "Bereich", "qr": "QR-Code",
+    "de": {"unsuit": "nicht geeignet, kein P-Touch", "br_hint": "Wichtig: Drucker am Webbrowser – nach der Einrichtung die P-Toucher-Seite in Chrome oder Edge öffnen, Einstellungen → „Drucker auswählen …“. Alternativ fragt der Browser beim ersten Druck danach.", "browser_opt": "USB am Webbrowser – Drucker hängt am Rechner, auf dem die P-Toucher-Seite offen ist (nur Chrome/Edge über HTTPS)", "paired": "schon gekoppelt", "unpaired": "noch nicht gekoppelt", "rescan": "Nicht dabei – erneut suchen", "m_tested": "getestet", "m_likely": "wahrscheinlich kompatibel", "m_untested": "ungetestet", "m_unknown": "unbekanntes Modell, ohne Gewähr","name": "Gerätename", "entity": "Entitäts-ID", "area": "Bereich", "qr": "QR-Code",
            "adapter": "Bluetooth-Adapter", "ble": "BLE", "free": "BLE aus – sicher nutzbar, ohne Nebenwirkungen (empfohlen)", "ble_none": "BLE an, derzeit nichts empfangen – nutzbar, BLE wird dort aber abgeschaltet", "ble_rx": "BLE an, empfängt gerade {n} Geräte{via} – wird für anderes verwendet, nicht empfohlen", "via": " (z. B. für {who})", "notrec": "nicht empfohlen", "inuse": "in Benutzung",
            "hint": "Mehrere Adapter machen BLE – auf einen davon kannst du ruhig verzichten.",
            "used": "Wird gerade für BLE genutzt", "off": " – wird dort abgeschaltet.", "unused": "Wird gerade nicht für BLE genutzt.",
            "ok": "Gekoppelt und erreichbar, {w} mm Band erkannt.", "note": " Hinweis: "},
-    "en": {"br_hint": "Important: printer on the web browser – after setup, open the P-Toucher page in Chrome or Edge, Settings → “Choose printer …”. Alternatively the browser asks for it on the first print.", "browser_opt": "USB on the web browser – printer plugged into the computer that has the P-Toucher page open (Chrome/Edge over HTTPS only)", "paired": "already paired", "unpaired": "not paired yet", "rescan": "Not listed – search again", "m_tested": "tested", "m_likely": "likely compatible", "m_untested": "untested", "m_unknown": "unknown model, no guarantee","name": "Device name", "entity": "Entity ID", "area": "Area", "qr": "QR code",
+    "en": {"unsuit": "not suitable, not a P-Touch", "br_hint": "Important: printer on the web browser – after setup, open the P-Toucher page in Chrome or Edge, Settings → “Choose printer …”. Alternatively the browser asks for it on the first print.", "browser_opt": "USB on the web browser – printer plugged into the computer that has the P-Toucher page open (Chrome/Edge over HTTPS only)", "paired": "already paired", "unpaired": "not paired yet", "rescan": "Not listed – search again", "m_tested": "tested", "m_likely": "likely compatible", "m_untested": "untested", "m_unknown": "unknown model, no guarantee","name": "Device name", "entity": "Entity ID", "area": "Area", "qr": "QR code",
            "adapter": "Bluetooth adapter", "ble": "BLE", "free": "BLE off – safe to use, no side effects (recommended)", "ble_none": "BLE on, nothing received right now – usable, but BLE will be switched off there", "ble_rx": "BLE on, currently receiving {n} devices{via} – used for something else, not recommended", "via": " (e.g. for {who})", "notrec": "not recommended", "inuse": "in use",
            "hint": "Several adapters do BLE – you can safely spare one of them.",
            "used": "Currently used for BLE", "off": " – will be switched off there.", "unused": "Not used for BLE right now.",
            "ok": "Paired and reachable, {w} mm tape detected.", "note": " Note: "},
-    "fr": {"br_hint": "Important : imprimante sur le navigateur web – après la configuration, ouvrez la page P-Toucher dans Chrome ou Edge, Paramètres → « Choisir l'imprimante … ». Sinon, le navigateur la demande à la première impression.", "browser_opt": "USB sur le navigateur web – imprimante branchée sur l'ordinateur où la page P-Toucher est ouverte (Chrome/Edge en HTTPS uniquement)", "paired": "déjà appairée", "unpaired": "pas encore appairée", "rescan": "Absente – rechercher à nouveau", "m_tested": "testée", "m_likely": "probablement compatible", "m_untested": "non testée", "m_unknown": "modèle inconnu, sans garantie","name": "Nom de l'appareil", "entity": "ID d'entité", "area": "Pièce", "qr": "Code QR",
+    "fr": {"unsuit": "inadaptée, pas une P-Touch", "br_hint": "Important : imprimante sur le navigateur web – après la configuration, ouvrez la page P-Toucher dans Chrome ou Edge, Paramètres → « Choisir l'imprimante … ». Sinon, le navigateur la demande à la première impression.", "browser_opt": "USB sur le navigateur web – imprimante branchée sur l'ordinateur où la page P-Toucher est ouverte (Chrome/Edge en HTTPS uniquement)", "paired": "déjà appairée", "unpaired": "pas encore appairée", "rescan": "Absente – rechercher à nouveau", "m_tested": "testée", "m_likely": "probablement compatible", "m_untested": "non testée", "m_unknown": "modèle inconnu, sans garantie","name": "Nom de l'appareil", "entity": "ID d'entité", "area": "Pièce", "qr": "Code QR",
            "adapter": "Adaptateur Bluetooth", "ble": "BLE", "free": "BLE inactif – utilisable sans risque, sans effet secondaire (recommandé)", "ble_none": "BLE actif, rien reçu pour l'instant – utilisable, mais le BLE y sera désactivé", "ble_rx": "BLE actif, reçoit actuellement {n} appareils{via} – utilisé pour autre chose, déconseillé", "via": " (p. ex. pour {who})", "notrec": "déconseillé", "inuse": "utilisé",
            "hint": "Plusieurs adaptateurs font du BLE – vous pouvez sans problème vous passer de l'un d'eux.",
            "used": "Utilisé actuellement pour le BLE", "off": " – y sera désactivé.", "unused": "Pas utilisé pour le BLE en ce moment.",
            "ok": "Appairée et joignable, ruban de {w} mm détecté.", "note": " Remarque : "},
-    "es": {"br_hint": "Importante: impresora en el navegador web – tras la configuración, abre la página de P-Toucher en Chrome o Edge, Ajustes → «Elegir impresora …». Si no, el navegador la pide en la primera impresión.", "browser_opt": "USB en el navegador web – impresora conectada al ordenador con la página de P-Toucher abierta (solo Chrome/Edge por HTTPS)", "paired": "ya emparejada", "unpaired": "aún no emparejada", "rescan": "No aparece – buscar de nuevo", "m_tested": "probada", "m_likely": "probablemente compatible", "m_untested": "sin probar", "m_unknown": "modelo desconocido, sin garantía","name": "Nombre del dispositivo", "entity": "ID de entidad", "area": "Área", "qr": "Código QR",
+    "es": {"unsuit": "no adecuada, no es una P-Touch", "br_hint": "Importante: impresora en el navegador web – tras la configuración, abre la página de P-Toucher en Chrome o Edge, Ajustes → «Elegir impresora …». Si no, el navegador la pide en la primera impresión.", "browser_opt": "USB en el navegador web – impresora conectada al ordenador con la página de P-Toucher abierta (solo Chrome/Edge por HTTPS)", "paired": "ya emparejada", "unpaired": "aún no emparejada", "rescan": "No aparece – buscar de nuevo", "m_tested": "probada", "m_likely": "probablemente compatible", "m_untested": "sin probar", "m_unknown": "modelo desconocido, sin garantía","name": "Nombre del dispositivo", "entity": "ID de entidad", "area": "Área", "qr": "Código QR",
            "adapter": "Adaptador Bluetooth", "ble": "BLE", "free": "BLE desactivado – uso seguro, sin efectos secundarios (recomendado)", "ble_none": "BLE activo, no recibe nada ahora – se puede usar, pero el BLE se desactivará allí", "ble_rx": "BLE activo, recibe ahora {n} dispositivos{via} – se usa para otra cosa, no recomendado", "via": " (p. ej. para {who})", "notrec": "no recomendado", "inuse": "en uso",
            "hint": "Varios adaptadores hacen BLE – puedes prescindir tranquilamente de uno.",
            "used": "Se usa ahora para BLE", "off": " – se desactivará allí.", "unused": "No se usa ahora para BLE.",
            "ok": "Emparejada y accesible, cinta de {w} mm detectada.", "note": " Aviso: "},
-    "it": {"br_hint": "Importante: stampante sul browser web – dopo la configurazione apri la pagina P-Toucher in Chrome o Edge, Impostazioni → «Scegli stampante …». In alternativa il browser la chiede alla prima stampa.", "browser_opt": "USB sul browser web – stampante collegata al computer con la pagina P-Toucher aperta (solo Chrome/Edge via HTTPS)", "paired": "già associata", "unpaired": "non ancora associata", "rescan": "Non presente – cerca di nuovo", "m_tested": "testata", "m_likely": "probabilmente compatibile", "m_untested": "non testata", "m_unknown": "modello sconosciuto, senza garanzia","name": "Nome dispositivo", "entity": "ID entità", "area": "Area", "qr": "Codice QR",
+    "it": {"unsuit": "non adatta, non è una P-Touch", "br_hint": "Importante: stampante sul browser web – dopo la configurazione apri la pagina P-Toucher in Chrome o Edge, Impostazioni → «Scegli stampante …». In alternativa il browser la chiede alla prima stampa.", "browser_opt": "USB sul browser web – stampante collegata al computer con la pagina P-Toucher aperta (solo Chrome/Edge via HTTPS)", "paired": "già associata", "unpaired": "non ancora associata", "rescan": "Non presente – cerca di nuovo", "m_tested": "testata", "m_likely": "probabilmente compatibile", "m_untested": "non testata", "m_unknown": "modello sconosciuto, senza garanzia","name": "Nome dispositivo", "entity": "ID entità", "area": "Area", "qr": "Codice QR",
            "adapter": "Adattatore Bluetooth", "ble": "BLE", "free": "BLE disattivo – uso sicuro, senza effetti collaterali (consigliato)", "ble_none": "BLE attivo, nulla ricevuto ora – utilizzabile, ma lì il BLE verrà disattivato", "ble_rx": "BLE attivo, riceve ora {n} dispositivi{via} – usato per altro, sconsigliato", "via": " (ad es. per {who})", "notrec": "sconsigliato", "inuse": "in uso",
            "hint": "Più adattatori fanno BLE – puoi tranquillamente rinunciare a uno.",
            "used": "Usato ora per BLE", "off": " – lì verrà disattivato.", "unused": "Non usato ora per BLE.",
@@ -134,6 +134,12 @@ def _steptext(lang: str, step: str, **ph) -> dict:
     return {**lab.get("_common", {}), **lab.get(step, {}), "_t": t.format_map(ph), "_d": d.format_map(ph), **ph}
 
 
+def _is_ptouch(text: str) -> bool:
+    """P-Touch-Labeldrucker (PT-...)? Blattdrucker (HL-, MFC-, DCP-) und QL-Drucker passen nicht."""
+    up = (text or "").upper().replace("_", "-")
+    return "PT-" in up or "P-TOUCH" in up or "PTOUCH" in up
+
+
 class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -144,6 +150,7 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._printer: dict | None = None
         self._status_text = ""
         self._lang = "auto"
+        self._unsuitable: set[str] = set()
 
     # 0) Sprache
     async def async_step_user(self, user_input=None):
@@ -180,7 +187,10 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     host = e.data.get("host") or e.data.get("ip_address") or host
             if host:
                 name = dev.name_by_user or dev.name or dev.model or "Brother"
-                out[f"tcp:{host}:9100"] = f"{name} ({dev.model or '?'}, {host})"
+                key = f"tcp:{host}:9100"
+                out[key] = f"{name} ({dev.model or '?'}, {host})"
+                if not _is_ptouch(f"{dev.model or ''} {dev.name or ''}"):
+                    self._unsuitable.add(key)
         return out
 
     async def _mdns_printers(self) -> dict[str, str]:
@@ -207,7 +217,10 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if await info.async_request(aiozc.zeroconf, 2000):
                     addrs = info.parsed_addresses()
                     if addrs:
-                        out.setdefault(f"tcp:{addrs[0]}:9100", f"{name.split('.')[0]} ({addrs[0]}, WLAN)")
+                        key = f"tcp:{addrs[0]}:9100"
+                        out.setdefault(key, f"{name.split('.')[0]} ({addrs[0]}, WLAN)")
+                        if not _is_ptouch(name):
+                            self._unsuitable.add(key)
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("mDNS-Suche nicht moeglich: %s", err)
         return out
@@ -215,6 +228,8 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # 1c) Auf gut Glueck: Netzwerk, USB, schon in Home Assistant
     async def async_step_luck(self, user_input=None):
         from .transport import usb_candidates
+        self._unsuitable = set()
+        errors = {}
         found = self._ha_printers()
         for k, v in (await self._mdns_printers()).items():
             found.setdefault(k, v)
@@ -232,19 +247,22 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             host = (user_input.get("host") or "").strip()
             if host:
                 target = host if host.startswith(("tcp:", "usb:")) else f"tcp:{host}" + ("" if ":" in host else ":9100")
-            if target:
+            if target and target in self._unsuitable:
+                errors["base"] = "unsuitable"
+            elif target:
                 self._adapter = {"address": "", "hci": "", "path": ""}
                 self._printer = {"address": target, "name": found.get(target, "P-Touch").split(" (")[0], "path": ""}
                 return await self.async_step_check()
         schema = {}
         T = TXT[_lg(self.hass, self._lang)]
-        opts = [selector.SelectOptionDict(value=k, label=v) for k, v in found.items()]
+        opts = [selector.SelectOptionDict(value=k, label=v + (f" – {T['unsuit']}" if k in self._unsuitable else ""))
+                for k, v in found.items()]
         opts.append(selector.SelectOptionDict(value="browser", label=T["browser_opt"]))
         opts.append(selector.SelectOptionDict(value="__rescan__", label=T["rescan"]))
         schema[vol.Optional("device")] = selector.SelectSelector(selector.SelectSelectorConfig(
             options=opts, mode=selector.SelectSelectorMode.LIST))
         schema[vol.Optional("host")] = str
-        return self.async_show_form(step_id="luck", data_schema=vol.Schema(schema),
+        return self.async_show_form(step_id="luck", data_schema=vol.Schema(schema), errors=errors,
                                     description_placeholders=_steptext(_lg(self.hass, self._lang), "luck", count=len(found)))
 
     # 1) Adapter waehlen
