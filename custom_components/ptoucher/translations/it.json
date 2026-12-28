@@ -326,7 +326,7 @@
           }
         },
         "abort": {
-          "remove_failed": "Impossibile rimuovere l'associazione. In un terminale: bluetoothctl remove <indirizzo>"
+          "remove_failed": "Impossibile rimuovere l'associazione. In un terminale: bluetoothctl remove XX:XX:XX:XX:XX:XX"
         }
       }
     }

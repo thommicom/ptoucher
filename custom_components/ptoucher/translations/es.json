@@ -326,7 +326,7 @@
           }
         },
         "abort": {
-          "remove_failed": "No se pudo quitar el emparejamiento. En un terminal: bluetoothctl remove <dirección>"
+          "remove_failed": "No se pudo quitar el emparejamiento. En un terminal: bluetoothctl remove XX:XX:XX:XX:XX:XX"
         }
       }
     }

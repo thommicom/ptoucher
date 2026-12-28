@@ -326,7 +326,7 @@
           }
         },
         "abort": {
-          "remove_failed": "Impossible de supprimer l'appairage. Dans un terminal : bluetoothctl remove <adresse>"
+          "remove_failed": "Impossible de supprimer l'appairage. Dans un terminal : bluetoothctl remove XX:XX:XX:XX:XX:XX"
         }
       }
     }

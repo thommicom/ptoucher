@@ -326,7 +326,7 @@
           }
         },
         "abort": {
-          "remove_failed": "Die Kopplung konnte nicht entfernt werden. Im Terminal geht es mit: bluetoothctl remove <Adresse>"
+          "remove_failed": "Die Kopplung konnte nicht entfernt werden. Im Terminal geht es mit: bluetoothctl remove XX:XX:XX:XX:XX:XX"
         }
       }
     }

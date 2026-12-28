@@ -326,7 +326,7 @@
           }
         },
         "abort": {
-          "remove_failed": "The pairing could not be removed. In a terminal: bluetoothctl remove <address>"
+          "remove_failed": "The pairing could not be removed. In a terminal: bluetoothctl remove XX:XX:XX:XX:XX:XX"
         }
       }
     }
