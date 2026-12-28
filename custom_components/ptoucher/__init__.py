@@ -240,8 +240,8 @@ class LabelManager:
                         "message": msg,
                         "data": {
                             "tag": tag,
-                            "url": f"/{PANEL_URL}",
-                            "clickAction": f"/{PANEL_URL}",
+                            "url": f"/{PANEL_URL}?print={device_id}",
+                            "clickAction": f"/{PANEL_URL}?print={device_id}",
                             "actions": [
                                 {"action": ACTION_PRINT + device_id, "title": msgs.t(lg, "print")},
                                 {"action": ACTION_SKIP + device_id, "title": msgs.t(lg, "no")},
@@ -254,7 +254,7 @@ class LabelManager:
                 _LOGGER.warning("Benachrichtigung an %s fehlgeschlagen: %s", target, err)
         pn.async_create(
             self.hass,
-            f"{msg}\n\n" + msgs.t(lg, "link", url=PANEL_URL),
+            f"{msg}\n\n" + msgs.t(lg, "link_print", url=PANEL_URL, dev=device_id),
             title=msgs.t(lg, "title"),
             notification_id=tag,
         )
