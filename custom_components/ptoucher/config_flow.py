@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
-from . import bt, models
+from . import _all_devices, bt, models
 from .const import (
     ALL_FIELDS,
     CONF_ADAPTER,
@@ -168,7 +168,7 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Brother-Geraete, die schon in Home Assistant stecken, mit Netzwerkadresse."""
         from homeassistant.helpers import device_registry as dr
         out: dict[str, str] = {}
-        for dev in dr.async_get(self.hass).devices.values():
+        for dev in _all_devices(dr.async_get(self.hass)):
             if "brother" not in (dev.manufacturer or "").lower():
                 continue
             host = None
