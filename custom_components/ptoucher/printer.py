@@ -320,10 +320,10 @@ def render_label(lines: list[str], url: str | None, height: int = 70,
     sizes = {1: [0.62], 2: [0.46, 0.36], 3: [0.36, 0.28, 0.28]}[min(len(lines), 3)]
     lines = lines[:3]
     tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
-    fitted = [_fit(tmp, t, int(height * s), 700, font) for t, s in zip(lines, sizes)]
+    fitted = [_fit(tmp, t, int(height * s), int(700 * height / 70), font) for t, s in zip(lines, sizes)]
     text_w = int(max(tmp.textlength(t, font=f) for t, f in fitted))
 
-    margin, gap = 4, 10
+    margin, gap = max(4, round(4 * height / 70)), max(10, round(10 * height / 70))
     width = margin + text_w + (gap + qs if qs else 0) + margin
     img = Image.new("L", (width, height), 255)
     d = ImageDraw.Draw(img)
