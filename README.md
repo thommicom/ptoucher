@@ -122,3 +122,9 @@ Mit einem USB-Weg (Pyusb oder Druckerklasse `/dev/usb/lp*`) und derselben Modell
 - ptouch (Python), Gerätemodell P710BT/P900 – https://ptouch.readthedocs.io/en/latest/adding_devices.html
 - PT-P300BT über RFCOMM – https://gist.github.com/stecman/ee1fd9a8b1b6f0fdd170ee87ba2ddafd , https://gist.github.com/vsigler/98eafaf8cdf2374669e590328164f5fc
 - Dymo LabelManager (labelle/thermal-label) – https://thermal-label.github.io/labelmanager/hardware.html
+
+## Autor und Lizenz
+
+P-Toucher wurde ursprünglich von **Michael Thomas** ([thommicom](https://github.com/thommicom)) entwickelt.
+
+Der Code steht unter der [MIT-Lizenz](LICENSE): Jeder darf P-Toucher nutzen, verändern und weiterentwickeln – auch in eigenen Projekten. Einzige Bedingung: Der Hinweis auf den ursprünglichen Autor und die Lizenz muss erhalten bleiben. Verbesserungen und Pull Requests sind ausdrücklich willkommen.

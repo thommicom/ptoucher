@@ -8,7 +8,7 @@
     "persistent_notification",
     "zeroconf"
   ],
-  "codeowners": [],
+  "codeowners": ["@thommicom"],
   "config_flow": true,
   "documentation": "https://github.com/thommicom/ptoucher",
   "iot_class": "local_polling",
