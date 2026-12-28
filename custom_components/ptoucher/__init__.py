@@ -324,6 +324,11 @@ class LabelManager:
     def _via(self, via: str | None) -> str:
         return "browser" if self.browser_mode else (via or "")
 
+    def field_order(self) -> list[str]:
+        base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA]
+        order = [f for f in (self.setting("field_order") or []) if f in base]
+        return list(dict.fromkeys(order)) + [f for f in base if f not in order]
+
     def print_settings(self) -> dict:
         return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation")}
 
@@ -337,12 +342,16 @@ class LabelManager:
         name = (texts.get("name") or "").strip() or name
         area = (texts.get("area") or "").strip() or area
         lines = []
-        if FIELD_NAME in fields:
-            lines.append(name)
-        if FIELD_ENTITY in fields:
-            lines.append((texts.get("entity") or "").strip() or self.entity_id_of(device_id))
-        if FIELD_AREA in fields:
-            lines.append(area)
+        # Reihenfolge der Zeilen wie in den Einstellungen festgelegt (QR-Code steht immer daneben)
+        for f in self.field_order():
+            if f not in fields:
+                continue
+            if f == FIELD_NAME:
+                lines.append(name)
+            elif f == FIELD_ENTITY:
+                lines.append((texts.get("entity") or "").strip() or self.entity_id_of(device_id))
+            elif f == FIELD_AREA:
+                lines.append(area)
         return name, lines, (url if FIELD_QR in fields else None)
 
     def enqueue(self, device_id: str, fields: list[str] | None = None,
@@ -741,6 +750,7 @@ class LabelManager:
             "default_fields": self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS],
             "language": self.setting("language") or "auto",
             "browser_printer": self.browser_mode,
+            "field_order": self.field_order(),
         }
 
 
@@ -967,7 +977,7 @@ def clean_job_opts(raw: dict | None) -> dict:
 SETTING_KEYS = {
     "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
     "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str,
-    "default_fields": list, "language": str, "url_mode": str, "custom_url": str,
+    "default_fields": list, "field_order": list, "language": str, "url_mode": str, "custom_url": str,
 }
 
 
@@ -1016,6 +1026,10 @@ async def ws_set(hass, connection, msg):
             elif key == "language":
                 if value != "auto" and value not in LANGUAGES:
                     raise ValueError("unbekannte Sprache")
+            elif key == "field_order":
+                base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA]
+                value = [f for f in value if f in base]
+                value = list(dict.fromkeys(value)) + [f for f in base if f not in value]
             elif key == "default_fields":
                 value = [f for f in ALL_FIELDS if f in value]
                 if not value:

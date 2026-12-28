@@ -65,10 +65,11 @@ DEFAULTS = {
     "max_len_mm": 0.0,
     CONF_ORIENT: "horizontal",
     CONF_LANGUAGE: "auto",
+    "field_order": ["name", "entity", "area"],
 }
 # Einstellungen, die ohne Neuladen der Integration wirken
 LIVE_KEYS = {
-    "ask_on_new", "auto_print", "show_sidebar", "default_fields",
+    "ask_on_new", "auto_print", "show_sidebar", "default_fields", "field_order",
     "auto_cut", "half_cut", "chain", "margin_mm", "copies", "font", "trail_mm", "max_len_mm", "orientation", "language", "url_mode", "custom_url",
 }
 SIGNAL_UPDATE = "ptoucher_update"
