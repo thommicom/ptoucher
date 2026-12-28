@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "P-Touch : langue",
+        "title": "P-Toucher : langue",
         "description": "Langue détectée : {detected}. L'utiliser ou en choisir une autre ci-dessous.",
         "data": {
           "language": "Langue"
@@ -100,7 +100,7 @@
     },
     "abort": {
       "cancelled": "{_a_cancelled}",
-      "single_instance_allowed": "La P-Touch est déjà configurée.",
+      "single_instance_allowed": "P-Toucher est déjà configuré.",
       "no_adapter": "{_a_no_adapter}",
       "declined": "{_a_declined}"
     }

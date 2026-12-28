@@ -1030,7 +1030,7 @@ async def _setup_panel(hass: HomeAssistant, show: bool) -> None:
         webcomponent_name="ptoucher-panel",
         frontend_url_path=PANEL_URL,
         module_url=f"{PANEL_JS_URL}?v={int(time.time())}",
-        sidebar_title="P-Touch" if show else None,
+        sidebar_title="P-Toucher" if show else None,
         sidebar_icon="mdi:label-multiple-outline" if show else None,
         require_admin=True,
         config={},

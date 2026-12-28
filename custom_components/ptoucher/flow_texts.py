@@ -2,11 +2,11 @@
 STEPS = {
  "de": {
   "user": [
-   "P-Touch: Sprache",
+   "P-Toucher: Sprache",
    "Erkannte Sprache: {detected}. Diese verwenden oder unten eine andere wählen."
   ],
   "adapter": [
-   "P-Touch: Adapter wählen",
+   "P-Toucher: Adapter wählen",
    "Welcher Bluetooth-Adapter soll den Drucker ansprechen? Dahinter steht, wer ihn gerade für BLE nutzt.\n\n{hint}\n\nAutomatisch ermittelt, ohne Gewähr – Nutzung auf eigenes Risiko."
   ],
   "confirm_adapter": [
@@ -43,16 +43,16 @@ STEPS = {
   ],
   "settings": [
    "Einstellungen",
-   "Fast fertig. Danach links in der Seitenleiste: P-Touch.\n\nAuf Wunsch druckt jedes Label einen QR-Code mit; wer ihn scannt, landet direkt beim Gerät in Home Assistant. Wähle, welche Adresse dafür genutzt wird."
+   "Fast fertig. Danach links in der Seitenleiste: P-Toucher.\n\nAuf Wunsch druckt jedes Label einen QR-Code mit; wer ihn scannt, landet direkt beim Gerät in Home Assistant. Wähle, welche Adresse dafür genutzt wird."
   ]
  },
  "en": {
   "user": [
-   "P-Touch: language",
+   "P-Toucher: language",
    "Detected language: {detected}. Use it or choose another one below."
   ],
   "adapter": [
-   "P-Touch: choose adapter",
+   "P-Toucher: choose adapter",
    "Which Bluetooth adapter should talk to the printer? Shown behind each: who uses it for BLE right now.\n\n{hint}\n\nDetected automatically, no guarantee – use at your own risk."
   ],
   "confirm_adapter": [
@@ -89,16 +89,16 @@ STEPS = {
   ],
   "settings": [
    "Settings",
-   "Almost done. Afterwards: P-Touch in the sidebar.\n\nIf you like, each label also gets a QR code; scanning it takes you straight to the device in Home Assistant. Choose which address it uses."
+   "Almost done. Afterwards: P-Toucher in the sidebar.\n\nIf you like, each label also gets a QR code; scanning it takes you straight to the device in Home Assistant. Choose which address it uses."
   ]
  },
  "fr": {
   "user": [
-   "P-Touch : langue",
+   "P-Toucher : langue",
    "Langue détectée : {detected}. L'utiliser ou en choisir une autre ci-dessous."
   ],
   "adapter": [
-   "P-Touch : choisir l'adaptateur",
+   "P-Toucher : choisir l'adaptateur",
    "Quel adaptateur Bluetooth doit piloter l'imprimante ? À droite : qui l'utilise en BLE en ce moment.\n\n{hint}\n\nDétection automatique, sans garantie – utilisation à vos risques."
   ],
   "confirm_adapter": [
@@ -135,16 +135,16 @@ STEPS = {
   ],
   "settings": [
    "Paramètres",
-   "Presque terminé. Ensuite : P-Touch dans la barre latérale.\n\nSi vous le souhaitez, chaque étiquette reçoit aussi un code QR ; en le scannant, on arrive directement sur l'appareil dans Home Assistant. Choisissez l'adresse utilisée."
+   "Presque terminé. Ensuite : P-Toucher dans la barre latérale.\n\nSi vous le souhaitez, chaque étiquette reçoit aussi un code QR ; en le scannant, on arrive directement sur l'appareil dans Home Assistant. Choisissez l'adresse utilisée."
   ]
  },
  "es": {
   "user": [
-   "P-Touch: idioma",
+   "P-Toucher: idioma",
    "Idioma detectado: {detected}. Úsalo o elige otro abajo."
   ],
   "adapter": [
-   "P-Touch: elegir adaptador",
+   "P-Toucher: elegir adaptador",
    "¿Qué adaptador Bluetooth debe hablar con la impresora? Detrás: quién lo usa ahora para BLE.\n\n{hint}\n\nDetectado automáticamente, sin garantía – uso bajo tu responsabilidad."
   ],
   "confirm_adapter": [
@@ -181,16 +181,16 @@ STEPS = {
   ],
   "settings": [
    "Ajustes",
-   "Casi listo. Después: P-Touch en la barra lateral.\n\nSi quieres, cada etiqueta lleva también un código QR; al escanearlo llegas directamente al dispositivo en Home Assistant. Elige qué dirección usa."
+   "Casi listo. Después: P-Toucher en la barra lateral.\n\nSi quieres, cada etiqueta lleva también un código QR; al escanearlo llegas directamente al dispositivo en Home Assistant. Elige qué dirección usa."
   ]
  },
  "it": {
   "user": [
-   "P-Touch: lingua",
+   "P-Toucher: lingua",
    "Lingua rilevata: {detected}. Usala o scegline un'altra qui sotto."
   ],
   "adapter": [
-   "P-Touch: scegli l'adattatore",
+   "P-Toucher: scegli l'adattatore",
    "Quale adattatore Bluetooth deve comunicare con la stampante? Accanto: chi lo usa ora per BLE.\n\n{hint}\n\nRilevato automaticamente, senza garanzia – uso a proprio rischio."
   ],
   "confirm_adapter": [
@@ -227,7 +227,7 @@ STEPS = {
   ],
   "settings": [
    "Impostazioni",
-   "Quasi fatto. Poi: P-Touch nella barra laterale.\n\nSe vuoi, ogni etichetta riceve anche un codice QR; scansionandolo arrivi direttamente al dispositivo in Home Assistant. Scegli quale indirizzo usare."
+   "Quasi fatto. Poi: P-Toucher nella barra laterale.\n\nSe vuoi, ogni etichetta riceve anche un codice QR; scansionandolo arrivi direttamente al dispositivo in Home Assistant. Scegli quale indirizzo usare."
   ]
  }
 }
@@ -279,24 +279,24 @@ LABELS = {
    "_f_notify_targets": "Wer soll bei neuen Geräten gefragt werden?",
    "_f_default_fields": "Was soll standardmäßig aufs Label?",
    "_f_ask_on_new": "Bei neuen Geräten nachfragen",
-   "_f_show_sidebar": "Eintrag P-Touch in der Seitenleiste anzeigen",
+   "_f_show_sidebar": "Eintrag P-Toucher in der Seitenleiste anzeigen",
    "_f_font": "Schriftart",
-   "_h_font": "Schrift für die Labels (Vorschau unter P-Touch → Einstellungen)",
+   "_h_font": "Schrift für die Labels (Vorschau unter P-Toucher → Einstellungen)",
    "_h_custom_url": "Nur bei „Eigene Adresse“. Vorgefüllt mit der externen Adresse von Home Assistant."
   },
   "init": {
-   "_t": "P-Touch Einstellungen",
+   "_t": "P-Toucher Einstellungen",
    "_f_url_mode": "Adresse im QR-Code",
    "_f_custom_url": "Eigene Adresse",
    "_f_base_url": "Adresse für den QR-Code",
    "_f_notify_targets": "Wer soll bei neuen Geräten gefragt werden?",
    "_f_default_fields": "Was soll standardmäßig aufs Label?",
    "_f_ask_on_new": "Bei neuen Geräten nachfragen",
-   "_f_show_sidebar": "Eintrag P-Touch in der Seitenleiste anzeigen",
+   "_f_show_sidebar": "Eintrag P-Toucher in der Seitenleiste anzeigen",
    "_f_font": "Schriftart",
    "_f_adapter": "Adresse des Bluetooth-Adapters",
    "_f_printer_mac": "Adresse des Druckers",
-   "_h_font": "Schrift für die Labels (Vorschau unter P-Touch → Einstellungen)",
+   "_h_font": "Schrift für die Labels (Vorschau unter P-Toucher → Einstellungen)",
    "_h_custom_url": "Nur bei „Eigene Adresse“. Vorgefüllt mit der externen Adresse von Home Assistant."
   }
  },
@@ -347,24 +347,24 @@ LABELS = {
    "_f_notify_targets": "Who should be asked about new devices?",
    "_f_default_fields": "What goes on the label by default?",
    "_f_ask_on_new": "Ask when new devices appear",
-   "_f_show_sidebar": "Show P-Touch in the sidebar",
+   "_f_show_sidebar": "Show P-Toucher in the sidebar",
    "_f_font": "Font",
-   "_h_font": "Font for labels (preview under P-Touch → Settings)",
+   "_h_font": "Font for labels (preview under P-Toucher → Settings)",
    "_h_custom_url": "Only for “Custom address”. Prefilled with Home Assistant's external address."
   },
   "init": {
-   "_t": "P-Touch settings",
+   "_t": "P-Toucher settings",
    "_f_url_mode": "Address in the QR code",
    "_f_custom_url": "Custom address",
    "_f_base_url": "Address for the QR code",
    "_f_notify_targets": "Who should be asked about new devices?",
    "_f_default_fields": "What goes on the label by default?",
    "_f_ask_on_new": "Ask when new devices appear",
-   "_f_show_sidebar": "Show P-Touch in the sidebar",
+   "_f_show_sidebar": "Show P-Toucher in the sidebar",
    "_f_font": "Font",
    "_f_adapter": "Bluetooth adapter address",
    "_f_printer_mac": "Printer address",
-   "_h_font": "Font for labels (preview under P-Touch → Settings)",
+   "_h_font": "Font for labels (preview under P-Toucher → Settings)",
    "_h_custom_url": "Only for “Custom address”. Prefilled with Home Assistant's external address."
   }
  },
@@ -415,24 +415,24 @@ LABELS = {
    "_f_notify_targets": "Qui doit être consulté pour les nouveaux appareils ?",
    "_f_default_fields": "Que mettre sur l'étiquette par défaut ?",
    "_f_ask_on_new": "Demander pour les nouveaux appareils",
-   "_f_show_sidebar": "Afficher P-Touch dans la barre latérale",
+   "_f_show_sidebar": "Afficher P-Toucher dans la barre latérale",
    "_f_font": "Police",
-   "_h_font": "Police des étiquettes (aperçu sous P-Touch → Paramètres)",
+   "_h_font": "Police des étiquettes (aperçu sous P-Toucher → Paramètres)",
    "_h_custom_url": "Uniquement pour « Adresse personnalisée ». Préremplie avec l'adresse externe de Home Assistant."
   },
   "init": {
-   "_t": "Paramètres P-Touch",
+   "_t": "Paramètres P-Toucher",
    "_f_url_mode": "Adresse dans le code QR",
    "_f_custom_url": "Adresse personnalisée",
    "_f_base_url": "Adresse du code QR",
    "_f_notify_targets": "Qui doit être consulté pour les nouveaux appareils ?",
    "_f_default_fields": "Que mettre sur l'étiquette par défaut ?",
    "_f_ask_on_new": "Demander pour les nouveaux appareils",
-   "_f_show_sidebar": "Afficher P-Touch dans la barre latérale",
+   "_f_show_sidebar": "Afficher P-Toucher dans la barre latérale",
    "_f_font": "Police",
    "_f_adapter": "Adresse de l'adaptateur Bluetooth",
    "_f_printer_mac": "Adresse de l'imprimante",
-   "_h_font": "Police des étiquettes (aperçu sous P-Touch → Paramètres)",
+   "_h_font": "Police des étiquettes (aperçu sous P-Toucher → Paramètres)",
    "_h_custom_url": "Uniquement pour « Adresse personnalisée ». Préremplie avec l'adresse externe de Home Assistant."
   }
  },
@@ -483,24 +483,24 @@ LABELS = {
    "_f_notify_targets": "¿A quién se pregunta por dispositivos nuevos?",
    "_f_default_fields": "¿Qué va en la etiqueta por defecto?",
    "_f_ask_on_new": "Preguntar por dispositivos nuevos",
-   "_f_show_sidebar": "Mostrar P-Touch en la barra lateral",
+   "_f_show_sidebar": "Mostrar P-Toucher en la barra lateral",
    "_f_font": "Fuente",
-   "_h_font": "Fuente de las etiquetas (vista previa en P-Touch → Ajustes)",
+   "_h_font": "Fuente de las etiquetas (vista previa en P-Toucher → Ajustes)",
    "_h_custom_url": "Solo para «Dirección propia». Rellenada con la dirección externa de Home Assistant."
   },
   "init": {
-   "_t": "Ajustes de P-Touch",
+   "_t": "Ajustes de P-Toucher",
    "_f_url_mode": "Dirección en el código QR",
    "_f_custom_url": "Dirección propia",
    "_f_base_url": "Dirección para el código QR",
    "_f_notify_targets": "¿A quién se pregunta por dispositivos nuevos?",
    "_f_default_fields": "¿Qué va en la etiqueta por defecto?",
    "_f_ask_on_new": "Preguntar por dispositivos nuevos",
-   "_f_show_sidebar": "Mostrar P-Touch en la barra lateral",
+   "_f_show_sidebar": "Mostrar P-Toucher en la barra lateral",
    "_f_font": "Fuente",
    "_f_adapter": "Dirección del adaptador Bluetooth",
    "_f_printer_mac": "Dirección de la impresora",
-   "_h_font": "Fuente de las etiquetas (vista previa en P-Touch → Ajustes)",
+   "_h_font": "Fuente de las etiquetas (vista previa en P-Toucher → Ajustes)",
    "_h_custom_url": "Solo para «Dirección propia». Rellenada con la dirección externa de Home Assistant."
   }
  },
@@ -551,24 +551,24 @@ LABELS = {
    "_f_notify_targets": "Chi deve essere avvisato per i nuovi dispositivi?",
    "_f_default_fields": "Cosa va sull'etichetta per impostazione predefinita?",
    "_f_ask_on_new": "Chiedi per nuovi dispositivi",
-   "_f_show_sidebar": "Mostra P-Touch nella barra laterale",
+   "_f_show_sidebar": "Mostra P-Toucher nella barra laterale",
    "_f_font": "Carattere",
-   "_h_font": "Carattere delle etichette (anteprima in P-Touch → Impostazioni)",
+   "_h_font": "Carattere delle etichette (anteprima in P-Toucher → Impostazioni)",
    "_h_custom_url": "Solo per «Indirizzo personalizzato». Precompilato con l'indirizzo esterno di Home Assistant."
   },
   "init": {
-   "_t": "Impostazioni P-Touch",
+   "_t": "Impostazioni P-Toucher",
    "_f_url_mode": "Indirizzo nel codice QR",
    "_f_custom_url": "Indirizzo personalizzato",
    "_f_base_url": "Indirizzo per il codice QR",
    "_f_notify_targets": "Chi deve essere avvisato per i nuovi dispositivi?",
    "_f_default_fields": "Cosa va sull'etichetta per impostazione predefinita?",
    "_f_ask_on_new": "Chiedi per nuovi dispositivi",
-   "_f_show_sidebar": "Mostra P-Touch nella barra laterale",
+   "_f_show_sidebar": "Mostra P-Toucher nella barra laterale",
    "_f_font": "Carattere",
    "_f_adapter": "Indirizzo dell'adattatore Bluetooth",
    "_f_printer_mac": "Indirizzo della stampante",
-   "_h_font": "Carattere delle etichette (anteprima in P-Touch → Impostazioni)",
+   "_h_font": "Carattere delle etichette (anteprima in P-Toucher → Impostazioni)",
    "_h_custom_url": "Solo per «Indirizzo personalizzato». Precompilato con l'indirizzo esterno di Home Assistant."
   }
  }

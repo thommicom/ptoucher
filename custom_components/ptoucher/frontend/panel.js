@@ -1,4 +1,4 @@
-// P-Touch Label – Seitenleiste "P-Touch"
+// P-Toucher – Seitenleiste "P-Toucher"
 const FIELDS = [
   ["name", "Name"],
   ["entity", "Entitäts-ID"],
@@ -920,7 +920,7 @@ class PtouchLabelPanel extends HTMLElement {
                       border-radius:4px; padding:6px; image-rendering: pixelated; }
         .note { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--primary-color); background: var(--secondary-background-color); font-size: 0.9em; }
 </style>
-      <h1>P-Touch</h1>
+      <h1>P-Toucher</h1>
       <div class="printer"><span class="dot ${dot}"></span>
         <span>${this._esc(p.name || "Drucker")}: ${this._esc(p.text || "")}${this._esc(when)}</span>
         <button data-act="check" class="outline">⟳ Status prüfen</button></div>
