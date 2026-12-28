@@ -33,13 +33,18 @@ ERR2 = {
 
 FONT_DIR = Path(__file__).parent / "fonts"
 FONT_FILES = {
-    "dejavu_sans": "dejavu_sans.ttf",
     "dejavu_condensed": "dejavu_condensed.ttf",
-    "dejavu_serif": "dejavu_serif.ttf",
-    "dejavu_mono": "dejavu_mono.ttf",
-    "poppins": "poppins.ttf",
+    "arimo": "arimo.ttf",
     "inter": "inter.otf",
+    "roboto_condensed": "roboto_condensed.ttf",
+    "oswald": "oswald.ttf",
+    "bebas_neue": "bebas_neue.ttf",
+    "comic_neue": "comic_neue.ttf",
+    "dancing_script": "dancing_script.ttf",
+    "courier_prime": "courier_prime.ttf",
 }
+# Eigene Schriften (vom Nutzer hochgeladen), Schrift-ID "user:<Dateiname>"
+USER_FONT_DIR: Path | None = None
 FONT_PATHS = [
     "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
@@ -61,8 +66,12 @@ def _font(size: int, font: str | None = None):
         except TypeError:
             paths = [str(FONT_DIR / "dejavu_condensed.ttf")]
     else:
-        paths = [str(FONT_DIR / FONT_FILES.get(font or "", "dejavu_sans.ttf")),
-                 str(FONT_DIR / "dejavu_sans.ttf")] + FONT_PATHS
+        paths = []
+        if font and font.startswith("user:") and USER_FONT_DIR is not None:
+            name = Path(font[5:]).name
+            paths.append(str(USER_FONT_DIR / name))
+        paths += [str(FONT_DIR / FONT_FILES.get(font or "", "dejavu_condensed.ttf")),
+                  str(FONT_DIR / "dejavu_condensed.ttf")] + FONT_PATHS
     for path in paths:
         try:
             return ImageFont.truetype(path, size)
@@ -195,9 +204,10 @@ def render_stacked(lines, url, height=70, font=None):
 DOTS_MM = 180 / 25.4
 
 
-def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag"):
+def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=None):
     """Kabellabel. flag: Text | Wickelzone (Umfang) | Text, zum Fahne-Kleben.
-    wrap: Text wiederholt ueber Umfang + 10 mm, zum Umwickeln."""
+    wrap: Text wiederholt ueber Umfang + 10 mm, zum Umwickeln.
+    qr: optional kleiner QR-Code neben jedem Text (passend zur Bandbreite)."""
     import math
 
     text = (text or "").strip() or " "
@@ -205,24 +215,39 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag"):
     t, f = _fit(tmp, text, int(height * 0.62), 1500, font)
     box = tmp.textbbox((0, 0), t, font=f)
     tw, th = box[2] - box[0], box[3] - box[1]
+    qimg = _qr_image(qr, height - 8) if qr else None
+    qs = qimg.width if qimg else 0
+    gap = 8 if qimg else 0
+    unit = qs + gap + tw  # QR + Text als ein Block
     circ = max(1, round(math.pi * max(1.0, float(diameter_mm)) * DOTS_MM))
     m = 6
-    if kind == "wrap":
-        width = max(tw + 2 * m, circ + round(10 * DOTS_MM))
-        img = Image.new("L", (width, height), 255)
+    ty = (height - th) // 2 - box[1]
+
+    def block(img, x, qr_first=True):
         d = ImageDraw.Draw(img)
+        if qr_first:
+            if qimg:
+                img.paste(qimg, (x, (height - qs) // 2))
+            d.text((x + qs + gap - box[0], ty), t, font=f, fill=0)
+        else:
+            d.text((x - box[0], ty), t, font=f, fill=0)
+            if qimg:
+                img.paste(qimg, (x + tw + gap, (height - qs) // 2))
+
+    if kind == "wrap":
+        width = max(unit + 2 * m, circ + round(10 * DOTS_MM))
+        img = Image.new("L", (width, height), 255)
         x = m
         while x < width:
-            d.text((x - box[0], (height - th) // 2 - box[1]), t, font=f, fill=0)
-            x += tw + round(4 * DOTS_MM)
+            block(img, x)
+            x += unit + round(4 * DOTS_MM)
     else:
-        width = m + tw + m + circ + m + tw + m
+        width = m + unit + m + circ + m + unit + m
         img = Image.new("L", (width, height), 255)
         d = ImageDraw.Draw(img)
-        y = (height - th) // 2 - box[1]
-        d.text((m - box[0], y), t, font=f, fill=0)
-        d.text((width - m - tw - box[0], y), t, font=f, fill=0)
-        a, b = 2 * m + tw, 2 * m + tw + circ
+        block(img, m, qr_first=True)
+        block(img, width - m - unit, qr_first=False)
+        a, b = 2 * m + unit, 2 * m + unit + circ
         for x in (a, b):
             d.line((x, 0, x, height // 6), fill=0)
             d.line((x, height - height // 6, x, height), fill=0)
@@ -259,7 +284,7 @@ def render_job(lines, url, height=70, font=None, orientation="horizontal", cable
             font = "dejavu_condensed"
     if cable:
         return render_cable(cable.get("text", ""), height, font,
-                            cable.get("diameter", 6.0), cable.get("kind", "flag"))
+                            cable.get("diameter", 6.0), cable.get("kind", "flag"), cable.get("qr") or None)
     return render_any(lines, url, height, font, orientation)
 
 

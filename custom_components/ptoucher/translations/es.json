@@ -207,6 +207,10 @@
           "name": "Tipo",
           "description": ""
         },
+        "qr": {
+          "name": "Contenido QR",
+          "description": "Vacío = sin código QR."
+        },
         "copies": {
           "name": "Copias",
           "description": "Vacío = valor de los ajustes."

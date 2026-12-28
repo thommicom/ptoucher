@@ -207,6 +207,10 @@
           "name": "Art",
           "description": ""
         },
+        "qr": {
+          "name": "QR-Inhalt",
+          "description": "Leer = kein QR-Code."
+        },
         "copies": {
           "name": "Kopien",
           "description": "Leer = Wert aus den Einstellungen."

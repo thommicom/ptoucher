@@ -109,7 +109,7 @@ Die Suche startet schon beim Tippen. Mit den Haken darunter legst du fest, worin
 ![Eigenes Label](img/06_custom.png)
 
 - **Eigenes Label** – bis zu drei Zeilen freier Text, auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. Die **Ausrichtung** wählst du direkt darunter. **Vorschau** zeigt das Label vorher.
-- **Kabellabel** – *Fahne*: der Text steht an beiden Enden, die Mitte kommt ums Kabel und die Enden werden zusammengeklebt. *Umwickeln*: der Text wiederholt sich, das Label wird ums Kabel gewickelt. Dazu den Kabeldurchmesser eintragen.
+- **Kabellabel** – *Fahne*: der Text steht an beiden Enden, die Mitte kommt ums Kabel und die Enden werden zusammengeklebt. *Umwickeln*: der Text wiederholt sich, das Label wird ums Kabel gewickelt. Dazu den Kabeldurchmesser eintragen. Auf Wunsch kommt neben den Text ein kleiner QR-Code, zum Beispiel mit dem Zielport.
 
 ## 9. Einstellungen
 
@@ -123,7 +123,7 @@ Neben jeder Einstellung steht ein kleines **ⓘ**. Fährst du mit der Maus darü
 |---|---|
 | Neue Geräte | nachfragen oder sofort drucken, Handys |
 | Label-Inhalt | Standardfelder und ihre Reihenfolge, Adresse im QR-Code |
-| Aussehen | Schrift, Ausrichtung, Vorschau |
+| Aussehen | Schrift (zehn mitgelieferte, eigene TTF/OTF hinzufügen oder Schriften aus der Liste entfernen), Ausrichtung, Vorschau |
 | Schnitt | ganzer Schnitt **oder** Halbschnitt, Kettendruck |
 | Band und Ränder | Ränder, maximale Länge, Kopien |
 | Drucker | Standarddrucker, Geräteseite, Drucker an diesem Browser |

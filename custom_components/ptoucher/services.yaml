@@ -71,6 +71,10 @@ print_cable:
           options:
             - flag
             - wrap
+    qr:
+      required: false
+      selector:
+        text:
     copies:
       required: false
       selector:

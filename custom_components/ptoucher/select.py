@@ -19,17 +19,24 @@ class PtouchFontSelect(PtouchEntity, SelectEntity):
 
     def __init__(self, entry) -> None:
         super().__init__(entry, "font")
-        self._attr_options = [label for label, _f in FONTS.values()]
+
+    def _fonts(self) -> list[dict]:
+        from . import font_list
+        return font_list(self.mgr)
+
+    @property
+    def options(self) -> list[str]:
+        return [f["label"] for f in self._fonts()]
 
     @property
     def current_option(self) -> str:
         fid = self.mgr.setting("font") or DEFAULT_FONT
-        return FONTS.get(fid, FONTS[DEFAULT_FONT])[0]
+        return next((f["label"] for f in self._fonts() if f["id"] == fid), FONTS[DEFAULT_FONT][0])
 
     async def async_select_option(self, option: str) -> None:
-        for fid, (label, _f) in FONTS.items():
-            if label == option:
-                await self.mgr.set_option("font", fid)
+        for f in self._fonts():
+            if f["label"] == option:
+                await self.mgr.set_option("font", f["id"])
                 return
 
 

@@ -207,6 +207,10 @@
           "name": "Type",
           "description": ""
         },
+        "qr": {
+          "name": "QR content",
+          "description": "Empty = no QR code."
+        },
         "copies": {
           "name": "Copies",
           "description": "Empty = value from the settings."

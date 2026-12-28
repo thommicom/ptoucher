@@ -207,6 +207,10 @@
           "name": "Type",
           "description": ""
         },
+        "qr": {
+          "name": "Contenu du QR",
+          "description": "Vide = pas de code QR."
+        },
         "copies": {
           "name": "Copies",
           "description": "Vide = valeur des paramètres."

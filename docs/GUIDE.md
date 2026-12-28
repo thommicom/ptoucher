@@ -109,7 +109,7 @@ The search starts while you type. The tick boxes below choose where to look: dev
 ![Custom label](img/06_custom.png)
 
 - **Custom label** – up to three lines of free text, optionally with a QR code, e.g. a web address or your Wi-Fi details. Pick the **orientation** right below. **Preview** shows the label first.
-- **Cable label** – *Flag*: the text sits at both ends, the middle goes around the cable and the ends are stuck together. *Wrap*: the text repeats and the label is wrapped around the cable. Enter the cable diameter.
+- **Cable label** – *Flag*: the text sits at both ends, the middle goes around the cable and the ends are stuck together. *Wrap*: the text repeats and the label is wrapped around the cable. Enter the cable diameter. Optionally a small QR code goes next to the text, e.g. with the target port.
 
 ## 9. Settings
 
@@ -123,7 +123,7 @@ Next to each setting there is a small **ⓘ**. Hover over it to see what the set
 |---|---|
 | New devices | ask or print right away, phones |
 | Label content | default fields and their order, address in the QR code |
-| Appearance | font, orientation, preview |
+| Appearance | font (ten built in, add your own TTF/OTF or remove fonts from the list), orientation, preview |
 | Cutting | full cut **or** half cut, chain printing |
 | Tape and margins | margins, maximum length, copies |
 | Printers | default printer, device page, printer on this browser |

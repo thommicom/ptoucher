@@ -52,7 +52,10 @@ from .const import (
     ALL_FIELDS,
     FONTS,
     LANGUAGES,
+    DEFAULT_FONT,
     FONTS_URL,
+    USER_FONT_PREFIX,
+    USER_FONTS_URL,
 )
 from . import msgs, printer
 from .printer import INIT, PrinterError, build_job, build_strip, check_status, print_label, print_strip, query_status
@@ -221,6 +224,9 @@ class LabelManager:
                     j["status"] = "wartet"
         # Alte Einstellungen bereinigen: Schnittarten und Neue-Geraete-Modi schliessen sich aus.
         # Es bleibt, was schon bisher galt: Halbschnitt vor ganzem Schnitt, Sofortdruck vor Nachfragen.
+        # Schrift gibt es nicht mehr (z. B. aus einer frueheren Fassung): zurueck zur Standardschrift
+        if not font_valid(self.setting("font") or DEFAULT_FONT):
+            await self.set_option("font", DEFAULT_FONT)
         if self.setting("auto_cut") and self.setting("half_cut"):
             await self.set_option("half_cut", True)
         if self.setting("auto_print") and self.opts.get(CONF_ASK_ON_NEW, True):
@@ -534,7 +540,8 @@ class LabelManager:
                 return None
             cable = {"text": text,
                      "diameter": max(1.0, min(60.0, float(cable.get("diameter") or 6))),
-                     "kind": "wrap" if cable.get("kind") == "wrap" else "flag"}
+                     "kind": "wrap" if cable.get("kind") == "wrap" else "flag",
+                     "qr": str(cable.get("qr") or "").strip()[:500] or None}
             lines, qr, name = [text], None, msgs.t(lg, "cable")
         else:
             lines = [l.strip() for l in (lines or []) if l and l.strip()][:3]
@@ -1047,6 +1054,85 @@ def ws_print_strip(hass, connection, msg):
 
 
 @websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/font_add",
+    vol.Required("name"): str,
+    vol.Required("data"): str,
+})
+@websocket_api.async_response
+async def ws_font_add(hass, connection, msg):
+    """Eigene Schrift (TTF/OTF) hochladen."""
+    import base64
+    import re
+    if mgr := _need(hass, connection, msg):
+        name = Path(msg["name"]).name
+        stem, ext = Path(name).stem, Path(name).suffix.lower()
+        stem = re.sub(r"[^A-Za-z0-9 _.-]", "", stem).strip()[:60] or "Schrift"
+        if ext not in (".ttf", ".otf"):
+            connection.send_error(msg["id"], "bad_type", "Nur TTF- oder OTF-Dateien")
+            return
+        try:
+            data = base64.b64decode(msg["data"], validate=True)
+        except ValueError:
+            connection.send_error(msg["id"], "bad_data", "Datei unlesbar")
+            return
+        if len(data) > 2_500_000:
+            connection.send_error(msg["id"], "too_big", "Datei zu groß (höchstens 2,5 MB)")
+            return
+
+        def _write() -> str | None:
+            from io import BytesIO
+            from PIL import ImageFont
+            try:
+                ImageFont.truetype(BytesIO(data), 20)
+            except OSError:
+                return None
+            printer.USER_FONT_DIR.mkdir(parents=True, exist_ok=True)
+            target = printer.USER_FONT_DIR / f"{stem}{ext}"
+            target.write_bytes(data)
+            return target.name
+
+        fname = await hass.async_add_executor_job(_write)
+        if fname is None:
+            connection.send_error(msg["id"], "bad_font", "Das ist keine gültige Schriftdatei")
+            return
+        mgr.notify()
+        connection.send_result(msg["id"], {"id": USER_FONT_PREFIX + fname, "fonts": font_list(mgr)})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/font_remove",
+    vol.Required("font"): str,
+})
+@websocket_api.async_response
+async def ws_font_remove(hass, connection, msg):
+    """Schrift aus der Liste nehmen: eigene wird geloescht, mitgelieferte ausgeblendet."""
+    if mgr := _need(hass, connection, msg):
+        fid = msg["font"]
+        if fid == DEFAULT_FONT:
+            connection.send_error(msg["id"], "keep", "Die Standardschrift bleibt immer")
+            return
+        if fid.startswith(USER_FONT_PREFIX) and printer.USER_FONT_DIR is not None:
+            path = printer.USER_FONT_DIR / Path(fid[len(USER_FONT_PREFIX):]).name
+            await hass.async_add_executor_job(lambda: path.unlink(missing_ok=True))
+        elif fid in FONTS:
+            hidden = list(dict.fromkeys([*(mgr.setting("fonts_hidden") or []), fid]))
+            await mgr.set_option("fonts_hidden", hidden)
+        if mgr.setting("font") == fid:
+            await mgr.set_option("font", DEFAULT_FONT)
+        mgr.notify()
+        connection.send_result(msg["id"], {"fonts": font_list(mgr)})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/font_restore"})
+@websocket_api.async_response
+async def ws_font_restore(hass, connection, msg):
+    """Entfernte mitgelieferte Schriften wieder in die Liste holen."""
+    if mgr := _need(hass, connection, msg):
+        await mgr.set_option("fonts_hidden", [])
+        connection.send_result(msg["id"], {"fonts": font_list(mgr)})
+
+
+@websocket_api.websocket_command({
     vol.Required("type"): "ptoucher/print_custom",
     vol.Optional("lines", default=[]): [str],
     vol.Optional("qr", default=""): str,
@@ -1231,7 +1317,7 @@ def clean_job_opts(raw: dict | None) -> dict:
         try:
             if k in ("auto_cut", "half_cut", "chain"):
                 out[k] = bool(v)
-            elif k == "font" and v in FONTS:
+            elif k == "font" and font_valid(v):
                 out[k] = v
             elif k == "orientation" and v in ORIENT_KEYS:
                 out[k] = v
@@ -1246,11 +1332,35 @@ def clean_job_opts(raw: dict | None) -> dict:
     return out
 
 
+def font_valid(fid) -> bool:
+    """Mitgelieferte Schrift oder vorhandene eigene Schrift."""
+    if fid in FONTS:
+        return True
+    if isinstance(fid, str) and fid.startswith(USER_FONT_PREFIX) and printer.USER_FONT_DIR is not None:
+        return (printer.USER_FONT_DIR / Path(fid[len(USER_FONT_PREFIX):]).name).is_file()
+    return False
+
+
+def font_list(mgr) -> list[dict]:
+    """Schriften fuer die Auswahl: mitgelieferte (ohne entfernte) und eigene."""
+    hidden = set(mgr.setting("fonts_hidden") or [])
+    out = [{"id": fid, "label": label, "url": f"{FONTS_URL}/{fname}" if fname else "", "user": False}
+           for fid, (label, fname) in FONTS.items() if fid == DEFAULT_FONT or fid not in hidden]
+    d = printer.USER_FONT_DIR
+    if d is not None and d.is_dir():
+        for f in sorted(d.iterdir()):
+            if f.suffix.lower() in (".ttf", ".otf"):
+                out.append({"id": USER_FONT_PREFIX + f.name, "label": f.stem.replace("_", " "),
+                            "url": f"{USER_FONTS_URL}/{f.name}", "user": True})
+    return out
+
+
 SETTING_KEYS = {
     "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
     "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str,
     "default_fields": list, "field_order": list, "default_printer": str, "notify_targets": list, "language": str,
     "keep_new_h": float, "keep_hidden_d": float, "keep_printed_d": float, "keep_queue_d": float, "url_mode": str, "custom_url": str,
+    "fonts_hidden": list,
 }
 
 
@@ -1263,10 +1373,8 @@ def ws_settings(hass, connection, msg):
                          "default_printer": (mgr.printer() or {}).get("id", "")},
             "printers": [{"id": p["id"], "name": p["name"], "kind": p["kind"]} for p in mgr.printers()],
             "urls": _urls(hass),
-            "fonts": [
-                {"id": fid, "label": label, "url": f"{FONTS_URL}/{fname}" if fname else ""}
-                for fid, (label, fname) in FONTS.items()
-            ],
+            "fonts": font_list(mgr),
+            "fonts_hidden": [{"id": f, "label": FONTS[f][0]} for f in (mgr.setting("fonts_hidden") or []) if f in FONTS],
             "printer_device_id": _printer_device_id(hass, mgr),
             "notify_targets": _mobile_targets(hass),
         })
@@ -1301,7 +1409,7 @@ async def ws_set(hass, connection, msg):
         key, value = msg["key"], msg["value"]
         try:
             if key == "font":
-                if value not in FONTS:
+                if not font_valid(value):
                     raise ValueError("unbekannte Schrift")
             elif key == "orientation":
                 if value not in ORIENT_KEYS:
@@ -1391,7 +1499,7 @@ async def ws_preview(hass, connection, msg):
         connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
 
 
-WS_COMMANDS = [ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_hide, ws_forget, ws_job, ws_check,
+WS_COMMANDS = [ws_font_add, ws_font_remove, ws_font_restore, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_hide, ws_forget, ws_job, ws_check,
                ws_settings, ws_set, ws_preview, ws_browser_status, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 
@@ -1409,6 +1517,7 @@ async def _setup_panel(hass: HomeAssistant, show: bool) -> None:
                     str(Path(__file__).parent / "fonts"),
                     True,
                 ),
+                StaticPathConfig(USER_FONTS_URL, str(printer.USER_FONT_DIR), False),
             ]
         )
         for cmd in WS_COMMANDS:
@@ -1456,6 +1565,8 @@ def _migrate_printer(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _migrate_printer(hass, entry)
+    printer.USER_FONT_DIR = Path(hass.config.path("ptoucher_fonts"))
+    await hass.async_add_executor_job(lambda: printer.USER_FONT_DIR.mkdir(parents=True, exist_ok=True))
     mgr = LabelManager(hass, entry)
     await mgr.async_start()
     entry.runtime_data = mgr
@@ -1492,7 +1603,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async def _svc_print_cable(call: ServiceCall) -> None:
         d = call.data
         mgr.enqueue_custom([], None, {"text": d["text"], "diameter": d.get("diameter", 6),
-                                      "kind": d.get("type", "flag")}, copies=d.get("copies"), printer=_pid(call))
+                                      "kind": d.get("type", "flag"), "qr": d.get("qr", "")},
+                           copies=d.get("copies"), printer=_pid(call))
 
     hass.services.async_register(
         DOMAIN, "print_text", _svc_print_text,
@@ -1509,6 +1621,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             vol.Required("text"): cv.string,
             vol.Optional("diameter", default=6): vol.All(vol.Coerce(float), vol.Range(min=1, max=60)),
             vol.Optional("type", default="flag"): vol.In(["flag", "wrap"]),
+            vol.Optional("qr", default=""): cv.string,
             vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
             vol.Optional("printer"): cv.string,
         }),

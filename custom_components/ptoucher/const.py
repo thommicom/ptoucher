@@ -27,13 +27,18 @@ ORIENTATIONS = {"horizontal": "Horizontal (Text entlang des Bands)", "vertical":
 # Schriften: id -> (Anzeigename, Datei in fonts/)
 FONTS = {
     "system": ("Schmal (Standard)", ""),
-    "dejavu_sans": ("DejaVu Sans (breit)", "dejavu_sans.ttf"),
     "dejavu_condensed": ("DejaVu Sans schmal", "dejavu_condensed.ttf"),
-    "dejavu_serif": ("DejaVu Serif", "dejavu_serif.ttf"),
-    "dejavu_mono": ("DejaVu Mono", "dejavu_mono.ttf"),
-    "poppins": ("Poppins", "poppins.ttf"),
+    "arimo": ("Arimo (wie Arial)", "arimo.ttf"),
     "inter": ("Inter", "inter.otf"),
+    "roboto_condensed": ("Roboto Condensed", "roboto_condensed.ttf"),
+    "oswald": ("Oswald", "oswald.ttf"),
+    "bebas_neue": ("Bebas Neue (nur Großbuchstaben)", "bebas_neue.ttf"),
+    "comic_neue": ("Comic Neue (wie Comic Sans)", "comic_neue.ttf"),
+    "dancing_script": ("Dancing Script (geschwungen)", "dancing_script.ttf"),
+    "courier_prime": ("Courier Prime (Schreibmaschine)", "courier_prime.ttf"),
 }
+USER_FONT_PREFIX = "user:"
+USER_FONTS_URL = "/ptoucher_static/userfonts"
 DEFAULT_FONT = "system"
 
 FIELD_NAME = "name"
@@ -72,11 +77,12 @@ DEFAULTS = {
     "keep_hidden_d": 7,     # ausgeblendete: nach X Tagen aus der Liste
     "keep_printed_d": 7,    # gedruckte: nach X Tagen aus der Liste
     "keep_queue_d": 7,      # offene Auftraege: nach X Tagen aus der Warteschlange
+    "fonts_hidden": [],     # mitgelieferte Schriften, die aus der Liste entfernt wurden
 }
 # Einstellungen, die ohne Neuladen der Integration wirken
 LIVE_KEYS = {
     "ask_on_new", "auto_print", "show_sidebar", "default_fields", "field_order", "default_printer",
-    "keep_new_h", "keep_hidden_d", "keep_printed_d", "keep_queue_d",
+    "keep_new_h", "keep_hidden_d", "keep_printed_d", "keep_queue_d", "fonts_hidden",
     "auto_cut", "half_cut", "chain", "margin_mm", "copies", "font", "trail_mm", "max_len_mm", "orientation", "language", "url_mode", "custom_url",
 }
 SIGNAL_UPDATE = "ptoucher_update"
