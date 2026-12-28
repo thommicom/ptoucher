@@ -849,12 +849,17 @@ class LabelManager:
         if not q:
             return []
         areas = {a.id: a.name.lower() for a in ar.async_get(self.hass).async_list_areas()}
+        # Entitaeten je Geraet (ID und Name), damit auch danach gesucht werden kann
+        ents: dict[str, list[str]] = {}
+        for e in er.async_get(self.hass).entities.values():
+            if e.device_id:
+                ents.setdefault(e.device_id, []).extend([e.entity_id, e.name or "", e.original_name or ""])
         out = []
         for dev in _all_devices(dr.async_get(self.hass)):
             if not self._relevant(dev):
                 continue
-            hay = " ".join([dev.name or "", dev.name_by_user or "",
-                            areas.get(dev.area_id or "", "")]).lower()
+            hay = " ".join([dev.name or "", dev.name_by_user or "", areas.get(dev.area_id or "", ""),
+                            dev.manufacturer or "", dev.model or "", *ents.get(dev.id, [])]).lower()
             if q in hay:
                 out.append(self._row(dev, self.devices.get(dev.id)))
             if len(out) >= 300:
