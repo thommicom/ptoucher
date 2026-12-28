@@ -225,6 +225,10 @@ class LabelManager:
         self._unsubs.append(
             self.hass.bus.async_listen("mobile_app_notification_action", self._on_action)
         )
+        from homeassistant.helpers.event import async_track_time_interval
+        from datetime import timedelta
+        self._unsubs.append(async_track_time_interval(self.hass, self._cleanup, timedelta(hours=1)))
+        self.entry.async_create_background_task(self.hass, self._cleanup(), "ptoucher_cleanup")
         self.entry.async_create_background_task(self.hass, self._worker(), "ptoucher_spooler")
         self.entry.async_create_background_task(self.hass, self._first_check(), "ptoucher_first_check")
 
@@ -362,6 +366,8 @@ class LabelManager:
         self.hass.config_entries.async_update_entry(
             self.entry, options={**self.entry.options, **new}
         )
+        if key.startswith("keep_"):
+            self.hass.async_create_task(self._cleanup())
         if key == CONF_SHOW_SIDEBAR:
             frontend.async_remove_panel(self.hass, PANEL_URL, warn_if_unknown=False)
             await _setup_panel(self.hass, bool(value))
@@ -880,6 +886,37 @@ class LabelManager:
         out.sort(key=lambda d: (d["area_name"], d["name_by_user"] or d["name"]))
         return out
 
+    async def _cleanup(self, _now=None) -> None:
+        """Listen automatisch aufraeumen (Zeiten in den Einstellungen, 0 = nie)."""
+        now = time.time()
+        def num(k):
+            try:
+                return max(0.0, float(self.setting(k) or 0))
+            except (TypeError, ValueError):
+                return 0.0
+        new_s, hid_s = num("keep_new_h") * 3600, num("keep_hidden_d") * 86400
+        prn_s, que_s = num("keep_printed_d") * 86400, num("keep_queue_d") * 86400
+        changed = False
+        for did, m in list(self.devices.items()):
+            if m.get("hidden"):
+                if hid_s and now - float(m.get("hidden_at") or m.get("added") or now) > hid_s:
+                    del self.devices[did]; changed = True
+            elif m.get("printed"):
+                if prn_s and now - float(m.get("printed_at") or m.get("added") or now) > prn_s:
+                    del self.devices[did]; changed = True
+            elif new_s and now - float(m.get("added") or now) > new_s:
+                m["hidden"], m["hidden_at"] = True, now
+                self.pending.discard(did)
+                changed = True
+        if que_s:
+            keep = [j for j in self.queue
+                    if j["status"] in ("fertig", "druckt") or now - float(j.get("created") or now) <= que_s]
+            if len(keep) != len(self.queue):
+                self.queue = keep; changed = True
+        if changed:
+            await self._save()
+            self.notify()
+
     async def forget(self, device_ids: list[str]) -> int:
         """Geraete aus den P-Toucher-Listen loeschen (das Geraet in Home Assistant bleibt)."""
         n = 0
@@ -896,6 +933,7 @@ class LabelManager:
         if device_id not in self.devices:
             self.devices[device_id] = {"added": time.time(), "printed": False, "hidden": hidden}
         self.devices[device_id]["hidden"] = hidden
+        self.devices[device_id]["hidden_at"] = time.time() if hidden else 0
         await self._save()
 
     def snapshot(self) -> dict:
@@ -1161,7 +1199,8 @@ def clean_job_opts(raw: dict | None) -> dict:
 SETTING_KEYS = {
     "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
     "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str,
-    "default_fields": list, "field_order": list, "default_printer": str, "notify_targets": list, "language": str, "url_mode": str, "custom_url": str,
+    "default_fields": list, "field_order": list, "default_printer": str, "notify_targets": list, "language": str,
+    "keep_new_h": float, "keep_hidden_d": float, "keep_printed_d": float, "keep_queue_d": float, "url_mode": str, "custom_url": str,
 }
 
 
@@ -1239,6 +1278,8 @@ async def ws_set(hass, connection, msg):
                 value = [f for f in ALL_FIELDS if f in value]
                 if not value:
                     raise ValueError("mindestens ein Feld")
+            elif key in ("keep_new_h", "keep_hidden_d", "keep_printed_d", "keep_queue_d"):
+                value = max(0.0, min(8760.0, float(value)))
             elif key == "margin_mm":
                 value = max(1.0, min(30.0, float(value)))
             elif key == "trail_mm":
