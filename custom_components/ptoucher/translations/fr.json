@@ -346,14 +346,14 @@
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "adapter": "{_f_adapter}"
+            "adapter": "Adaptateur Bluetooth"
           }
         },
         "confirm_adapter": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "accept": "{_f_accept}"
+            "accept": "Oui, l'utiliser pour l'imprimante"
           }
         },
         "pair": {
@@ -364,62 +364,62 @@
           "title": "{_t}",
           "description": "{_d}",
           "menu_options": {
-            "adapter": "{_o_adapter}",
-            "luck": "{_o_luck}"
+            "adapter": "Rechercher des imprimantes Bluetooth",
+            "luck": "Tentez votre chance (Wi-Fi, USB, navigateur web, Home Assistant)"
           }
         },
         "luck": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "device": "{_f_device}",
-            "host": "{_f_host}"
+            "device": "Imprimante trouvée",
+            "host": "Ou adresse (p. ex. 192.168.1.50 ou usb:/dev/usb/lp0)"
           }
         },
         "not_found": {
           "title": "{_t}",
           "description": "{_d}",
           "menu_options": {
-            "pair": "{_o_pair}",
-            "cancel_setup": "{_o_cancel_setup}"
+            "pair": "Rechercher à nouveau",
+            "cancel_setup": "Annuler la configuration"
           }
         },
         "select_printer": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "printer": "{_f_printer}"
+            "printer": "Imprimante"
           }
         },
         "check": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "skip": "{_f_skip}"
+            "skip": "Continuer quand même (vérifier plus tard)"
           }
         },
         "manual": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "adapter": "{_f_adapter}",
-            "printer_mac": "{_f_printer_mac}"
+            "adapter": "Adresse de l'adaptateur Bluetooth",
+            "printer_mac": "Adresse de l'imprimante"
           }
         }
       },
       "error": {
-        "scan_failed": "{_e_scan_failed}",
-        "not_found": "{_e_not_found}",
-        "pair_failed": "{_e_pair_failed}",
-        "cannot_connect": "{_e_cannot_connect}",
-        "cannot_reach": "{_e_cannot_reach}",
-        "unsuitable": "{_e_unsuitable}"
+        "scan_failed": "La recherche n'a pas pu démarrer.",
+        "not_found": "Aucune P-Touch trouvée. Est-elle allumée et le voyant Bluetooth clignote-t-il ?",
+        "pair_failed": "L'appairage a échoué. Maintenez à nouveau le bouton Bluetooth et réessayez.",
+        "cannot_connect": "Appairée, mais injoignable pour le moment. L'imprimante est-elle allumée ?",
+        "cannot_reach": "Injoignable pour le moment. L'imprimante est-elle allumée et branchée ?",
+        "unsuitable": "Ce n'est pas une étiqueteuse P-Touch (par exemple une imprimante papier). Choisissez une autre imprimante ou annulez la configuration."
       },
       "abort": {
-        "cancelled": "{_a_cancelled}",
-        "no_adapter": "{_a_no_adapter}",
-        "declined": "{_a_declined}",
-        "already_configured": "{_a_already_configured}"
+        "cancelled": "Configuration annulée.",
+        "no_adapter": "Aucun adaptateur Bluetooth trouvé.",
+        "declined": "La configuration n'est alors pas possible, désolé.",
+        "already_configured": "Cette imprimante est déjà configurée."
       }
     }
   }

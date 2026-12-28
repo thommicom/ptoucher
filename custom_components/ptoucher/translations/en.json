@@ -346,14 +346,14 @@
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "adapter": "{_f_adapter}"
+            "adapter": "Bluetooth adapter"
           }
         },
         "confirm_adapter": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "accept": "{_f_accept}"
+            "accept": "Yes, use it for the printer"
           }
         },
         "pair": {
@@ -364,62 +364,62 @@
           "title": "{_t}",
           "description": "{_d}",
           "menu_options": {
-            "adapter": "{_o_adapter}",
-            "luck": "{_o_luck}"
+            "adapter": "Search Bluetooth printers",
+            "luck": "Try your luck (Wi-Fi, USB, web browser, Home Assistant)"
           }
         },
         "luck": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "device": "{_f_device}",
-            "host": "{_f_host}"
+            "device": "Printer found",
+            "host": "Or address (e.g. 192.168.1.50 or usb:/dev/usb/lp0)"
           }
         },
         "not_found": {
           "title": "{_t}",
           "description": "{_d}",
           "menu_options": {
-            "pair": "{_o_pair}",
-            "cancel_setup": "{_o_cancel_setup}"
+            "pair": "Search again",
+            "cancel_setup": "Cancel setup"
           }
         },
         "select_printer": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "printer": "{_f_printer}"
+            "printer": "Printer"
           }
         },
         "check": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "skip": "{_f_skip}"
+            "skip": "Continue anyway (check later)"
           }
         },
         "manual": {
           "title": "{_t}",
           "description": "{_d}",
           "data": {
-            "adapter": "{_f_adapter}",
-            "printer_mac": "{_f_printer_mac}"
+            "adapter": "Bluetooth adapter address",
+            "printer_mac": "Printer address"
           }
         }
       },
       "error": {
-        "scan_failed": "{_e_scan_failed}",
-        "not_found": "{_e_not_found}",
-        "pair_failed": "{_e_pair_failed}",
-        "cannot_connect": "{_e_cannot_connect}",
-        "cannot_reach": "{_e_cannot_reach}",
-        "unsuitable": "{_e_unsuitable}"
+        "scan_failed": "The search could not be started.",
+        "not_found": "No P-Touch found. Is it on and is the Bluetooth light blinking?",
+        "pair_failed": "Pairing failed. Hold the Bluetooth button again and retry.",
+        "cannot_connect": "Paired, but not reachable right now. Is the printer on?",
+        "cannot_reach": "Not reachable right now. Is the printer switched on and connected?",
+        "unsuitable": "This is not a P-Touch label printer (for example a sheet printer). Please choose another printer or cancel the setup."
       },
       "abort": {
-        "cancelled": "{_a_cancelled}",
-        "no_adapter": "{_a_no_adapter}",
-        "declined": "{_a_declined}",
-        "already_configured": "{_a_already_configured}"
+        "cancelled": "Setup cancelled.",
+        "no_adapter": "No Bluetooth adapter found.",
+        "declined": "Setup is not possible without it, sorry.",
+        "already_configured": "This printer is already set up."
       }
     }
   }
