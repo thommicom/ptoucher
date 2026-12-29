@@ -155,13 +155,17 @@ Die Reihenfolge auf der Seite: erst das Ziel, dann der Text, dann Form und Durch
 
 Hier legst du fest, wohin das Kabel führt (optional):
 
+- **Geräte-QR-Code scannen** – ganz oben. Öffnet in der Home-Assistant-App den Scanner der App, im Browser die Kamera. Halte sie auf den QR-Code am Gerät, etwa ein Gerätelabel von P-Toucher. Sobald der Code erkannt ist, sind Gerät und – wenn der Code zu einem Port gehört – auch der Port gewählt. Passt der Code zu keinem Gerät, steht sein Inhalt im Suchfeld. Alles lässt sich danach noch ändern.
+
 1. **Gerät suchen** – nach Name, Bereich oder Integration tippen, etwa „Fritz“, „UniFi“ oder „Technik“. Geräte, bei denen der Begriff im Namen steht, und Geräte mit Ports (Switches, Router) stehen oben. Zu jedem Treffer steht die Integration, die Zahl der Ports und der Bereich dabei. Erst acht Treffer, der Rest über „weitere Treffer anzeigen“.
 2. **Gerät antippen** – es erscheint als Karte. „Anderes Gerät“ wählt neu.
 3. **Port** – kennt Home Assistant die Ports des Geräts (bei UniFi zum Beispiel jeder Port als eigenes Gerät oder als Schalter), gibt es eine Auswahlliste. Sonst – oder über „Eigene Angabe …“ – ein freies Feld, etwa „5“, „LAN 2“ oder „Steckplatz 3“.
 
 Das geht genauso für Stromkabel: Ist die Steckdose in Home Assistant ein Gerät (etwa ein smarter Zwischenstecker), wählst du sie als Ziel.
 
-**QR-Code** – drei Möglichkeiten:
+**QR-Code** – ohne Ziel steht hier ein freies Feld **QR-Code (optional)**. Was du einträgst, kommt in den QR-Code, etwa ein Patchfeld oder eine Webadresse. Bleibt es leer, kommt kein QR-Code aufs Label, und der Text bekommt den ganzen Platz.
+
+Ist ein Gerät gewählt, gibt es drei Möglichkeiten:
 
 - **Kein QR-Code**
 - **Link zum Ziel in Home Assistant** – wird von selbst gewählt, sobald ein Gerät gewählt ist. Ist ein Port gewählt, der in Home Assistant ein eigenes Gerät oder eine eigene Entität hat, öffnet der Code genau diesen Port; sonst die Seite des Geräts. Unter der Auswahl steht, wohin er führt. Die Adresse kommt aus den Einstellungen (*Adresse im QR-Code*).
@@ -169,9 +173,9 @@ Das geht genauso für Stromkabel: Ist die Steckdose in Home Assistant ein Gerät
 
 ### Text auf dem Label
 
-Sobald Gerät und Port gewählt sind, steht der passende Text schon im Feld: nur der Gerätename, wenn kein Port gewählt ist, sonst Gerätename und Port – zum Beispiel „USW Technik 1 · Port 5“. Es steht immer der gewählte Port da, nie der Name einer Entität.
+Sobald Gerät und Port gewählt sind, steht der passende Text schon im Feld: nur der Gerätename, wenn kein Port gewählt ist, sonst oben der Gerätename und darunter der Port – zum Beispiel „USW Technik 1“ und darunter „Port 5“. Mit der Eingabetaste fängst du selbst eine neue Zeile an. Es steht immer der gewählte Port da, nie der Name einer Entität.
 
-- Du kannst den Text ändern oder ergänzen, etwa „Server → USW Technik 1 · Port 5“. Danach überschreibt ein neues Ziel deinen Text nicht mehr.
+- Du kannst den Text ändern oder ergänzen, etwa „Server → USW Technik 1“. Danach überschreibt ein neues Ziel deinen Text nicht mehr.
 - Löschst du den Text ganz, kommen nur QR-Code und Bild aufs Label.
 - Ohne Ziel tippst du den Text einfach selbst.
 

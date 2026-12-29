@@ -155,13 +155,17 @@ The order on the page: destination first, then the text, then shape and diameter
 
 Here you set where the cable goes (optional):
 
+- **Scan device QR code** – at the very top. Opens the app's scanner in the Home Assistant app, the camera in a browser. Point it at the QR code on the device, e.g. a P-Toucher device label. Once the code is recognised, the device and – if the code belongs to a port – the port are chosen. If the code matches no device, its content goes into the search field. You can still change everything afterwards.
+
 1. **Search device** – type a name, area or integration, e.g. “Fritz”, “UniFi” or “office”. Devices with the term in their name and devices with ports (switches, routers) come first. Each result shows the integration, the number of ports and the area. Eight results at first, the rest via “show more results”.
 2. **Tap the device** – it appears as a card. “Other device” picks again.
 3. **Port** – if Home Assistant knows the device's ports (with UniFi, for example, each port as its own device or as a switch), you get a list. Otherwise – or via “Own entry …” – a free field, e.g. “5”, “LAN 2” or “slot 3”.
 
 The same works for power cables: if the socket is a device in Home Assistant (e.g. a smart plug), pick it as destination.
 
-**QR code** – three choices:
+**QR code** – without a destination there is a free field **QR code (optional)**. Whatever you enter goes into the QR code, e.g. a patch panel or a web address. Leave it empty and no QR code goes on the label; the text gets all the space.
+
+With a device chosen, there are three choices:
 
 - **No QR code**
 - **Link to the destination in Home Assistant** – picked automatically once a device is chosen. If a port is chosen that has its own device or entity in Home Assistant, the code opens exactly that port; otherwise the device page. Below the choice it says where it leads. The address comes from the settings (*Address in the QR code*).
@@ -169,9 +173,9 @@ The same works for power cables: if the socket is a device in Home Assistant (e.
 
 ### Text on the label
 
-Once device and port are chosen, the matching text is already in the field: just the device name if no port is chosen, otherwise device name and port – e.g. “USW Office · Port 5”. It is always the chosen port, never the name of an entity.
+Once device and port are chosen, the matching text is already in the field: just the device name if no port is chosen, otherwise the device name on top and the port below – e.g. “USW Office” and below it “Port 5”. Press Enter to start a new line yourself. It is always the chosen port, never the name of an entity.
 
-- You can change or extend the text, e.g. “Server → USW Office · Port 5”. After that, a new destination no longer overwrites your text.
+- You can change or extend the text, e.g. “Server → USW Office”. After that, a new destination no longer overwrites your text.
 - If you delete the text completely, only QR code and image go on the label.
 - Without a destination, simply type the text yourself.
 
