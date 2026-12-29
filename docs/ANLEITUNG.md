@@ -67,6 +67,16 @@ Unter **Alle Optionen** kannst du für diesen einen Druck alles anpassen:
 - **Schneiden und Band** – Schnitt, Ränder, maximale Länge, Kopien.
 - **Vorschau** – zeigt das Label mit genau diesen Einstellungen, bevor du druckst.
 
+### Standard und einzelner Druck
+
+Die **Einstellungen** geben nur die Standardwerte vor. Jeder einzelne Druck bekommt seine eigenen Optionen mit: Was du unter *Alle Optionen* änderst, gilt nur für diesen Druck und ändert die Einstellungen nicht. Mit **Auf Standard zurücksetzen** holst du in jedem Druckdialog wieder die Werte aus den Einstellungen.
+
+**Erneut drucken:**
+
+- **Gerät aus „Gedruckt“** – der Druckdialog ist mit den Optionen vom letzten Druck dieses Geräts vorbelegt: gleiche Felder, gleiche Texte, gleicher Rahmen und so weiter. Ein farbiger Hinweis zeigt das an, mit Datum und Uhrzeit des letzten Drucks. „Jetzt drucken“ druckt dann genau so wie beim letzten Mal; „Auf Standard zurücksetzen“ nimmt wieder die Einstellungen.
+- **Warteschlange, „Erneut“** – der Auftrag wird unverändert wiederholt.
+- **Eigenes Label, Verlauf** – jedes Label behält seine Optionen; „Erneut drucken“ wiederholt es genau so, „Übernehmen“ holt Text und Optionen in die Felder.
+
 > **Gut zu wissen:** Wer den Namen in der Tabelle selbst ändert, benennt das Gerät auch in Home Assistant um. Nur fürs Label änderst du ihn im Druckdialog oder unter *Eigenes Label*.
 
 ## 5. Nachfrage aufs Handy

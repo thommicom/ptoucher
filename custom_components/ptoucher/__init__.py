@@ -656,6 +656,8 @@ class LabelManager:
         return self._push({
             "device_id": device_id, "name": name, "lines": lines, "url": url,
             "copies": self._copies(copies), "opts": clean_job_opts(opts),
+            # fuer „Erneut drucken“: so wurde das Label zusammengestellt
+            "fields": list(fields), "texts": dict(texts or {}),
         }, printer, via)
 
     def enqueue_custom(self, lines: list[str], qr: str | None, cable: dict | None = None,
@@ -706,10 +708,11 @@ class LabelManager:
                       texts: dict | None = None) -> dict | None:
         """Mehrere Geraete als ein Streifen in einem Druckdurchgang (spart den Vorlauf je Label)."""
         fields = fields or self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS]
+        xtexts = {k: v for k, v in (texts or {}).items() if k in EXTRA_FIELDS}
         items = []
         for did in dict.fromkeys(device_ids):
             # Bei mehreren Geraeten gelten nur die freien Zusatzzeilen fuer alle
-            res = self.lines_for(did, fields, {k: v for k, v in (texts or {}).items() if k in EXTRA_FIELDS})
+            res = self.lines_for(did, fields, xtexts)
             if res is None:
                 continue
             name, lines, url = res
@@ -725,11 +728,12 @@ class LabelManager:
             it = items[0]
             return self._push({"device_id": it["device_id"], "name": it["name"], "lines": it["lines"],
                                "url": it["url"], "copies": self._copies(copies),
-                               "opts": clean_job_opts(opts)}, printer, via)
+                               "opts": clean_job_opts(opts), "fields": list(fields), "texts": xtexts}, printer, via)
         lg = msgs.lang_of(self.hass, self.setting("language"))
         return self._push({
             "name": msgs.t(lg, "strip", n=len(items)), "lines": [it["name"] for it in items],
             "items": items, "copies": self._copies(copies), "opts": clean_job_opts(opts),
+            "fields": list(fields), "texts": xtexts,
         }, printer, via)
 
     def delete_job(self, job_id: int) -> bool:
@@ -846,6 +850,10 @@ class LabelManager:
             meta = self.devices.setdefault(did, {"added": time.time(), "printed": False, "hidden": False})
             meta["printed"] = True
             meta["printed_at"] = time.time()
+            if job.get("fields"):
+                # Optionen dieses Drucks merken: „Erneut drucken“ belegt den Dialog damit vor
+                meta["last"] = {"fields": job["fields"], "texts": job.get("texts") or {}, "opts": job.get("opts") or {},
+                                "copies": job.get("copies") or 1, "printer": job.get("printer") or "", "at": time.time()}
             # Nachfrage zu diesem Geraet erledigt: Meldung in Home Assistant und auf dem Handy entfernen
             self.pending.discard(did)
             await self._clear(did)
@@ -1043,6 +1051,7 @@ class LabelManager:
             "printed_at": (meta or {}).get("printed_at", 0),
             "hidden": (meta or {}).get("hidden", False),
             "tracked": meta is not None,
+            "last": (meta or {}).get("last"),
         }
 
     def list_devices(self, group: str) -> list[dict]:

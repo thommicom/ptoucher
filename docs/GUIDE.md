@@ -67,6 +67,16 @@ Under **All options** you can change everything for this one print:
 - **Cutting and tape** – cut, margins, maximum length, copies.
 - **Preview** – shows the label with exactly these settings before you print.
 
+### Defaults and the single print
+
+The **settings** only set the defaults. Every single print gets its own options: what you change under *All options* applies to this print only and doesn't change the settings. **Reset to defaults** brings back the values from the settings in every print dialog.
+
+**Print again:**
+
+- **Device under “Printed”** – the print dialog is prefilled with the options from that device's last print: same fields, same texts, same frame and so on. A coloured note shows this, with the date and time of the last print. “Print now” then prints exactly like last time; “Reset to defaults” switches back to the settings.
+- **Queue, “Retry”** – the job is repeated unchanged.
+- **Custom label, history** – every label keeps its options; “Print again” repeats it exactly, “Use” loads text and options into the fields.
+
 > **Good to know:** changing the name in the table itself renames the device in Home Assistant too. To change it for the label only, use the print dialog or *Custom label*.
 
 ## 5. Asking on your phone
