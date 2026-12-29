@@ -233,7 +233,7 @@ Unter **Aussehen → Bild und Anordnung** (als Standard) und in den Druckoptione
 ![Schnitt](img/05b_cut.png)
 
 - **Automatisch abschneiden** – jedes Label wird ganz abgeschnitten.
-- **Halbschnitt** – nur das Label wird durchgeschnitten, das Trägerband bleibt ganz. So hängen mehrere Labels als Streifen zusammen und lassen sich leicht abziehen.
+- **Halbschnitt** – nur das Label wird durchgeschnitten, das Trägerband bleibt ganz. So hängen mehrere Labels als Streifen zusammen und lassen sich leicht abziehen. Nur bei Druckern mit Halbschnitt-Messer, etwa PT-P750W oder PT-P900; der PT-P710BT schneidet laut Brother nur ganz. Dort ist die Option ausgegraut, und ein früher gewählter Halbschnitt wird zum ganzen Schnitt.
 - Beides zusammen geht nicht. Schaltest du das eine ein, geht das andere aus.
 - **Kettendruck** – nach dem letzten Label kein Vorschub und kein Schnitt. Das spart Band beim nächsten Druck, das letzte Label kommt aber erst mit dem nächsten Druck heraus. Geht mit beiden Schnittarten.
 

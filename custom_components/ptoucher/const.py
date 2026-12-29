@@ -108,6 +108,9 @@ POS_KEYS = ["left", "right", "top", "bottom"]
 FEATURES = ("auto_cut", "half_cut", "chain", "high_res", "mirror", "invert")
 MODEL_CAPS = {
     "PT-P300BT": {"auto_cut": False, "half_cut": False, "chain": False, "high_res": False},
+    # Nur ganzer Schnitt (Brother: „Cutter: full cut/guillotine type“; Halbschnitt-Bit laut Befehlsreferenz PT-P700 „not used“)
+    "PT-P710BT": {"half_cut": False},
+    "PT-P700": {"half_cut": False},
     "PT-E310BT": {"half_cut": False, "high_res": False},
     "PT-D610BT": {"half_cut": False, "high_res": False},
     "PT-D460BT": {"half_cut": False, "high_res": False},

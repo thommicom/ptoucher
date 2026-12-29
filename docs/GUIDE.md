@@ -233,7 +233,7 @@ Under **Appearance → Image and layout** (as default) and in the print options 
 ![Cutting](img/en/05b_cut.png)
 
 - **Cut automatically** – every label is cut off completely.
-- **Half cut** – only the label is cut, the backing stays whole, so several labels hang together as a strip and peel off easily.
+- **Half cut** – only the label is cut, the backing stays whole, so several labels hang together as a strip and peel off easily. Only on printers with a half-cut blade, e.g. PT-P750W or PT-P900; according to Brother the PT-P710BT only does full cuts. There the option is greyed out, and a half cut chosen earlier becomes a full cut.
 - The two don't go together. Turning one on turns the other off.
 - **Chain printing** – no feed and no cut after the last label. Saves tape on the next print, but the last label only comes out with the next print. Works with both cut types.
 

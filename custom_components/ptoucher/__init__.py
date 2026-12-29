@@ -582,7 +582,11 @@ class LabelManager:
         """Druckeinstellungen fuer einen Auftrag; was der Drucker nicht kann, bleibt aus."""
         st = {**self.print_settings(), **(job.get("opts") or {})}
         prn = prn or self.printer(job.get("printer")) or self.printer() or {}
-        for f, ok in caps_for(prn.get("name", "")).items():
+        caps = caps_for(prn.get("name", ""))
+        # Halbschnitt gewuenscht, aber der Drucker kann nur ganz schneiden: dann ganz schneiden statt gar nicht
+        if st.get("half_cut") and not caps.get("half_cut", True) and caps.get("auto_cut", True):
+            st["auto_cut"] = True
+        for f, ok in caps.items():
             if not ok:
                 st[f] = False
         return st

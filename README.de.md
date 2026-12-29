@@ -35,7 +35,7 @@ Kein Tippen. Keine Klebezettel. Kein Rätselraten.
 | 📱 **Fragt aufs Handy** | Neues Gerät? Eine Push-Nachricht mit Knopf **Drucken**. Oder ganz automatisch drucken. |
 | 🏷️ **Schlaue Gerätelabels** | Name, Bereich, Entitäts-ID, Integration und ein QR-Code direkt zur Geräteseite – dazu bis zu acht freie Zeilen, insgesamt 12. |
 | 🎨 **Dein Look, je Druck** | Schriften, Rahmen, hohe Auflösung, Spiegelschrift – Standard in den Einstellungen, bei jedem Druck änderbar. „Erneut drucken“ merkt sich die letzten Optionen. |
-| 🧵 **Streifen statt Verschnitt** | Mehrere Geräte anhaken, sie kommen als ein Streifen mit Halbschnitt – weniger Band, kein Gefummel. |
+| 🧵 **Streifen statt Verschnitt** | Mehrere Geräte anhaken, sie kommen als ein Streifen in einem Durchgang (mit Halbschnitt, wo der Drucker ihn kann) – weniger Band, kein Gefummel. |
 | ✂️ **Eigene Labels & Kabellabels** | Freier Text mit QR-Code (WLAN, Webadressen …) und Kabellabels als Fahne oder zum Umwickeln. |
 | 🖨️ **Mehrere Drucker** | Bluetooth, USB am Server, **USB direkt im Browser** (WebUSB) – beliebig gemischt. |
 | 🔎 **Alles finden** | Live-Suche über Geräte, Entitäten, Bereiche, Hersteller und Modelle. |

@@ -35,7 +35,7 @@ No typing. No sticky notes. No guessing.
 | 📱 **Asks on your phone** | New device? A push notification with a **Print** button. Or print fully automatically. |
 | 🏷️ **Smart device labels** | Name, area, entity ID, integration and a QR code straight to the device page – plus up to eight free lines, 12 lines in all. |
 | 🎨 **Your look, per print** | Fonts, frames, high resolution, mirror printing – defaults in the settings, changeable for every print. “Print again” remembers the last options. |
-| 🧵 **Strips instead of waste** | Select several devices and they come out as one strip with half cuts – less tape, no fiddling. |
+| 🧵 **Strips instead of waste** | Select several devices and they come out as one strip in a single pass (with half cuts where the printer supports them) – less tape, no fiddling. |
 | ✂️ **Custom & cable labels** | Free text with QR code (Wi-Fi, URLs …) and cable labels as flag or wrap. |
 | 🖨️ **Several printers** | Bluetooth, USB on the server, **USB right in your browser** (WebUSB) – mix as you like. |
 | 🔎 **Find anything** | Live search over devices, entities, areas, manufacturers and models. |
