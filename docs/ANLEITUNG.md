@@ -124,7 +124,7 @@ Ist das Label gedruckt, verschwindet die Nachricht vom Handy und aus Home Assist
 
 Der Reiter **Labels** hat drei Listen. In allen dreien zeigt P-Toucher zu jedem Label ein kleines Vorschaubild. Mit dem Häkchen **Vorschau laden** schaltest du das aus, etwa wenn Home Assistant auf schwacher Hardware läuft – jedes Bild wird dort einmal berechnet. Die Wahl gilt für alle drei Listen und den Verlauf beim eigenen Label.
 
-**✂ Vorschub und Schnitt** steht über allen drei Listen. Der Knopf schiebt das Band etwas vor und schneidet es ab – praktisch nach Kettendruck oder Halbschnitt, wenn das letzte Label noch im Drucker hängt. Er druckt dazu ein leeres Label mit Abschneiden am Ende; ein Stück leeres Band geht dabei verloren. Der Auftrag läuft wie jeder andere über die Warteschlange und den Standarddrucker.
+**✂ Vorschub und Schnitt** steht über allen drei Listen. Der Knopf schiebt das Band etwas vor und schneidet es ab – praktisch nach Kettendruck oder Halbschnitt, wenn das letzte Label noch im Drucker hängt. Dazu schickt er ein kurzes leeres Label; der Drucker schneidet dabei das hängende Label ab. Das leere Stück bleibt im Drucker und wird zum Anfang des nächsten Labels. Der Auftrag läuft wie jeder andere über die Warteschlange und den Standarddrucker.
 
 **Warteschlange** – alles, was noch gedruckt werden soll oder einen Fehler hatte:
 
