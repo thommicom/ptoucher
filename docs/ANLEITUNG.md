@@ -126,7 +126,7 @@ Jedes Gerät steht dort – wie in allen Listen – in einer Zeile. Unter dem Na
 - **Bild und Anordnung** – direkt unter den Zeilen: Bild hochladen oder Icon wählen und festlegen, wo Bild und QR-Code sitzen (links, rechts, oben oder unten).
 - **Drucken …** – öffnet den Druckdialog wie bei den Geräten: „Jetzt drucken“ mit den Einstellungen, oder „Alle Optionen“ für Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien nur für diesen Druck. Die Vorschau zeigt genau das, was gedruckt wird.
 - **Alles zurücksetzen** – leert nach einer Rückfrage alle Zeilen und den QR-Code und setzt Bild und Anordnung auf die Einstellungen zurück. Der Verlauf bleibt.
-- **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder.
+- **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst, mit einer kleinen Vorschau davor. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder.
 
 **Rahmen:** dünne, dicke oder doppelte Linie, abgerundete Ecken, gestrichelt, gepunktet oder nur Eckwinkel. Den Standard legst du in den Einstellungen unter *Aussehen → Rahmen* fest; bei jedem einzelnen Druck lässt er sich in den Optionen ändern.
 
