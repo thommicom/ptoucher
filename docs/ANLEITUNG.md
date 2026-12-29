@@ -70,7 +70,7 @@ P-Toucher bringt eine eigene Seite in der Seitenleiste mit:
 ![Die P-Toucher-Seite](img/01_main.png)
 
 - Oben steht der Zustand jedes Druckers. **⟳ Status prüfen** prüft alle Drucker, den am Browser prüft der Browser selbst.
-- Darunter die Reiter **Gerätelabel**, **Kabellabel**, **Eigenes Label** und **Labels**. Am Reiter **Gerätelabel** steht, wie viele neue Geräte warten, etwa „Gerätelabel (2 neu)“. Darin stehen oben unter **Erkannte Geräte** die neuen Geräte – die Überschrift steht auch da, wenn die Liste leer ist – und darunter **Gerät suchen**. Mit dem Häkchen **Vorschau laden** neben der Überschrift siehst du bei jedem neuen Gerät schon vorab, wie sein Label mit den Standardeinstellungen herauskommt. Dasselbe Häkchen steht auch bei **Gerät suchen** und zeigt dann die Vorschau für jeden Treffer; beide schalten gemeinsam um.
+- Darunter die Reiter **Gerätelabel**, **Kabellabel**, **Eigenes Label** und **Labels**. Am Reiter **Gerätelabel** steht, wie viele neue Geräte warten, etwa „Gerätelabel (2 neu)“. Darin stehen oben unter **Erkannte Geräte** die neuen Geräte – die Überschrift steht auch da, wenn die Liste leer ist – und darunter **Gerät suchen**. Mit dem Häkchen **Vorschau laden** neben der Überschrift siehst du bei jedem neuen Gerät schon vorab, wie sein Label mit den Standardeinstellungen herauskommt. Dasselbe Häkchen steht auch bei **Gerät suchen** und zeigt dann die Vorschau für jeden Treffer; beide schalten gemeinsam um. Der Knopf **Liste leeren** rechts neben der Überschrift blendet alle erkannten Geräte auf einmal aus; danach steht dort ein Hinweis, dass du sie unter **Labels** → **Ausgeblendet** findest und dort wieder einblenden kannst.
 - Das **Zahnrad** oben rechts öffnet die Einstellungen.
 
 ### Neue Geräte
