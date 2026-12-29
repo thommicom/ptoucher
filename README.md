@@ -40,7 +40,7 @@ No typing. No sticky notes. No guessing.
 | 🖨️ **Several printers** | Bluetooth, USB on the server, **USB right in your browser** (WebUSB) – mix as you like. |
 | 🔎 **Find anything** | Live search over devices, entities, areas, manufacturers and models. |
 | 🧹 **Tidies up by itself** | Lists clean themselves; devices without entities don't bother you. |
-| 🖼️ **Images & icons** | Upload your own image or pick a bundled icon; place image and QR code left, right, above or below. Inverted printing too. |
+| 🖼️ **Images & icons** | Upload your own image or pick a bundled icon; place image and QR code left, right, above or below. Inverted printing too. With a maximum label length, the text shrinks first and the image second, both keeping their aspect ratio – the QR code always stays complete and readable. |
 | 🤖 **Automations & MQTT** | `ptoucher.print_text` and friends – e.g. a freezer button that prints today's date. Other programs can print via MQTT. |
 | 🌍 **Five languages** | English, German, French, Spanish, Italian. |
 
