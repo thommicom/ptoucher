@@ -66,7 +66,7 @@ from .const import (
     USER_FONTS_URL,
 )
 from . import msgs, printer
-from .printer import INIT, PrinterError, build_job, build_strip, check_status, power_get, power_set, power_supported, print_label, print_strip, query_status
+from .printer import INIT, MAX_LINES, PrinterError, build_job, build_strip, check_status, power_get, power_set, power_supported, print_label, print_strip, query_status
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -735,7 +735,7 @@ class LabelManager:
                      "qr": str(cable.get("qr") or "").strip()[:500] or None}
             lines, qr, name = [text], None, msgs.t(lg, "cable")
         else:
-            lines = [l.strip() for l in (lines or []) if l and l.strip()][:printer.MAX_LINES]
+            lines = [l.strip() for l in (lines or []) if l and l.strip()][:MAX_LINES]
             qr = (qr or "").strip() or None
             if not lines and not qr:
                 return None
@@ -748,7 +748,7 @@ class LabelManager:
         """Mehrere eigene Labels (Zeilen + QR) als ein Streifen in einem Durchgang."""
         items = []
         for lab in labels or []:
-            lines = [str(l).strip() for l in (lab.get("lines") or []) if l and str(l).strip()][:printer.MAX_LINES]
+            lines = [str(l).strip() for l in (lab.get("lines") or []) if l and str(l).strip()][:MAX_LINES]
             qr = str(lab.get("qr") or "").strip()[:500] or None
             if lines or qr:
                 items.append({"name": lines[0] if lines else "QR", "lines": lines, "url": qr})
