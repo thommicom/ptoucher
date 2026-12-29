@@ -348,16 +348,129 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
     return img.point(lambda v: 0 if v < 128 else 255).convert("1")
 
 
-def fit_length(img, max_dots: int, height: int):
-    """Inhalt gleichmaessig verkleinern, bis er in max_dots passt (0 = aus)."""
+def fit_length(img, max_dots: int, height: int, qr_box=None, pic_box=None):
+    """Inhalt verkleinern, bis er in max_dots passt (0 = aus).
+    qr_box/pic_box=(x0, y0, x1, y1): Lage von QR-Code und Bild. Der QR-Code bleibt immer vollstaendig
+    in voller Groesse. Verkleinert wird zuerst der Text, erst wenn das nicht reicht auch das Bild –
+    alles im eigenen Seitenverhaeltnis, nichts wird vergroessert."""
     if max_dots <= 0 or img.width <= max_dots:
         return img
+    if qr_box or pic_box:
+        out = _fit_parts(img, max_dots, height, qr_box, pic_box)
+        if out is not None:
+            return out
+        if qr_box:
+            return img  # QR-Code teilt sich die Spalten mit anderem: lieber laenger als unlesbar
     f = max_dots / img.width
     nw, nh = max(1, int(img.width * f)), max(1, int(img.height * f))
     small = img.convert("L").resize((nw, nh), Image.LANCZOS)
     out = Image.new("L", (nw, height), 255)
     out.paste(small, (0, (height - nh) // 2))
     return out.point(lambda v: 0 if v < 140 else 255).convert("1")
+
+
+def _span(g, box, pad=3):
+    """Spaltenbereich eines Kastens; None, wenn in denselben Spalten noch anderes steht."""
+    x0, y0, x1, y1 = box
+    x0, x1 = max(0, x0 - pad), min(g.width, x1 + pad)
+    band = g.crop((x0, 0, x1, g.height))
+    for (a, b) in ((0, max(0, y0 - pad)), (min(g.height, y1 + pad), g.height)):
+        if b > a and band.crop((0, a, band.width, b)).getextrema()[0] < 128:
+            return None
+    return (x0, x1)
+
+
+def _fit_parts(img, max_dots, height, qr_box, pic_box):
+    g = img.convert("L")
+    spans = []
+    if qr_box:
+        sp = _span(g, qr_box)
+        if sp is None:
+            return None
+        spans.append((sp[0], sp[1], "qr"))
+    if pic_box:
+        sp = _span(g, pic_box)
+        if sp is not None and not any(a < sp[1] and sp[0] < b for a, b, _k in spans):
+            spans.append((sp[0], sp[1], "pic"))
+    spans.sort()
+    parts, x = [], 0
+    for a, b, k in spans:
+        if a > x:
+            parts.append((x, a, "text"))
+        parts.append((a, b, k))
+        x = b
+    if x < g.width:
+        parts.append((x, g.width, "text"))
+    W = {k: sum(b - a for a, b, kk in parts if kk == k) for k in ("qr", "pic", "text")}
+    room = max_dots - W["qr"]
+    ft = fp = 1.0
+    if W["text"] + W["pic"] > room:
+        if W["text"] and W["text"] * 0.4 + W["pic"] <= room:
+            ft = (room - W["pic"]) / W["text"]          # nur der Text wird kleiner
+        else:
+            ft = 0.4 if W["text"] else 1.0
+            left = room - W["text"] * ft
+            fp = left / W["pic"] if W["pic"] else 1.0     # dann auch das Bild
+            if fp < 0.4:
+                both = room / max(1, W["text"] + W["pic"])
+                ft = fp = both
+    ft, fp = max(0.1, min(1.0, ft)), max(0.1, min(1.0, fp))
+
+    def shrink(part, f):
+        if part.width == 0 or f >= 0.999:
+            return part
+        nw, nh = max(1, round(part.width * f)), max(1, round(part.height * f))
+        s = part.resize((nw, nh), Image.LANCZOS)
+        out = Image.new("L", (nw, height), 255)
+        out.paste(s, (0, (height - nh) // 2))
+        return out
+
+    pieces = [shrink(g.crop((a, 0, b, g.height)), 1.0 if k == "qr" else (fp if k == "pic" else ft)) for a, b, k in parts]
+    out = Image.new("L", (sum(p_.width for p_ in pieces), height), 255)
+    x = 0
+    for p_ in pieces:
+        out.paste(p_, (x, 0))
+        x += p_.width
+    return out.point(lambda v: 0 if v < 140 else 255).convert("1")
+
+
+def _alt_text(s: str) -> str:
+    """Anderer Text gleicher Laenge und Zeichenart (gleiche QR-Groesse, andere Muster)."""
+    out = []
+    for i, ch in enumerate(s):
+        if ch.isdigit():
+            out.append(str((int(ch) + 5) % 10))
+        elif "a" <= ch <= "z":
+            out.append(chr((ord(ch) - 97 + 7 + i) % 26 + 97))
+        elif "A" <= ch <= "Z":
+            out.append(chr((ord(ch) - 65 + 7 + i) % 26 + 65))
+        else:
+            out.append(ch)
+    r = "".join(out)
+    if r == s and len(set(s)) > 1:
+        r = s[1:] + s[0]  # nur Sonderzeichen: gleiche Zeichen, andere Reihenfolge
+    return r
+
+
+def pic_box(img, rerender):
+    """Lage des Bildes im Label: gleiche Anordnung mit umgekehrtem Bild vergleichen."""
+    _TL.invert_pic = True
+    try:
+        return qr_box(img, rerender)
+    finally:
+        _TL.invert_pic = False
+
+
+def qr_box(img, rerender):
+    """Lage des QR-Codes im Bild: Vergleich mit derselben Anordnung und anderem QR-Inhalt."""
+    try:
+        alt = rerender()
+    except Exception:  # noqa: BLE001
+        return None
+    if alt is None or alt.size != img.size:
+        return None
+    from PIL import ImageChops
+    return ImageChops.difference(img.convert("L"), alt.convert("L")).getbbox()
 
 
 def max_content_dots(settings: dict | None) -> int:
@@ -449,7 +562,18 @@ IMAGE_DIR: Path | None = None
 POSITIONS = ("left", "right", "top", "bottom")
 
 
+import threading as _threading
+_TL = _threading.local()
+
+
 def load_image(iid: str | None) -> Image.Image | None:
+    im = _load_image(iid)
+    if im is not None and getattr(_TL, "invert_pic", False):
+        im = ImageOps.invert(im)  # nur zum Auffinden des Bildes im Label (siehe pic_box)
+    return im
+
+
+def _load_image(iid: str | None) -> Image.Image | None:
     """Bild aus der Bibliothek als Graustufen (Transparenz wird weiss)."""
     import re
     if not iid or IMAGE_DIR is None or not re.fullmatch(r"[a-z0-9_-]{1,64}", str(iid)):
@@ -457,7 +581,11 @@ def load_image(iid: str | None) -> Image.Image | None:
     path = IMAGE_DIR / f"{iid}.png"
     if not path.is_file():
         return None
-    im = Image.open(path)
+    try:
+        im = Image.open(path)
+        im.load()
+    except Exception:  # noqa: BLE001 - kaputte Datei: ohne Bild weiter statt Fehler
+        return None
     if im.mode in ("RGBA", "LA", "P"):
         im = im.convert("RGBA")
         bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
@@ -798,6 +926,23 @@ def hires_along(lines, url, pins, s, cable, img180):
     return out
 
 
+def render_fitted(lines, url, height, s: dict, cable=None):
+    """Label rendern und auf die Hoechstlaenge bringen (QR-Code bleibt ganz, erst Text, dann Bild kleiner)."""
+    def again(u):
+        return render_job(lines, u, height, s.get("font"), s.get("orientation") or "horizontal", cable,
+                          s.get("frame"), bool(s.get("invert")), s.get("image"),
+                          s.get("image_pos") or "left", s.get("qr_pos") or "auto")
+    img = again(url)
+    if cable:
+        return img
+    mx = max_content_dots(s)
+    if not mx or img.width <= mx:
+        return img
+    box = qr_box(img, lambda: again(_alt_text(url))) if url else None
+    pbox = pic_box(img, lambda: again(url)) if s.get("image") else None
+    return fit_length(img, mx, height, box, pbox)
+
+
 def build_job(width_mm: int, lines: list[str], url: str | None,
               settings: dict | None = None, cable: dict | None = None,
               page: int = 0, last: bool = True) -> bytes:
@@ -809,10 +954,7 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
     s = settings or {}
     hi = bool(s.get("high_res"))
     lines = [l for l in (lines or []) if l and l.strip()][:MAX_LINES]
-    img = render_job(lines, url, pins, s.get("font"), s.get("orientation") or "horizontal", cable, s.get("frame"),
-                     bool(s.get("invert")), s.get("image"), s.get("image_pos") or "left", s.get("qr_pos") or "auto")
-    if not cable:
-        img = fit_length(img, max_content_dots(settings), pins)
+    img = render_fitted(lines, url, pins, s, cable)
     if s.get("mirror"):
         # Spiegelschrift, z. B. fuer Klebeband hinter Glas
         img = ImageOps.mirror(img)
@@ -1007,10 +1149,7 @@ def render_preview(lines: list[str], url: str | None, font: str | None,
 
     lines = [l for l in (lines or []) if l and l.strip()][:MAX_LINES] or ([" "] if not url and not cable else [])
     st = settings or {}
-    img = render_job(lines, url, height, font, orientation, cable, st.get("frame"),
-                     bool(st.get("invert")), st.get("image"), st.get("image_pos") or "left", st.get("qr_pos") or "auto")
-    if not cable:
-        img = fit_length(img, max_content_dots(settings), height)
+    img = render_fitted(lines, url, height, {**st, "font": font, "orientation": orientation}, cable)
     if (settings or {}).get("mirror"):
         img = ImageOps.mirror(img)
     img = img.convert("L")

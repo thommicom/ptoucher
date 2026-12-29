@@ -258,6 +258,8 @@ Next to each setting there is a small **ⓘ**. Hover over it to see what the set
 | Clean-up | how long entries stay in the lists |
 | General | language, sidebar |
 
+**Maximum length:** if the content is longer, the text is shrunk first and the image only if that is not enough – both keep their aspect ratio. The QR code always stays complete at full size so it remains readable. If the QR code sits above or below the text, nothing can be shrunk without shrinking it too; the label then keeps its length.
+
 ### Image and layout
 
 Under **Appearance → Image and layout** (as default) and in the print options of every single print:

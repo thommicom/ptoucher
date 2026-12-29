@@ -258,6 +258,8 @@ Neben jeder Einstellung steht ein kleines **ⓘ**. Fährst du mit der Maus darü
 | Aufräumen | wie lange Einträge in den Listen bleiben |
 | Allgemein | Sprache, Seitenleiste |
 
+**Maximale Länge:** Ist der Inhalt länger, wird zuerst der Text verkleinert und erst wenn das nicht reicht auch das Bild – beides im eigenen Seitenverhältnis. Der QR-Code bleibt immer vollständig in voller Größe, damit er lesbar bleibt. Steht der QR-Code über oder unter dem Text, lässt sich nichts verkleinern, ohne ihn mit zu verkleinern; dann bleibt das Label so lang, wie es ist.
+
 ### Bild und Anordnung
 
 Unter **Aussehen → Bild und Anordnung** (als Standard) und in den Druckoptionen jedes einzelnen Drucks:
