@@ -727,7 +727,8 @@ class LabelManager:
         lg = msgs.lang_of(self.hass, self.setting("language"))
         if cable:
             text = str(cable.get("text") or "").strip()
-            if not text:
+            # ohne Text geht es, wenn QR-Code oder Bild aufs Label kommen
+            if not text and not str(cable.get("qr") or "").strip() and not (opts or {}).get("image"):
                 return None
             cable = {"text": text,
                      "diameter": max(1.0, min(60.0, float(cable.get("diameter") or 6))),

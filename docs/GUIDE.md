@@ -149,25 +149,15 @@ For device labels, name, entity ID, area, integration and app are predefined. *I
 
 Cable labels have their own tab at the top of the P-Toucher page. They are meant for anything on a cable – network, power, speaker, HDMI and so on.
 
-### Shape: flag or wrap
-
-- **Flag** – the text is at both ends. The middle goes around the cable, the two ends are stuck together and stand out like a little flag. Small marks show where the cable sits.
-- **Wrap** – the text repeats along the whole length; the label is wrapped around the cable and readable from every side.
-- **Cable diameter** – P-Toucher works out the circumference from it: for a flag the length of the middle, for wrap the length of the whole label (circumference plus some overlap). Measure generously.
-
-### Text
-
-The text field says what the cable is or where it comes from, e.g. “Server”, “TV” or “NAS LAN 1”.
+The order on the page: destination first, then the text, then shape and diameter, then image, preview and print.
 
 ### Destination: device, port and QR code
 
-Optionally P-Toucher adds where the cable goes:
+Here you set where the cable goes (optional):
 
 1. **Search device** – type a name, area or integration, e.g. “Fritz”, “UniFi” or “office”. Devices with the term in their name and devices with ports (switches, routers) come first. Each result shows the integration, the number of ports and the area. Eight results at first, the rest via “show more results”.
 2. **Tap the device** – it appears as a card. “Other device” picks again.
 3. **Port** – if Home Assistant knows the device's ports (with UniFi, for example, each port as its own device or as a switch), you get a list. Otherwise – or via “Own entry …” – a free field, e.g. “5”, “LAN 2” or “slot 3”.
-
-The label then shows the text, an arrow and the destination: just the device name if no port is chosen, otherwise device name and port – e.g. “Server → USW Office · Port 5”. It is always the chosen port, never the name of an entity.
 
 The same works for power cables: if the socket is a device in Home Assistant (e.g. a smart plug), pick it as destination.
 
@@ -176,6 +166,20 @@ The same works for power cables: if the socket is a device in Home Assistant (e.
 - **No QR code**
 - **Link to the destination in Home Assistant** – picked automatically once a device is chosen. If a port is chosen that has its own device or entity in Home Assistant, the code opens exactly that port; otherwise the device page. Below the choice it says where it leads. The address comes from the settings (*Address in the QR code*).
 - **Own content** – any text or web address, e.g. a patch panel.
+
+### Text on the label
+
+Once device and port are chosen, the matching text is already in the field: just the device name if no port is chosen, otherwise device name and port – e.g. “USW Office · Port 5”. It is always the chosen port, never the name of an entity.
+
+- You can change or extend the text, e.g. “Server → USW Office · Port 5”. After that, a new destination no longer overwrites your text.
+- If you delete the text completely, only QR code and image go on the label.
+- Without a destination, simply type the text yourself.
+
+### Shape: flag or wrap
+
+- **Flag** – the text is at both ends. The middle goes around the cable, the two ends are stuck together and stand out like a little flag. Small marks show where the cable sits.
+- **Wrap** – the text repeats along the whole length; the label is wrapped around the cable and readable from every side.
+- **Cable diameter** – P-Toucher works out the circumference from it: for a flag the length of the middle, for wrap the length of the whole label (circumference plus some overlap). Measure generously.
 
 ### Image and layout
 

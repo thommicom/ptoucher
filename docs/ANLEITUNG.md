@@ -149,25 +149,15 @@ Bei Gerätelabels sind Name, Entitäts-ID, Bereich, Integration und App vorgegeb
 
 Kabellabel haben einen eigenen Reiter oben auf der P-Toucher-Seite. Sie sind für alles gedacht, was an einem Kabel hängt – Netzwerkkabel, Stromkabel, Lautsprecherkabel, HDMI und so weiter.
 
-### Form: Fahne oder Umwickeln
-
-- **Fahne** – der Text steht an beiden Enden. Die Mitte kommt ums Kabel, die beiden Enden werden zusammengeklebt und stehen wie ein Fähnchen ab. Kleine Striche zeigen, wo das Kabel liegt.
-- **Umwickeln** – der Text wiederholt sich über die ganze Länge, das Label wird ums Kabel gewickelt und ist von allen Seiten lesbar.
-- **Kabeldurchmesser** – daraus rechnet P-Toucher den Umfang aus: bei der Fahne die Länge der Mitte, beim Umwickeln die Länge des ganzen Labels (Umfang plus etwas Überlappung). Lieber etwas großzügig messen.
-
-### Text
-
-Im Textfeld steht, was das Kabel ist oder woher es kommt, zum Beispiel „Server“, „TV“ oder „NAS LAN 1“.
+Die Reihenfolge auf der Seite: erst das Ziel, dann der Text, dann Form und Durchmesser, dann Bild, Vorschau und Drucken.
 
 ### Ziel: Gerät, Port und QR-Code
 
-Optional schreibt P-Toucher dazu, wohin das Kabel führt:
+Hier legst du fest, wohin das Kabel führt (optional):
 
 1. **Gerät suchen** – nach Name, Bereich oder Integration tippen, etwa „Fritz“, „UniFi“ oder „Technik“. Geräte, bei denen der Begriff im Namen steht, und Geräte mit Ports (Switches, Router) stehen oben. Zu jedem Treffer steht die Integration, die Zahl der Ports und der Bereich dabei. Erst acht Treffer, der Rest über „weitere Treffer anzeigen“.
 2. **Gerät antippen** – es erscheint als Karte. „Anderes Gerät“ wählt neu.
 3. **Port** – kennt Home Assistant die Ports des Geräts (bei UniFi zum Beispiel jeder Port als eigenes Gerät oder als Schalter), gibt es eine Auswahlliste. Sonst – oder über „Eigene Angabe …“ – ein freies Feld, etwa „5“, „LAN 2“ oder „Steckplatz 3“.
-
-Auf dem Label steht dann der Text, ein Pfeil und das Ziel: nur der Gerätename, wenn kein Port gewählt ist, sonst Gerätename und Port – zum Beispiel „Server → USW Technik 1 · Port 5“. Es steht immer der gewählte Port auf dem Label, nie der Name einer Entität.
 
 Das geht genauso für Stromkabel: Ist die Steckdose in Home Assistant ein Gerät (etwa ein smarter Zwischenstecker), wählst du sie als Ziel.
 
@@ -176,6 +166,20 @@ Das geht genauso für Stromkabel: Ist die Steckdose in Home Assistant ein Gerät
 - **Kein QR-Code**
 - **Link zum Ziel in Home Assistant** – wird von selbst gewählt, sobald ein Gerät gewählt ist. Ist ein Port gewählt, der in Home Assistant ein eigenes Gerät oder eine eigene Entität hat, öffnet der Code genau diesen Port; sonst die Seite des Geräts. Unter der Auswahl steht, wohin er führt. Die Adresse kommt aus den Einstellungen (*Adresse im QR-Code*).
 - **Eigener Inhalt** – beliebiger Text oder eine Webadresse, zum Beispiel ein Patchfeld.
+
+### Text auf dem Label
+
+Sobald Gerät und Port gewählt sind, steht der passende Text schon im Feld: nur der Gerätename, wenn kein Port gewählt ist, sonst Gerätename und Port – zum Beispiel „USW Technik 1 · Port 5“. Es steht immer der gewählte Port da, nie der Name einer Entität.
+
+- Du kannst den Text ändern oder ergänzen, etwa „Server → USW Technik 1 · Port 5“. Danach überschreibt ein neues Ziel deinen Text nicht mehr.
+- Löschst du den Text ganz, kommen nur QR-Code und Bild aufs Label.
+- Ohne Ziel tippst du den Text einfach selbst.
+
+### Form: Fahne oder Umwickeln
+
+- **Fahne** – der Text steht an beiden Enden. Die Mitte kommt ums Kabel, die beiden Enden werden zusammengeklebt und stehen wie ein Fähnchen ab. Kleine Striche zeigen, wo das Kabel liegt.
+- **Umwickeln** – der Text wiederholt sich über die ganze Länge, das Label wird ums Kabel gewickelt und ist von allen Seiten lesbar.
+- **Kabeldurchmesser** – daraus rechnet P-Toucher den Umfang aus: bei der Fahne die Länge der Mitte, beim Umwickeln die Länge des ganzen Labels (Umfang plus etwas Überlappung). Lieber etwas großzügig messen.
 
 ### Bild und Anordnung
 

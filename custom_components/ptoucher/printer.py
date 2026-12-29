@@ -246,14 +246,17 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
     qr: optional kleiner QR-Code neben jedem Text (passend zur Bandbreite)."""
     import math
 
+    blank = not (text or "").strip()
     text = (text or "").strip() or " "
     tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
     t, f = _fit(tmp, text, int(height * 0.62), 1500, font)
     box = tmp.textbbox((0, 0), t, font=f)
     tw, th = box[2] - box[0], box[3] - box[1]
+    if blank:
+        tw = 0  # ohne Text: nur QR-Code (und Bild)
     qimg = _qr_image(qr, height - 8) if qr else None
     qs = qimg.width if qimg else 0
-    gap = 8 if qimg else 0
+    gap = 8 if qimg and not blank else 0
     unit = qs + gap + tw  # QR + Text als ein Block
     circ = max(1, round(math.pi * max(1.0, float(diameter_mm)) * DOTS_MM))
     m = 6
@@ -275,8 +278,8 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
         ip = image_pos if image_pos in POSITIONS else "left"
         qp = qr_pos if qr_pos in POSITIONS else "left"
         flip = {"left": "right", "right": "left"}
-        b1 = _compose([text], qr, height, font, "horizontal", None, invert, pic, ip, qp).convert("L")
-        b2 = _compose([text], qr, height, font, "horizontal", None, invert, pic, flip.get(ip, ip), flip.get(qp, qp)).convert("L")
+        b1 = _compose([] if blank else [text], qr, height, font, "horizontal", None, invert, pic, ip, qp).convert("L")
+        b2 = _compose([] if blank else [text], qr, height, font, "horizontal", None, invert, pic, flip.get(ip, ip), flip.get(qp, qp)).convert("L")
         unit = max(b1.width, b2.width)
 
         def block(img, x, qr_first=True):  # noqa: F811
