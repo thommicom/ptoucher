@@ -176,7 +176,7 @@ Ist ein Gerät gewählt, gibt es drei Möglichkeiten:
 Sobald Gerät und Port gewählt sind, steht der passende Text schon im Feld: nur der Gerätename, wenn kein Port gewählt ist, sonst oben der Gerätename und darunter der Port – zum Beispiel „USW Technik 1“ und darunter „Port 5“. Mit der Eingabetaste fängst du selbst eine neue Zeile an. Es steht immer der gewählte Port da, nie der Name einer Entität.
 
 - Du kannst den Text ändern oder ergänzen, etwa „Server → USW Technik 1“. Danach überschreibt ein neues Ziel deinen Text nicht mehr.
-- Löschst du den Text ganz, kommen nur QR-Code und Bild aufs Label. Wählst du danach ein Gerät oder einen Port, wird das leere Feld wieder vorbelegt.
+- Löschst du den Text ganz – von Hand oder mit dem Knopf **Text löschen** unter dem Feld –, kommen nur QR-Code und Bild aufs Label. Wählst du danach ein Gerät oder einen Port, wird das leere Feld wieder vorbelegt.
 - Ohne Ziel tippst du den Text einfach selbst.
 
 ### Form: Fahne oder Umwickeln
