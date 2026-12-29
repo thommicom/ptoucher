@@ -40,6 +40,7 @@ Kein Tippen. Keine Klebezettel. Kein Rätselraten.
 | 🖨️ **Mehrere Drucker** | Bluetooth, USB am Server, **USB direkt im Browser** (WebUSB) – beliebig gemischt. |
 | 🔎 **Alles finden** | Live-Suche über Geräte, Entitäten, Bereiche, Hersteller und Modelle. |
 | 🧹 **Räumt selbst auf** | Listen räumen sich auf, Geräte ohne Entität nerven nicht. |
+| 🖼️ **Bilder & Icons** | Eigenes Bild hochladen oder ein mitgeliefertes Icon wählen; Bild und QR-Code links, rechts, darüber oder darunter. Auch invertiert. |
 | 🤖 **Automationen & MQTT** | `ptoucher.print_text` und Co. – zum Beispiel ein Knopf an der Gefriertruhe, der das Datum druckt. Andere Programme drucken über MQTT. |
 | 🌍 **Fünf Sprachen** | Deutsch, Englisch, Französisch, Spanisch, Italienisch. |
 
@@ -242,7 +243,7 @@ P-Toucher baut auf freier Software auf. Danke an alle Beteiligten:
 | Courier Prime | The Courier Prime Project Authors (Quote-Unquote Apps) | SIL OFL 1.1 |
 | Caveat | The Caveat Project Authors (Impallari Type) | SIL OFL 1.1 |
 | Poppins (nur Titelschrift im Bannerbild) | Indian Type Foundry | SIL OFL 1.1 |
-| Zahnrad-Symbol der Einstellungen (Material Design Icons „cog“) | Pictogrammers | Apache 2.0 |
+| Zahnrad-Symbol der Einstellungen und die Icons fürs Label (Material Design Icons) | Pictogrammers | Apache 2.0 |
 
 Die vollständigen Lizenztexte aller mitgelieferten Schriften stehen in [`custom_components/ptoucher/fonts/LICENSE`](custom_components/ptoucher/fonts/LICENSE). Die Schriften wurden nach TTF/OTF umgewandelt und auf lateinische Zeichen reduziert, ihr Aussehen ist unverändert. Das Bannerbild wurde mit [Blender](https://www.blender.org) gerendert (GPL; gerenderte Bilder fallen nicht unter die GPL). Logo und Screenshots sind eigene Arbeit.
 

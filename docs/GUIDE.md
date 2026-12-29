@@ -164,6 +164,17 @@ Next to each setting there is a small **ⓘ**. Hover over it to see what the set
 | Clean-up | how long entries stay in the lists |
 | General | language, sidebar |
 
+### Image and layout
+
+Under **Appearance → Image and layout** (as default) and in the print options of every single print:
+
+- **Image** – upload your own image or pick one of about 80 bundled icons (house, lamp, socket, thermometer, smiley …). Everything goes into a library and can be picked again or deleted later.
+- **Image position** and **QR code position** – left (before), right (after), top (above) or bottom (below). Left and right get the full tape height; top and bottom share it with the text.
+- Image size: the browser shrinks the image to at most 1024 dots on the long side before uploading; the server accepts up to 8 MB and 50 megapixels. A 3000 × 3000 photo is no problem. The aspect ratio is always kept.
+- For printing the image is converted carefully: line art and icons stay crisp black and white, photos are sharpened and printed with a fine dot pattern so details and grey tones survive.
+- A free margin always stays next to the QR code. If there is too little room above or below for a readable QR code, P-Toucher moves it to the side automatically.
+- With **Inverted**, text and image are reversed; the QR code stays black on white.
+
 ### Cutting
 
 ![Cutting](img/en/05b_cut.png)

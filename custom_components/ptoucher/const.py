@@ -80,6 +80,9 @@ DEFAULTS = {
     "mqtt_topic": "ptoucher",
     "mirror": False,
     "invert": False,
+    "image": "",
+    "image_pos": "left",
+    "qr_pos": "auto",
     CONF_LANGUAGE: "auto",
     "field_order": ["name", "entity", "area", "integration", "app"],
     "default_printer": "",
@@ -94,10 +97,12 @@ DEFAULTS = {
 LIVE_KEYS = {
     "ask_on_new", "auto_print", "show_sidebar", "default_fields", "field_order", "default_printer",
     "keep_new_h", "keep_hidden_d", "keep_printed_d", "keep_queue_d", "fonts_hidden",
-    "auto_cut", "half_cut", "chain", "margin_mm", "copies", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror", "invert", "mqtt_enabled", "mqtt_topic", "language", "url_mode", "custom_url",
+    "auto_cut", "half_cut", "chain", "margin_mm", "copies", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror", "invert", "image", "image_pos", "qr_pos", "mqtt_enabled", "mqtt_topic", "language", "url_mode", "custom_url",
 }
 # Rahmen ums Label
 FRAME_KEYS = ["none", "thin", "thick", "double", "round", "dashed", "dotted", "corners"]
+# Lage von Bild und QR-Code zum Text (auto = QR rechts bzw. am Anfang)
+POS_KEYS = ["left", "right", "top", "bottom"]
 # Was die Drucker koennen. Unbekannte Modelle: alles erlaubt.
 # Spiegelschrift macht P-Toucher selbst (Bild gespiegelt), das geht ueberall.
 FEATURES = ("auto_cut", "half_cut", "chain", "high_res", "mirror", "invert")

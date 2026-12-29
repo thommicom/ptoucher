@@ -38,6 +38,7 @@ from .const import (
     DOMAIN,
     FEATURES,
     FRAME_KEYS,
+    POS_KEYS,
     caps_for,
     FIELD_AREA,
     FIELD_ENTITY,
@@ -156,6 +157,7 @@ class LabelManager:
         self.queue: list[dict] = []
         # Verlauf eigener Labels (freie Zeilen + QR): bleibt, bis man ihn loescht
         self.custom: list[dict] = []
+        self.images: list[dict] = []
         self._job_no = 0
         self._wake = asyncio.Event()
         self.states: dict[str, dict] = {}
@@ -242,11 +244,14 @@ class LabelManager:
             "devices": self.devices,
             "queue": self.queue,
             "custom": self.custom,
+            "images": self.images,
             "job_no": self._job_no,
         })
 
     # ---------- Start/Stopp ----------
     async def async_start(self) -> None:
+        # Bilder und Icons fuer Labels liegen unter /config/ptoucher/images
+        printer.IMAGE_DIR = Path(self.hass.config.path("ptoucher", "images"))
         data = await self._store.async_load()
         if data is None:
             # Uebernahme aus der frueheren Fassung (Domain ptouch_label)
@@ -264,6 +269,7 @@ class LabelManager:
             self.devices = data.get("devices", {})
             self.queue = data.get("queue", [])
             self.custom = data.get("custom", [])
+            self.images = data.get("images", [])
             if "custom" not in data:
                 # erste Fassung mit Verlauf: bisher gedruckte eigene Labels aus der Warteschlange uebernehmen
                 for j in self.queue:
@@ -630,7 +636,7 @@ class LabelManager:
         return list(dict.fromkeys(order)) + [f for f in base if f not in order]
 
     def print_settings(self) -> dict:
-        return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror", "invert")}
+        return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror", "invert", "image", "image_pos", "qr_pos")}
 
     # ---------- Spooler ----------
     def lines_for(self, device_id: str, fields: list[str], texts: dict | None = None):
@@ -912,6 +918,75 @@ class LabelManager:
                 self.custom.remove(it)
         cid = max([it["id"] for it in self.custom], default=0) + 1
         self.custom.insert(0, {"id": cid, "lines": key[0], "qr": key[1], "opts": key[2], "at": time.time()})
+
+    # ---------- Bilder und Icons ----------
+    def image_exists(self, iid: str) -> bool:
+        return any(it["id"] == iid for it in self.images)
+
+    async def image_add(self, name: str, data_b64: str, kind: str = "upload") -> dict:
+        """Bild speichern: verkleinert auf hoechstens 1024 Punkte Kantenlaenge, Seitenverhaeltnis bleibt."""
+        import base64
+        import io
+        import secrets
+        from PIL import Image
+
+        raw = base64.b64decode(data_b64.split(",", 1)[-1], validate=False)
+        if len(raw) > 8 * 1024 * 1024:
+            raise ValueError("Bild zu gross (hoechstens 8 MB)")
+
+        def work(iid):
+            im = Image.open(io.BytesIO(raw))
+            im.load()
+            if im.width * im.height > 50_000_000:
+                raise ValueError("Bild hat zu viele Bildpunkte")
+            im = im.convert("RGBA")
+            im.thumbnail((1024, 1024), Image.LANCZOS, reducing_gap=3.0)
+            printer.IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+            im.save(printer.IMAGE_DIR / f"{iid}.png")
+            return im.size
+
+        iid = secrets.token_hex(5)
+        w, h = await self.hass.async_add_executor_job(work, iid)
+        item = {"id": iid, "name": (name or "Bild")[:60], "kind": kind if kind in ("upload", "icon") else "upload",
+                "w": w, "h": h, "added": time.time()}
+        self.images.insert(0, item)
+        await self._save()
+        self.notify()
+        return item
+
+    async def image_delete(self, iid: str) -> None:
+        self.images = [it for it in self.images if it["id"] != iid]
+
+        def rm():
+            try:
+                (printer.IMAGE_DIR / f"{iid}.png").unlink()
+            except (OSError, TypeError):
+                pass
+
+        await self.hass.async_add_executor_job(rm)
+        if self.setting("image") == iid:
+            await self.set_option("image", "")
+        await self._save()
+        self.notify()
+
+    async def image_list(self) -> list[dict]:
+        """Bibliothek mit kleinen Vorschaubildern."""
+        import base64
+        import io
+
+        def thumbs():
+            out = []
+            for it in self.images:
+                im = printer.load_image(it["id"])
+                if im is None:
+                    continue
+                im.thumbnail((96, 96))
+                buf = io.BytesIO()
+                im.save(buf, "PNG")
+                out.append({**it, "thumb": base64.b64encode(buf.getvalue()).decode()})
+            return out
+
+        return await self.hass.async_add_executor_job(thumbs)
 
     async def custom_delete(self, cid: int) -> None:
         self.custom = [it for it in self.custom if it["id"] != cid]
@@ -1357,6 +1432,38 @@ async def ws_font_remove(hass, connection, msg):
         connection.send_result(msg["id"], {"fonts": font_list(mgr)})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/images"})
+@websocket_api.async_response
+async def ws_images(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        connection.send_result(msg["id"], {"images": await mgr.image_list()})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/image_add",
+    vol.Required("data"): str,
+    vol.Optional("name", default=""): str,
+    vol.Optional("kind", default="upload"): str,
+})
+@websocket_api.async_response
+async def ws_image_add(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        try:
+            item = await mgr.image_add(msg["name"], msg["data"], msg["kind"])
+        except Exception as err:  # noqa: BLE001
+            connection.send_error(msg["id"], "invalid", f"Bild nicht lesbar: {err}")
+            return
+        connection.send_result(msg["id"], item)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/image_delete", vol.Required("id"): str})
+@websocket_api.async_response
+async def ws_image_delete(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        await mgr.image_delete(msg["id"])
+        connection.send_result(msg["id"], {"ok": True})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/settings_reset"})
 @websocket_api.async_response
 async def ws_settings_reset(hass, connection, msg):
@@ -1584,7 +1691,8 @@ def _urls(hass) -> dict:
 
 
 ORIENT_KEYS = ["horizontal", "vertical", "stacked"]
-JOB_KEYS = ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror", "invert")
+JOB_KEYS = ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror", "invert",
+            "image", "image_pos", "qr_pos")
 
 
 def clean_job_opts(raw: dict | None) -> dict:
@@ -1599,6 +1707,12 @@ def clean_job_opts(raw: dict | None) -> dict:
             elif k == "orientation" and v in ORIENT_KEYS:
                 out[k] = v
             elif k == "frame" and v in FRAME_KEYS:
+                out[k] = v
+            elif k == "image" and (v == "" or re.fullmatch(r"[a-z0-9_-]{1,64}", str(v))):
+                out[k] = str(v)
+            elif k == "image_pos" and v in POS_KEYS:
+                out[k] = v
+            elif k == "qr_pos" and v in POS_KEYS + ["auto"]:
                 out[k] = v
             elif k == "margin_mm":
                 out[k] = max(1.0, min(30.0, float(v)))
@@ -1636,7 +1750,7 @@ def font_list(mgr) -> list[dict]:
 
 SETTING_KEYS = {
     "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
-    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str, "frame": str, "high_res": bool, "mirror": bool, "invert": bool, "mqtt_enabled": bool, "mqtt_topic": str,
+    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str, "frame": str, "high_res": bool, "mirror": bool, "invert": bool, "image": str, "image_pos": str, "qr_pos": str, "mqtt_enabled": bool, "mqtt_topic": str,
     "default_fields": list, "field_order": list, "default_printer": str, "notify_targets": list, "language": str,
     "keep_new_h": float, "keep_hidden_d": float, "keep_printed_d": float, "keep_queue_d": float, "url_mode": str, "custom_url": str,
     "fonts_hidden": list,
@@ -1697,6 +1811,15 @@ async def ws_set(hass, connection, msg):
             elif key == "frame":
                 if value not in FRAME_KEYS:
                     raise ValueError("unbekannter Rahmen")
+            elif key == "image":
+                if value and not mgr.image_exists(value):
+                    raise ValueError("unbekanntes Bild")
+            elif key == "image_pos":
+                if value not in POS_KEYS:
+                    raise ValueError("unbekannte Lage")
+            elif key == "qr_pos":
+                if value not in POS_KEYS + ["auto"]:
+                    raise ValueError("unbekannte Lage")
             elif key == "mqtt_topic":
                 value = str(value).strip().strip("/")
                 if not value or any(c in value for c in "#+ "):
@@ -1791,7 +1914,7 @@ async def ws_preview(hass, connection, msg):
         connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
 
 
-WS_COMMANDS = [ws_font_add, ws_font_remove, ws_font_restore, ws_settings_reset, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
+WS_COMMANDS = [ws_font_add, ws_font_remove, ws_font_restore, ws_settings_reset, ws_images, ws_image_add, ws_image_delete, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
                ws_settings, ws_set, ws_preview, ws_browser_status, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 

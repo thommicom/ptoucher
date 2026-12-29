@@ -40,6 +40,7 @@ No typing. No sticky notes. No guessing.
 | 🖨️ **Several printers** | Bluetooth, USB on the server, **USB right in your browser** (WebUSB) – mix as you like. |
 | 🔎 **Find anything** | Live search over devices, entities, areas, manufacturers and models. |
 | 🧹 **Tidies up by itself** | Lists clean themselves; devices without entities don't bother you. |
+| 🖼️ **Images & icons** | Upload your own image or pick a bundled icon; place image and QR code left, right, above or below. Inverted printing too. |
 | 🤖 **Automations & MQTT** | `ptoucher.print_text` and friends – e.g. a freezer button that prints today's date. Other programs can print via MQTT. |
 | 🌍 **Five languages** | English, German, French, Spanish, Italian. |
 
@@ -242,7 +243,7 @@ P-Toucher stands on the shoulders of free software. Thanks to everyone involved:
 | Courier Prime | The Courier Prime Project Authors (Quote-Unquote Apps) | SIL OFL 1.1 |
 | Caveat | The Caveat Project Authors (Impallari Type) | SIL OFL 1.1 |
 | Poppins (title lettering in the banner image only) | Indian Type Foundry | SIL OFL 1.1 |
-| Settings gear icon (Material Design Icons “cog”) | Pictogrammers | Apache 2.0 |
+| Settings gear icon and the label icons (Material Design Icons) | Pictogrammers | Apache 2.0 |
 
 The full license texts of all bundled fonts are in [`custom_components/ptoucher/fonts/LICENSE`](custom_components/ptoucher/fonts/LICENSE). Fonts were converted to TTF/OTF and reduced to a Latin subset; their designs are unchanged. The banner image was rendered with [Blender](https://www.blender.org) (GPL; renders are not covered by the GPL). Logo and screenshots are our own.
 

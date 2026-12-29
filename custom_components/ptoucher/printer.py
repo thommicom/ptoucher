@@ -385,7 +385,39 @@ def add_frame(lines, url, height, font, orientation, frame):
     return img
 
 
-def render_job(lines, url, height=70, font=None, orientation="horizontal", cable=None, frame=None, invert=False):
+# Ordner mit hochgeladenen Bildern und Icons (setzt die Integration beim Start)
+IMAGE_DIR: Path | None = None
+POSITIONS = ("left", "right", "top", "bottom")
+
+
+def load_image(iid: str | None) -> Image.Image | None:
+    """Bild aus der Bibliothek als Graustufen (Transparenz wird weiss)."""
+    import re
+    if not iid or IMAGE_DIR is None or not re.fullmatch(r"[a-z0-9_-]{1,64}", str(iid)):
+        return None
+    path = IMAGE_DIR / f"{iid}.png"
+    if not path.is_file():
+        return None
+    im = Image.open(path)
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA")
+        bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+        bg.alpha_composite(im)
+        im = bg
+    return im.convert("L")
+
+
+def render_job(lines, url, height=70, font=None, orientation="horizontal", cable=None, frame=None, invert=False,
+               image=None, image_pos="left", qr_pos="auto"):
+    if not cable:
+        pic = load_image(image) if image else None
+        default_qr = "left" if orientation in ("vertical", "stacked") else "right"
+        if pic is not None or (qr_pos in POSITIONS and qr_pos != default_qr and url):
+            if font == "system" and any(not t.isascii() for t in (lines or []) if t):
+                font = "dejavu_condensed"
+            return _compose(lines, url, height, font, orientation, frame, invert, pic,
+                            image_pos if image_pos in POSITIONS else "left",
+                            qr_pos if qr_pos in POSITIONS else default_qr)
     if invert:
         return _render_inverted(lines, url, height, font, orientation, cable, frame)
     if font == "system":
@@ -404,6 +436,143 @@ def render_job(lines, url, height=70, font=None, orientation="horizontal", cable
 
 def _neg(img):
     return img.convert("L").point(lambda v: 255 - v)
+
+
+def _pic_block(pic, h):
+    """Bild auf die Hoehe h bringen und fuer den Druck rastern – moeglichst viele Details erhalten.
+    Seitenverhaeltnis bleibt immer gleich (sehr breite Bilder werden ggf. niedriger als h).
+    Strichzeichnungen und Icons werden scharf geschwellt, Fotos mit Fehlerdiffusion (Floyd-Steinberg) gerastert."""
+    from PIL import ImageFilter
+    maxw = 6 * h
+    scale = min(h / pic.height, maxw / pic.width)
+    w, hh = max(1, round(pic.width * scale)), max(1, round(pic.height * scale))
+    hist = pic.histogram()
+    total = max(1, sum(hist))
+    lineart = (sum(hist[:40]) + sum(hist[216:])) / total > 0.9
+    src = pic if lineart else ImageOps.autocontrast(pic, cutoff=1)
+    # Stufenweise verkleinern (reducing_gap) und mit Lanczos: wenig Treppchen, wenig Moiré
+    im = src.resize((w, hh), Image.LANCZOS, reducing_gap=3.0)
+    if lineart:
+        im = im.point(lambda v: 0 if v < 140 else 255)
+    else:
+        # Leicht nachschaerfen, weil das Verkleinern Kanten weich macht; dann fein rastern
+        im = im.filter(ImageFilter.UnsharpMask(radius=1, percent=60, threshold=2)).convert("1").convert("L")
+    out = Image.new("L", (w, h), 255)
+    out.paste(im, (0, (h - hh) // 2))
+    return out
+
+
+def _compose(lines, url, height, font, orientation, frame, invert, pic, image_pos, qr_pos):
+    """Text, QR-Code und Bild frei angeordnet: links/rechts in voller Hoehe, oben/unten ueber bzw. unter dem Text.
+    Neben dem QR-Code bleibt immer eine Ruhezone von mindestens drei Modulen."""
+    k = height / 70
+    vert = orientation in ("vertical", "stacked")
+    texts = [l for l in (lines or []) if l and l.strip()]
+    n = segno.make(url, error="l", micro=False).symbol_size(scale=1, border=0)[0] if url else 1
+    items = []
+    if url:
+        items.append(("qr", qr_pos))
+    if pic is not None:
+        items.append(("img", image_pos))
+    if vert:
+        # Bei Text quer zum Band: oben = Anfang, unten = Ende des Labels
+        items = [(kind, {"top": "left", "bottom": "right"}.get(pos, pos)) for kind, pos in items]
+
+    def block(kind, h):
+        if kind == "qr":
+            return _qr_image(url, h)
+        b = _pic_block(pic, h)
+        return _neg(b) if invert else b
+
+    def qgap(h):
+        return max(round(8 * k), round(3 * h / n))
+
+    def text_block(h):
+        if not texts or h < 8:
+            return None
+        b = (add_frame(texts, None, h, font, orientation, frame) if frame in FRAME_PAD
+             else render_any(texts, None, h, font, orientation)).convert("L")
+        return _neg(b) if invert else b
+
+    # QR oben/unten braucht mindestens einen Punkt je Modul; passt das neben dem Text nicht,
+    # kommt der QR-Code an die Seite (rechts, bei Text quer zum Band links)
+    others = (height * 0.3 if texts else 0) + (height * 0.2 if pic is not None and image_pos in ("top", "bottom") and image_pos != qr_pos else 0)
+    if url and (texts or others) and qr_pos in ("top", "bottom") and height - max(n, round(height * 0.42)) - qgap(n) < others:
+        items = [(kd, ("left" if vert else "right") if kd == "qr" else pos) for kd, pos in items]
+    tops = [kd for kd, pos in items if pos == "top"]
+    bottoms = [kd for kd, pos in items if pos == "bottom"]
+    lefts = [kd for kd, pos in items if pos == "left"]
+    rights = [kd for kd, pos in items if pos == "right"]
+    # Mittlere Spalte: Reihe oben – Text – Reihe unten; mehrere Teile einer Reihe stehen nebeneinander
+    nrows = (1 if tops else 0) + (1 if bottoms else 0)
+    if not texts:
+        band = height if nrows == 1 else round(height * 0.45)
+    else:
+        band = round(height * (0.42 if nrows == 1 else 0.3))
+
+    def row(kinds, bh):
+        bl = [block(kd, bh) for kd in kinds]
+        rh = max(x.height for x in bl)
+        gx = [qgap(rh) if "qr" in (kinds[i], kinds[i + 1]) else round(8 * k) for i in range(len(kinds) - 1)]
+        r = Image.new("L", (sum(x.width for x in bl) + sum(gx), rh), 255)
+        x = 0
+        for i, im in enumerate(bl):
+            r.paste(im, (x, (rh - im.height) // 2))
+            x += im.width + (gx[i] if i < len(gx) else 0)
+        return r, ("qr" in kinds)
+
+    # Die Reihe mit dem QR-Code zuerst (mindestens ein Punkt je Modul), die andere bekommt den Rest
+    qtop = "qr" in tops
+    first, second = (tops, bottoms) if qtop or "qr" not in bottoms else (bottoms, tops)
+    r1 = row(first, max(band, n) if "qr" in first else band) if first else None
+    r2 = None
+    if second:
+        rest = height - (r1[0].height + qgap(band) if r1 else 0) - (round(height * 0.3) if texts else 0) - max(2, round(3 * k))
+        r2 = row(second, max(4, min(band, rest)))
+    rows_top, rows_bot = (r1, r2) if first is tops else (r2, r1)
+    col, gv = [], []
+    if rows_top:
+        col.append(rows_top[0])
+    used = sum(r[0].height for r in (rows_top, rows_bot) if r)
+    gt = (qgap(band) if rows_top and rows_top[1] else max(2, round(3 * k))) if rows_top else 0
+    gb = (qgap(band) if rows_bot and rows_bot[1] else max(2, round(3 * k))) if rows_bot else 0
+    tb = text_block(height - used - gt - gb) if nrows else text_block(height)
+    if tb is not None:
+        if rows_top:
+            gv.append(gt)
+        col.append(tb)
+        if rows_bot:
+            gv.append(gb)
+    elif rows_top and rows_bot:
+        gv.append(max(gt, gb))
+    if rows_bot:
+        col.append(rows_bot[0])
+    parts = []
+    for kd in lefts:
+        parts.append((kd, block(kd, height)))
+    if col:
+        cw = max(c.width for c in col)
+        colimg = Image.new("L", (cw, height), 255)
+        total = sum(c.height for c in col) + sum(gv[:max(0, len(col) - 1)])
+        y = max(0, (height - total) // 2)
+        for i, c in enumerate(col):
+            colimg.paste(c, ((cw - c.width) // 2, y))
+            y += c.height + (gv[i] if i < len(gv) else 0)
+        parts.append(("qr" if any(r and r[1] for r in (rows_top, rows_bot)) else "col", colimg))
+    for kd in rights:
+        parts.append((kd, block(kd, height)))
+    if not parts:
+        return Image.new("1", (10, height), 1)
+    gaps = []
+    for (a, _), (b, _) in zip(parts, parts[1:]):
+        gaps.append(qgap(height) if "qr" in (a, b) else round(8 * k))
+    w = sum(p.width for _, p in parts) + sum(gaps)
+    img = Image.new("L", (w, height), 255)
+    x = 0
+    for i, (_, p) in enumerate(parts):
+        img.paste(p, (x, (height - p.height) // 2))
+        x += p.width + (gaps[i] if i < len(gaps) else 0)
+    return img.point(lambda v: 0 if v < 128 else 255).convert("1")
 
 
 def _render_inverted(lines, url, height, font, orientation, cable, frame):
@@ -547,7 +716,8 @@ def hires_along(lines, url, pins, s, cable, img180):
     """Label fuer hohe Aufloesung: doppelt so fein gerendert und quer zum Band auf die
     Kopfbreite gebracht; entlang des Bands bleibt die doppelte Punktzahl."""
     big = render_job(lines, url, pins * 2, s.get("font"), s.get("orientation") or "horizontal",
-                     None if cable is None else cable, s.get("frame"), bool(s.get("invert"))).convert("L")
+                     None if cable is None else cable, s.get("frame"), bool(s.get("invert")),
+                     s.get("image"), s.get("image_pos") or "left", s.get("qr_pos") or "auto").convert("L")
     want_w = img180.width * 2
     if big.width != want_w:
         big = big.resize((want_w, big.height), Image.LANCZOS)
@@ -569,7 +739,7 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
     hi = bool(s.get("high_res"))
     lines = [l for l in (lines or []) if l and l.strip()][:MAX_LINES]
     img = render_job(lines, url, pins, s.get("font"), s.get("orientation") or "horizontal", cable, s.get("frame"),
-                     bool(s.get("invert")))
+                     bool(s.get("invert")), s.get("image"), s.get("image_pos") or "left", s.get("qr_pos") or "auto")
     if not cable:
         img = fit_length(img, max_content_dots(settings), pins)
     if s.get("mirror"):
@@ -696,8 +866,9 @@ def render_preview(lines: list[str], url: str | None, font: str | None,
     import io
 
     lines = [l for l in (lines or []) if l and l.strip()][:MAX_LINES] or ([" "] if not url and not cable else [])
-    img = render_job(lines, url, height, font, orientation, cable, (settings or {}).get("frame"),
-                     bool((settings or {}).get("invert")))
+    st = settings or {}
+    img = render_job(lines, url, height, font, orientation, cable, st.get("frame"),
+                     bool(st.get("invert")), st.get("image"), st.get("image_pos") or "left", st.get("qr_pos") or "auto")
     if not cable:
         img = fit_length(img, max_content_dots(settings), height)
     if (settings or {}).get("mirror"):

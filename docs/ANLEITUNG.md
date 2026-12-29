@@ -164,6 +164,17 @@ Neben jeder Einstellung steht ein kleines **ⓘ**. Fährst du mit der Maus darü
 | Aufräumen | wie lange Einträge in den Listen bleiben |
 | Allgemein | Sprache, Seitenleiste |
 
+### Bild und Anordnung
+
+Unter **Aussehen → Bild und Anordnung** (als Standard) und in den Druckoptionen jedes einzelnen Drucks:
+
+- **Bild** – ein eigenes Bild hochladen oder eines von rund 80 mitgelieferten Icons wählen (Haus, Lampe, Steckdose, Thermometer, Smiley …). Alles landet in einer Bibliothek und kann später wieder gewählt oder gelöscht werden.
+- **Lage des Bildes** und **Lage des QR-Codes** – links (davor), rechts (dahinter), oben (darüber) oder unten (darunter). Links und rechts bekommen die volle Bandhöhe, oben und unten teilen sie sich mit dem Text.
+- Bildgröße: Der Browser verkleinert das Bild vor dem Hochladen auf höchstens 1024 Punkte an der langen Seite, der Server nimmt bis 8 MB und 50 Megapixel an. Ein Foto mit 3000 × 3000 Punkten ist also kein Problem. Das Seitenverhältnis bleibt immer erhalten.
+- Für den Druck wird das Bild sorgfältig umgerechnet: Strichzeichnungen und Icons bleiben gestochen scharf schwarz-weiß, Fotos werden nachgeschärft und mit einem feinen Punktraster gedruckt, damit Details und Graustufen erhalten bleiben.
+- Neben dem QR-Code bleibt immer ein freier Rand. Ist oben oder unten zu wenig Platz für einen lesbaren QR-Code, setzt P-Toucher ihn automatisch an die Seite.
+- Bei **Invertiert** werden Text und Bild umgekehrt, der QR-Code bleibt schwarz auf weiß.
+
 ### Schnitt
 
 ![Schnitt](img/05b_cut.png)
