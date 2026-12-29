@@ -385,7 +385,9 @@ def add_frame(lines, url, height, font, orientation, frame):
     return img
 
 
-def render_job(lines, url, height=70, font=None, orientation="horizontal", cable=None, frame=None):
+def render_job(lines, url, height=70, font=None, orientation="horizontal", cable=None, frame=None, invert=False):
+    if invert:
+        return _render_inverted(lines, url, height, font, orientation, cable, frame)
     if font == "system":
         # Die eingebaute Pillow-Schrift kennt nur einfache Buchstaben (keine Umlaute wie ä, ö, ü, ß):
         # dann die mitgelieferte schmale DejaVu nehmen, die sieht ähnlich aus.
@@ -398,6 +400,34 @@ def render_job(lines, url, height=70, font=None, orientation="horizontal", cable
     if frame in FRAME_PAD:
         return add_frame(lines, url, height, font, orientation, frame)
     return render_any(lines, url, height, font, orientation)
+
+
+def _neg(img):
+    return img.convert("L").point(lambda v: 255 - v)
+
+
+def _render_inverted(lines, url, height, font, orientation, cable, frame):
+    """Invertiert: weisse Schrift auf schwarzem Grund. Der QR-Code bleibt schwarz auf weiss
+    mit weisser Ruhezone daneben, sonst lesen ihn viele Handys nicht."""
+    if cable:
+        return _neg(render_job(lines, url, height, font, orientation, cable, frame)).convert("1")
+    texts = [l for l in (lines or []) if l and l.strip()]
+    if not url:
+        return _neg(render_job(lines, None, height, font, orientation, None, frame)).convert("1")
+    if not texts:
+        return render_job(lines, url, height, font, orientation, None, frame)
+    txt = _neg(render_job(texts, None, height, font, orientation, None, frame))
+    qr = _qr_block(url, height)
+    n = segno.make(url, error="l", micro=False).symbol_size(scale=1, border=0)[0]
+    gap = max(6, round(8 * height / 70), round(3 * qr.width / n))
+    img = Image.new("L", (txt.width + gap + qr.width, height), 255)
+    if orientation in ("vertical", "stacked"):
+        img.paste(qr, (0, 0))
+        img.paste(txt, (qr.width + gap, 0))
+    else:
+        img.paste(txt, (0, 0))
+        img.paste(qr, (txt.width + gap, 0))
+    return img.point(lambda v: 0 if v < 128 else 255).convert("1")
 
 
 def render_any(lines, url, height=70, font=None, orientation="horizontal"):
@@ -517,7 +547,7 @@ def hires_along(lines, url, pins, s, cable, img180):
     """Label fuer hohe Aufloesung: doppelt so fein gerendert und quer zum Band auf die
     Kopfbreite gebracht; entlang des Bands bleibt die doppelte Punktzahl."""
     big = render_job(lines, url, pins * 2, s.get("font"), s.get("orientation") or "horizontal",
-                     None if cable is None else cable, s.get("frame")).convert("L")
+                     None if cable is None else cable, s.get("frame"), bool(s.get("invert"))).convert("L")
     want_w = img180.width * 2
     if big.width != want_w:
         big = big.resize((want_w, big.height), Image.LANCZOS)
@@ -538,7 +568,8 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
     s = settings or {}
     hi = bool(s.get("high_res"))
     lines = [l for l in (lines or []) if l and l.strip()][:MAX_LINES]
-    img = render_job(lines, url, pins, s.get("font"), s.get("orientation") or "horizontal", cable, s.get("frame"))
+    img = render_job(lines, url, pins, s.get("font"), s.get("orientation") or "horizontal", cable, s.get("frame"),
+                     bool(s.get("invert")))
     if not cable:
         img = fit_length(img, max_content_dots(settings), pins)
     if s.get("mirror"):
@@ -665,7 +696,8 @@ def render_preview(lines: list[str], url: str | None, font: str | None,
     import io
 
     lines = [l for l in (lines or []) if l and l.strip()][:MAX_LINES] or ([" "] if not url and not cable else [])
-    img = render_job(lines, url, height, font, orientation, cable, (settings or {}).get("frame"))
+    img = render_job(lines, url, height, font, orientation, cable, (settings or {}).get("frame"),
+                     bool((settings or {}).get("invert")))
     if not cable:
         img = fit_length(img, max_content_dots(settings), height)
     if (settings or {}).get("mirror"):

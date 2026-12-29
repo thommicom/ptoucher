@@ -177,6 +177,7 @@ Neben jeder Einstellung steht ein kleines **ⓘ**. Fährst du mit der Maus darü
 
 - **Hohe Auflösung** – der Drucker druckt entlang des Bands doppelt so fein (360 statt 180 dpi). Schrift und QR-Code werden schärfer, der Druck dauert etwas länger.
 - **Spiegelschrift** – alles wird spiegelverkehrt gedruckt, zum Beispiel für durchsichtiges Band, das von innen auf eine Glasscheibe kommt.
+- **Invertiert** – weiße Schrift auf schwarzem Grund. Der QR-Code bleibt schwarz auf weiß mit weißem Rand daneben, damit ihn jedes Handy lesen kann.
 
 Was ein Drucker nicht kann, ist ausgegraut: in den Einstellungen, wenn es keiner deiner Drucker kann, und beim einzelnen Druck, wenn der gewählte Drucker es nicht kann. Ein P-Touch Cube (PT-P300BT) hat zum Beispiel kein Messer, dort sind die Schnitt-Optionen grau. Alle Optionen gibt es auch beim einzelnen Druck unter „Alle Optionen“, geordnet nach Drucker, Schrift, Rahmen, Schnitt, Band und Druckerfunktionen.
 
@@ -189,6 +190,9 @@ Damit die Listen nicht endlos wachsen, räumt P-Toucher selbst auf. 0 heißt jew
 - Offene Druckaufträge verschwinden nach **7 Tagen** aus der Warteschlange.
 
 Aufgeräumt werden nur die P-Toucher-Listen, nie die Geräte in Home Assistant.
+
+
+Ganz unten in den Einstellungen setzt **Alle Einstellungen auf Werkszustand zurücksetzen** alles auf die Werte ab Werk zurück – nach einer Sicherheitsabfrage. Die eingerichteten Drucker und der Standarddrucker bleiben erhalten, ebenso Verlauf und Warteschlange.
 
 ## 10. Automationen
 

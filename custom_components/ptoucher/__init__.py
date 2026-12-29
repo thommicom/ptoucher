@@ -630,7 +630,7 @@ class LabelManager:
         return list(dict.fromkeys(order)) + [f for f in base if f not in order]
 
     def print_settings(self) -> dict:
-        return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror")}
+        return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror", "invert")}
 
     # ---------- Spooler ----------
     def lines_for(self, device_id: str, fields: list[str], texts: dict | None = None):
@@ -1357,6 +1357,26 @@ async def ws_font_remove(hass, connection, msg):
         connection.send_result(msg["id"], {"fonts": font_list(mgr)})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/settings_reset"})
+@websocket_api.async_response
+async def ws_settings_reset(hass, connection, msg):
+    """Alle Einstellungen auf Werkszustand; die Drucker und der Standarddrucker bleiben."""
+    if mgr := _need(hass, connection, msg):
+        keep = ("default_printer",)
+        opts = {k: v for k, v in mgr.entry.options.items() if k not in SETTING_KEYS or k in keep}
+        for k in SETTING_KEYS:
+            if k not in keep and k in DEFAULTS:
+                opts[k] = DEFAULTS[k]
+        mgr.opts = {k: v for k, v in mgr.opts.items() if k not in SETTING_KEYS or k in keep}
+        mgr.opts.update({k: v for k, v in opts.items() if k in SETTING_KEYS})
+        hass.config_entries.async_update_entry(mgr.entry, options=opts)
+        await mgr.mqtt_update()
+        frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
+        await _setup_panel(hass, bool(mgr.setting(CONF_SHOW_SIDEBAR)))
+        mgr.notify()
+        connection.send_result(msg["id"], {"ok": True})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/font_restore"})
 @websocket_api.async_response
 async def ws_font_restore(hass, connection, msg):
@@ -1564,7 +1584,7 @@ def _urls(hass) -> dict:
 
 
 ORIENT_KEYS = ["horizontal", "vertical", "stacked"]
-JOB_KEYS = ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror")
+JOB_KEYS = ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror", "invert")
 
 
 def clean_job_opts(raw: dict | None) -> dict:
@@ -1572,7 +1592,7 @@ def clean_job_opts(raw: dict | None) -> dict:
     out = {}
     for k, v in (raw or {}).items():
         try:
-            if k in ("auto_cut", "half_cut", "chain", "high_res", "mirror"):
+            if k in ("auto_cut", "half_cut", "chain", "high_res", "mirror", "invert"):
                 out[k] = bool(v)
             elif k == "font" and font_valid(v):
                 out[k] = v
@@ -1616,7 +1636,7 @@ def font_list(mgr) -> list[dict]:
 
 SETTING_KEYS = {
     "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
-    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str, "frame": str, "high_res": bool, "mirror": bool, "mqtt_enabled": bool, "mqtt_topic": str,
+    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str, "frame": str, "high_res": bool, "mirror": bool, "invert": bool, "mqtt_enabled": bool, "mqtt_topic": str,
     "default_fields": list, "field_order": list, "default_printer": str, "notify_targets": list, "language": str,
     "keep_new_h": float, "keep_hidden_d": float, "keep_printed_d": float, "keep_queue_d": float, "url_mode": str, "custom_url": str,
     "fonts_hidden": list,
@@ -1771,7 +1791,7 @@ async def ws_preview(hass, connection, msg):
         connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
 
 
-WS_COMMANDS = [ws_font_add, ws_font_remove, ws_font_restore, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
+WS_COMMANDS = [ws_font_add, ws_font_remove, ws_font_restore, ws_settings_reset, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
                ws_settings, ws_set, ws_preview, ws_browser_status, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 

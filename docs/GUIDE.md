@@ -177,6 +177,7 @@ Next to each setting there is a small **ⓘ**. Hover over it to see what the set
 
 - **High resolution** – the printer prints twice as finely along the tape (360 instead of 180 dpi). Text and QR codes get sharper, printing takes a little longer.
 - **Mirror printing** – everything is printed mirrored, e.g. for clear tape stuck on the inside of a window.
+- **Inverted** – white text on a black background. The QR code stays black on white with a white margin next to it, so every phone can read it.
 
 Anything a printer can't do is greyed out: in the settings when none of your printers can do it, and for a single print when the chosen printer can't. A P-Touch Cube (PT-P300BT), for example, has no cutter, so its cut options are grey. All options are also available for a single print under “All options”, grouped into printer, font, frame, cutting, tape and printer features.
 
@@ -189,6 +190,9 @@ So the lists don't grow forever, P-Toucher tidies up by itself. 0 always means n
 - Open print jobs disappear from the queue after **7 days**.
 
 Only P-Toucher's lists are cleaned up, never the devices in Home Assistant.
+
+
+At the very bottom of the settings, **Reset all settings to factory defaults** puts everything back to the out-of-the-box values – after a confirmation. Your printers and the default printer are kept, as are history and queue.
 
 ## 10. Automations
 
