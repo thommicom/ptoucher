@@ -163,7 +163,7 @@
     },
     "print_text": {
       "name": "Imprimer un texte libre",
-      "description": "Imprime jusqu'à trois lignes, avec code QR en option – p. ex. depuis des automatisations ou des scripts.",
+      "description": "Imprime jusqu'à neuf lignes, avec code QR en option – p. ex. depuis des automatisations ou des scripts. Le nombre de lignes dépend du ruban (12 mm : 5, 18 mm : 8, 24 mm : 9) ; les lignes en trop sont omises.",
       "fields": {
         "line1": {
           "name": "Ligne 1",
@@ -175,6 +175,30 @@
         },
         "line3": {
           "name": "Ligne 3",
+          "description": ""
+        },
+        "line4": {
+          "name": "Ligne 4",
+          "description": ""
+        },
+        "line5": {
+          "name": "Ligne 5",
+          "description": ""
+        },
+        "line6": {
+          "name": "Ligne 6",
+          "description": ""
+        },
+        "line7": {
+          "name": "Ligne 7",
+          "description": ""
+        },
+        "line8": {
+          "name": "Ligne 8",
+          "description": ""
+        },
+        "line9": {
+          "name": "Ligne 9",
           "description": ""
         },
         "qr": {

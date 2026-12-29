@@ -163,7 +163,7 @@
     },
     "print_text": {
       "name": "Eigenen Text drucken",
-      "description": "Druckt bis zu drei Zeilen, optional mit QR-Code – z. B. aus Automationen oder Skripten.",
+      "description": "Druckt bis zu neun Zeilen, optional mit QR-Code – z. B. aus Automationen oder Skripten. Wie viele Zeilen passen, hängt vom eingelegten Band ab (12 mm: 5, 18 mm: 8, 24 mm: 9); was nicht passt, wird weggelassen.",
       "fields": {
         "line1": {
           "name": "Zeile 1",
@@ -175,6 +175,30 @@
         },
         "line3": {
           "name": "Zeile 3",
+          "description": ""
+        },
+        "line4": {
+          "name": "Zeile 4",
+          "description": ""
+        },
+        "line5": {
+          "name": "Zeile 5",
+          "description": ""
+        },
+        "line6": {
+          "name": "Zeile 6",
+          "description": ""
+        },
+        "line7": {
+          "name": "Zeile 7",
+          "description": ""
+        },
+        "line8": {
+          "name": "Zeile 8",
+          "description": ""
+        },
+        "line9": {
+          "name": "Zeile 9",
           "description": ""
         },
         "qr": {

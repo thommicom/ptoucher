@@ -163,7 +163,7 @@
     },
     "print_text": {
       "name": "Print custom text",
-      "description": "Prints up to three lines, optionally with a QR code – e.g. from automations or scripts.",
+      "description": "Prints up to nine lines, optionally with a QR code – e.g. from automations or scripts. How many lines fit depends on the loaded tape (12 mm: 5, 18 mm: 8, 24 mm: 9); lines that don't fit are left out.",
       "fields": {
         "line1": {
           "name": "Line 1",
@@ -175,6 +175,30 @@
         },
         "line3": {
           "name": "Line 3",
+          "description": ""
+        },
+        "line4": {
+          "name": "Line 4",
+          "description": ""
+        },
+        "line5": {
+          "name": "Line 5",
+          "description": ""
+        },
+        "line6": {
+          "name": "Line 6",
+          "description": ""
+        },
+        "line7": {
+          "name": "Line 7",
+          "description": ""
+        },
+        "line8": {
+          "name": "Line 8",
+          "description": ""
+        },
+        "line9": {
+          "name": "Line 9",
           "description": ""
         },
         "qr": {

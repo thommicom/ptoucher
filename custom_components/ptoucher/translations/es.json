@@ -163,7 +163,7 @@
     },
     "print_text": {
       "name": "Imprimir texto propio",
-      "description": "Imprime hasta tres líneas, con código QR opcional – p. ej. desde automatizaciones o scripts.",
+      "description": "Imprime hasta nueve líneas, con código QR opcional – p. ej. desde automatizaciones o scripts. Cuántas caben depende de la cinta (12 mm: 5, 18 mm: 8, 24 mm: 9); las que no caben se omiten.",
       "fields": {
         "line1": {
           "name": "Línea 1",
@@ -175,6 +175,30 @@
         },
         "line3": {
           "name": "Línea 3",
+          "description": ""
+        },
+        "line4": {
+          "name": "Línea 4",
+          "description": ""
+        },
+        "line5": {
+          "name": "Línea 5",
+          "description": ""
+        },
+        "line6": {
+          "name": "Línea 6",
+          "description": ""
+        },
+        "line7": {
+          "name": "Línea 7",
+          "description": ""
+        },
+        "line8": {
+          "name": "Línea 8",
+          "description": ""
+        },
+        "line9": {
+          "name": "Línea 9",
           "description": ""
         },
         "qr": {

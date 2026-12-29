@@ -108,12 +108,27 @@ Die Suche startet schon beim Tippen. Mit den Haken darunter legst du fest, worin
 
 ![Eigenes Label](img/06_custom.png)
 
-- **Eigenes Label** – bis zu fünf Zeilen freier Text (ab vier Zeilen wird die Schrift auf 12-mm-Band sehr klein), auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. **Vorschau** zeigt das Label vorher.
+- **Eigenes Label** – freier Text mit so vielen Zeilen, wie aufs eingelegte Band passen (siehe „Wie viele Zeilen passen?“), auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. **Vorschau** zeigt das Label vorher.
 - **Kabellabel** – *Fahne*: der Text steht an beiden Enden, die Mitte kommt ums Kabel und die Enden werden zusammengeklebt. *Umwickeln*: der Text wiederholt sich, das Label wird ums Kabel gewickelt. Dazu den Kabeldurchmesser eintragen. Auf Wunsch kommt neben den Text ein kleiner QR-Code, zum Beispiel mit dem Zielport.
 - **Druckoptionen** – eingeklappt darunter: Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien für diesen Druck. Vorbelegt mit den Einstellungen. Die Vorschau zeigt genau das, was gedruckt wird.
 - **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder.
 
 **Rahmen:** dünne, dicke oder doppelte Linie, abgerundete Ecken, gestrichelt, gepunktet oder nur Eckwinkel. Den Standard legst du in den Einstellungen unter *Aussehen → Rahmen* fest; bei jedem einzelnen Druck lässt er sich in den Optionen ändern.
+
+### Wie viele Zeilen passen?
+
+Wie viele Textzeilen auf ein Label passen, hängt von der Breite des eingelegten Bands ab. Jede Zeile braucht etwa 2 mm Höhe:
+
+| Bandbreite | Zeilen höchstens |
+|---|---|
+| 3,5 mm | 1 |
+| 6 mm | 2 |
+| 9 mm | 3 |
+| 12 mm | 5 |
+| 18 mm | 8 |
+| 24 mm | 9 |
+
+P-Toucher liest die Bandbreite beim Status-Check aus dem Drucker. Zeilen, die nicht mehr aufs eingelegte Band passen, sind bei „Eigenes Label“ ausgegraut. Bei Gerätelabels lassen sich nur so viele Textfelder (Name, Entitäts-ID, Bereich, Integration) anhaken, wie aufs Band passen – die übrigen werden grau. Die Vorschau zeigt das Label in der Breite des eingelegten Bands. Solange die Bandbreite noch nicht bekannt ist, rechnet P-Toucher mit 12 mm. Kommt ein Auftrag mit mehr Zeilen (z. B. aus einer Automation oder über MQTT), werden die überzähligen Zeilen weggelassen. Ab vier Zeilen auf 12-mm-Band wird die Schrift sehr klein; auf 18 oder 24 mm bleibt sie gut lesbar. Welche Bandbreiten ein Drucker überhaupt kann, steht in seiner Anleitung (der PT-P300BT zum Beispiel nur bis 12 mm).
 
 ## 9. Einstellungen
 
@@ -167,7 +182,7 @@ P-Toucher bringt vier Aktionen mit:
 | Aktion | Macht |
 |---|---|
 | `ptoucher.print_device` | Label für ein Gerät drucken (`device_id`, optional `fields`) |
-| `ptoucher.print_text` | eigenes Label mit bis zu drei Zeilen und QR-Code |
+| `ptoucher.print_text` | eigenes Label mit bis zu neun Zeilen (`line1`–`line9`, so viele wie aufs Band passen) und QR-Code |
 | `ptoucher.print_cable` | Kabellabel (`text`, `diameter`, `type`: `flag` oder `wrap`) |
 | `ptoucher.print_last` | Label für das zuletzt neu erkannte Gerät |
 

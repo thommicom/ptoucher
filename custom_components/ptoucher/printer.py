@@ -370,8 +370,31 @@ def render_any(lines, url, height=70, font=None, orientation="horizontal"):
     return render_label(lines, url, height, font)
 
 
-# Bis zu fuenf Zeilen; ab vier Zeilen wird die Schrift auf 12-mm-Band sehr klein
-MAX_LINES = 5
+# Wie viele Textzeilen aufs Band passen, haengt von der Bandbreite ab: jede Zeile braucht
+# mindestens MIN_LINE_DOTS Punkte Hoehe (bei 180 dpi etwa 2 mm).
+# 3,5 mm: 1, 6 mm: 2, 9 mm: 3, 12 mm: 5, 18 mm: 8, 24 mm: 9 Zeilen.
+MIN_LINE_DOTS = 14
+MAX_LINES = 9
+
+
+def max_lines(pins: int) -> int:
+    """Hoechstzahl der Textzeilen fuer eine Bandhoehe in Punkten."""
+    return max(1, min(MAX_LINES, int(pins) // MIN_LINE_DOTS))
+
+
+def max_lines_mm(width_mm: int | None) -> int:
+    """Hoechstzahl der Textzeilen fuer eine Bandbreite in mm (unbekannt = 12 mm)."""
+    return max_lines(TAB.get(width_mm or 12, TAB[12])[1])
+
+
+def line_sizes(n: int) -> list[float]:
+    """Schrifthoehe je Zeile als Anteil der Bandhoehe; die erste Zeile etwas groesser."""
+    table = {1: [0.62], 2: [0.46, 0.36], 3: [0.36, 0.28, 0.28], 4: [0.25, 0.22, 0.22, 0.22],
+             5: [0.2, 0.18, 0.18, 0.18, 0.18]}
+    if n in table:
+        return table[n]
+    rest = 0.9 / (n + 0.2)
+    return [rest * 1.2] + [rest] * (n - 1)
 
 
 def render_label(lines: list[str], url: str | None, height: int = 70,
@@ -395,9 +418,8 @@ def render_label(lines: list[str], url: str | None, height: int = 70,
                         fill=0,
                     )
 
-    sizes = {1: [0.62], 2: [0.46, 0.36], 3: [0.36, 0.28, 0.28], 4: [0.25, 0.22, 0.22, 0.22],
-             5: [0.2, 0.18, 0.18, 0.18, 0.18]}[min(len(lines), MAX_LINES)]
     lines = lines[:MAX_LINES]
+    sizes = line_sizes(len(lines))
     tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
     fitted = [_fit(tmp, t, int(height * s), 700, font) for t, s in zip(lines, sizes)]
     text_w = int(max(tmp.textlength(t, font=f) for t, f in fitted))
@@ -488,6 +510,8 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
     offset, pins = TAB[width_mm]
     s = settings or {}
     hi = bool(s.get("high_res"))
+    # Nur so viele Zeilen, wie aufs eingelegte Band passen
+    lines = [l for l in (lines or []) if l and l.strip()][:max_lines(pins)]
     img = render_job(lines, url, pins, s.get("font"), s.get("orientation") or "horizontal", cable, s.get("frame"))
     if not cable:
         img = fit_length(img, max_content_dots(settings), pins)
@@ -614,6 +638,7 @@ def render_preview(lines: list[str], url: str | None, font: str | None,
     """PNG-Vorschau eines Labels (fuer die Einstellungsseite)."""
     import io
 
+    lines = [l for l in (lines or []) if l and l.strip()][:max_lines(height)] or ([" "] if not url and not cable else [])
     img = render_job(lines, url, height, font, orientation, cable, (settings or {}).get("frame"))
     if not cable:
         img = fit_length(img, max_content_dots(settings), height)

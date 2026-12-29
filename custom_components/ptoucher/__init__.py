@@ -338,7 +338,7 @@ class LabelManager:
                 lines = data.get("lines")
                 if lines is None:
                     lines = str(data.get("text") or "").replace("\n", "|").split("|")
-                job = self.enqueue_custom([str(x) for x in lines][:3], str(data.get("qr") or ""), **common)
+                job = self.enqueue_custom([str(x) for x in lines][:printer.MAX_LINES], str(data.get("qr") or ""), **common)
             elif cmd == "print_device":
                 did = str(data.get("device_id") or "")
                 if not did and data.get("entity_id"):
@@ -555,6 +555,16 @@ class LabelManager:
         want = self.setting("default_printer")
         return next((p for p in ps if p["id"] == want), ps[0])
 
+    def tape_mm(self, pid: str | None) -> int | None:
+        """Breite des eingelegten Bands in mm, soweit bekannt."""
+        mm = (self.state(pid or (self.printer() or {}).get("id")) or {}).get("width_mm")
+        return mm if mm in printer.TAB else None
+
+    def tape_info(self, pid: str | None) -> dict:
+        """Eingelegtes Band und wie viele Textzeilen darauf passen (fuer die Seite)."""
+        mm = self.tape_mm(pid)
+        return {"tape_mm": mm, "max_lines": printer.max_lines_mm(mm)}
+
     def state(self, pid: str | None) -> dict:
         return self.states.get(pid or "", {"ok": None, "text": "noch nicht geprueft", "at": 0})
 
@@ -659,7 +669,7 @@ class LabelManager:
                      "qr": str(cable.get("qr") or "").strip()[:500] or None}
             lines, qr, name = [text], None, msgs.t(lg, "cable")
         else:
-            lines = [l.strip() for l in (lines or []) if l and l.strip()][:5]
+            lines = [l.strip() for l in (lines or []) if l and l.strip()][:printer.MAX_LINES]
             qr = (qr or "").strip() or None
             if not lines and not qr:
                 return None
@@ -672,7 +682,7 @@ class LabelManager:
         """Mehrere eigene Labels (Zeilen + QR) als ein Streifen in einem Durchgang."""
         items = []
         for lab in labels or []:
-            lines = [str(l).strip() for l in (lab.get("lines") or []) if l and str(l).strip()][:5]
+            lines = [str(l).strip() for l in (lab.get("lines") or []) if l and str(l).strip()][:printer.MAX_LINES]
             qr = str(lab.get("qr") or "").strip()[:500] or None
             if lines or qr:
                 items.append({"name": lines[0] if lines else "QR", "lines": lines, "url": qr})
@@ -1138,7 +1148,8 @@ class LabelManager:
                       | {"qr": bool(j["url"]), "qr_text": "" if j["device_id"] else (j["url"] or "")}
                       for j in self.queue],
             "printer": {**self.printer_state, "name": (self.printer() or {}).get("name") or "P-Touch"},
-            "printers": [{**p, **self.state(p["id"]), "id": p["id"], "name": p["name"], "caps": caps_for(p["name"])}
+            "printers": [{**p, **self.state(p["id"]), "id": p["id"], "name": p["name"], "caps": caps_for(p["name"]),
+                          **self.tape_info(p["id"])}
                          for p in self.printers()],
             "default_printer": (self.printer() or {}).get("id", ""),
             "default_fields": self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS],
@@ -1561,7 +1572,8 @@ def ws_settings(hass, connection, msg):
         connection.send_result(msg["id"], {
             "settings": {**{k: mgr.setting(k) for k in SETTING_KEYS},
                          "default_printer": (mgr.printer() or {}).get("id", "")},
-            "printers": [{"id": p["id"], "name": p["name"], "kind": p["kind"], "caps": caps_for(p["name"])} for p in mgr.printers()],
+            "printers": [{"id": p["id"], "name": p["name"], "kind": p["kind"], "caps": caps_for(p["name"]),
+                          **mgr.tape_info(p["id"])} for p in mgr.printers()],
             "urls": _urls(hass),
             "fonts": font_list(mgr),
             "fonts_hidden": [{"id": f, "label": FONTS[f][0]} for f in (mgr.setting("fonts_hidden") or []) if f in FONTS],
@@ -1665,6 +1677,7 @@ async def ws_set(hass, connection, msg):
     vol.Optional("device_id"): str,
     vol.Optional("fields"): [str],
     vol.Optional("texts"): {str: str},
+    vol.Optional("printer"): str,
 })
 @websocket_api.async_response
 async def ws_preview(hass, connection, msg):
@@ -1679,18 +1692,22 @@ async def ws_preview(hass, connection, msg):
                 connection.send_error(msg["id"], "not_found", "Gerät nicht gefunden")
                 return
             _name, lines, url = res
-            lines = [l for l in lines if l.strip()][:3]
+            lines = [l for l in lines if l.strip()]
         else:
             lines = msg.get("lines") if "lines" in msg else ["Küchenlampe", "Küche"]
-            lines = [l for l in lines if l.strip()][:3]
+            lines = [l for l in lines if l.strip()]
             if msg["qr_text"].strip():
                 url = msg["qr_text"].strip()
             else:
                 url = mgr.qr_base() if msg["qr"] else None
         if not lines and not url:
             lines = [" "]
+        # Vorschau in der Breite des eingelegten Bands (unbekannt = 12 mm)
+        pid = msg.get("printer") or (msg.get("opts") or {}).get("printer") or None
+        mm = mgr.tape_mm(pid) or 12
+        pins = printer.TAB.get(mm, printer.TAB[12])[1]
         png = await hass.async_add_executor_job(
-            printer.render_preview, lines, url, msg["font"], 70, 3,
+            printer.render_preview, lines, url, msg["font"], pins, 3,
             msg.get("orientation") or mgr.setting("orientation") or "horizontal",
             msg.get("cable"), {**mgr.print_settings(), **clean_job_opts(msg.get("opts"))})
         connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
@@ -1795,7 +1812,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     async def _svc_print_text(call: ServiceCall) -> None:
         d = call.data
-        mgr.enqueue_custom([d.get("line1", ""), d.get("line2", ""), d.get("line3", "")],
+        mgr.enqueue_custom([d.get(f"line{i}", "") for i in range(1, printer.MAX_LINES + 1)],
                            d.get("qr", ""), copies=d.get("copies"), printer=_pid(call))
 
     async def _svc_print_cable(call: ServiceCall) -> None:
@@ -1809,6 +1826,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         schema=vol.Schema({
             vol.Optional("line1", default=""): cv.string, vol.Optional("line2", default=""): cv.string,
             vol.Optional("line3", default=""): cv.string, vol.Optional("qr", default=""): cv.string,
+            **{vol.Optional(f"line{i}", default=""): cv.string for i in range(4, 10)},
             vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
             vol.Optional("printer"): cv.string,
         }),

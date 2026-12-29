@@ -34,6 +34,30 @@ print_text:
       required: false
       selector:
         text:
+    line4:
+      required: false
+      selector:
+        text:
+    line5:
+      required: false
+      selector:
+        text:
+    line6:
+      required: false
+      selector:
+        text:
+    line7:
+      required: false
+      selector:
+        text:
+    line8:
+      required: false
+      selector:
+        text:
+    line9:
+      required: false
+      selector:
+        text:
     qr:
       required: false
       selector:
