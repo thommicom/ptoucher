@@ -296,7 +296,7 @@ class LabelManager:
             await self.set_option("font", DEFAULT_FONT)
         if self.setting("auto_cut") and self.setting("half_cut"):
             await self.set_option("half_cut", True)
-        if self.setting("auto_print") and self.opts.get(CONF_ASK_ON_NEW, True):
+        if self.setting("auto_print") and self.setting(CONF_ASK_ON_NEW):
             await self.set_option("auto_print", True)
         self._unsubs.append(
             self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._on_device)
@@ -451,7 +451,7 @@ class LabelManager:
             # Vollautomatisch: jedes neue Geraet sofort drucken (Option, Standard aus)
             self.enqueue(device_id)
             return
-        if not self.opts.get(CONF_ASK_ON_NEW, True):
+        if not self.setting(CONF_ASK_ON_NEW):
             return
         self.pending.add(device_id)
         tag = f"ptouch_{device_id}"

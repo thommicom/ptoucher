@@ -100,7 +100,7 @@ def _settings_schema(hass: HomeAssistant, v: dict, lang: str = "en") -> vol.Sche
                 selector.SelectSelector(selector.SelectSelectorConfig(
                     options=[selector.SelectOptionDict(value=k, label=l) for k, (l, _f) in FONTS.items()],
                     mode=selector.SelectSelectorMode.DROPDOWN)),
-            vol.Required(CONF_ASK_ON_NEW, default=v.get(CONF_ASK_ON_NEW, True)): bool,
+            vol.Required(CONF_ASK_ON_NEW, default=v.get(CONF_ASK_ON_NEW, False)): bool,
             vol.Required(CONF_SHOW_SIDEBAR, default=v.get(CONF_SHOW_SIDEBAR, True)): bool,
         }
     )

@@ -61,7 +61,7 @@ DEFAULTS = {
     CONF_URL_MODE: "internal",
     CONF_CUSTOM_URL: "",
     CONF_NOTIFY_TARGETS: [],
-    CONF_ASK_ON_NEW: True,
+    CONF_ASK_ON_NEW: False,
     "auto_print": False,
     CONF_SHOW_SIDEBAR: True,
     CONF_FIELDS: DEFAULT_FIELDS,
@@ -75,7 +75,7 @@ DEFAULTS = {
     "max_len_mm": 0.0,
     CONF_ORIENT: "horizontal",
     "frame": "none",
-    "high_res": False,
+    "high_res": True,
     "mqtt_enabled": False,  # Schnittstelle ueber MQTT (Broker von Home Assistant)
     "mqtt_topic": "ptoucher",
     "mirror": False,

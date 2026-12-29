@@ -115,7 +115,7 @@ In den Einstellungen unter **Neue Geräte** wählst du eins von beiden:
 
 ![Neue Geräte](img/04_settings.png)
 
-- **Bei neuen Geräten nachfragen** – Handys mit der Home-Assistant-App anhaken. Sie bekommen bei jedem neuen Gerät eine Nachricht mit dem Knopf **Drucken**. Ohne angehaktes Handy erscheint die Frage nur in den Benachrichtigungen von Home Assistant, mit einem Link zum Druckdialog.
+- **Bei neuen Geräten nachfragen** (ab Werk aus) – Handys mit der Home-Assistant-App anhaken. Sie bekommen bei jedem neuen Gerät eine Nachricht mit dem Knopf **Drucken**. Ohne angehaktes Handy erscheint die Frage nur in den Benachrichtigungen von Home Assistant, mit einem Link zum Druckdialog.
 - **Neue Geräte sofort automatisch drucken** – jedes neue Gerät druckt sofort ein Label, ohne zu fragen. Das kostet viel Band.
 
 Ist das Label gedruckt, verschwindet die Nachricht vom Handy und aus Home Assistant. Löschst du ein Gerät aus der Liste, verschwindet seine Frage ebenfalls.
@@ -286,7 +286,7 @@ Unter **Aussehen → Bild und Anordnung** (als Standard) und in den Druckoptione
 
 *Nur im Expertenmodus sichtbar.*
 
-- **Hohe Auflösung** – der Drucker druckt entlang des Bands doppelt so fein (360 statt 180 dpi). Schrift und QR-Code werden schärfer, der Druck dauert etwas länger.
+- **Hohe Auflösung** – der Drucker druckt entlang des Bands doppelt so fein (360 statt 180 dpi). Schrift und QR-Code werden schärfer, der Druck dauert etwas länger. Ab Werk eingeschaltet (bei Druckern, die es können).
 - **Spiegelschrift** – alles wird spiegelverkehrt gedruckt, zum Beispiel für durchsichtiges Band, das von innen auf eine Glasscheibe kommt.
 - **Invertiert** – weiße Schrift auf schwarzem Grund. Der QR-Code bleibt schwarz auf weiß mit weißem Rand daneben, damit ihn jedes Handy lesen kann.
 

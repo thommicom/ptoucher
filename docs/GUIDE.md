@@ -115,7 +115,7 @@ In the settings under **New devices**, choose one of two:
 
 ![New devices](img/en/04_settings.png)
 
-- **Ask when new devices appear** – tick the phones with the Home Assistant app. They get a message with a **Print** button for every new device. Without a phone ticked, the question only appears in the Home Assistant notifications, with a link to the print dialog.
+- **Ask when new devices appear** (off by default) – tick the phones with the Home Assistant app. They get a message with a **Print** button for every new device. Without a phone ticked, the question only appears in the Home Assistant notifications, with a link to the print dialog.
 - **Print new devices automatically right away** – every new device prints a label at once, without asking. That uses a lot of tape.
 
 Once the label is printed, the message disappears from the phone and from Home Assistant. Deleting a device from the list removes its question as well.
@@ -286,7 +286,7 @@ Under **Appearance → Image and layout** (as default) and in the print options 
 
 *Only visible in expert mode.*
 
-- **High resolution** – the printer prints twice as finely along the tape (360 instead of 180 dpi). Text and QR codes get sharper, printing takes a little longer.
+- **High resolution** – the printer prints twice as finely along the tape (360 instead of 180 dpi). Text and QR codes get sharper, printing takes a little longer. On by default (on printers that support it).
 - **Mirror printing** – everything is printed mirrored, e.g. for clear tape stuck on the inside of a window.
 - **Inverted** – white text on a black background. The QR code stays black on white with a white margin next to it, so every phone can read it.
 
