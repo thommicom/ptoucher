@@ -105,7 +105,9 @@ Die **Einstellungen** geben nur die Standardwerte vor. Jeder einzelne Druck beko
 
 - **Gerät aus „Gedruckt“** – der Druckdialog ist mit den Optionen vom letzten Druck dieses Geräts vorbelegt: gleiche Felder, gleiche Texte, gleicher Rahmen und so weiter. Ein farbiger Hinweis zeigt das an, mit Datum und Uhrzeit des letzten Drucks. „Jetzt drucken“ druckt dann genau so wie beim letzten Mal; „Auf Standard zurücksetzen“ nimmt wieder die Einstellungen.
 - **Warteschlange, „Erneut“** – der Auftrag wird unverändert wiederholt.
-- **Eigenes Label, Verlauf** – jedes Label behält seine Optionen; „Erneut drucken“ wiederholt es genau so, „Übernehmen“ holt Text und Optionen in die Felder.
+- **Eigenes Label und Kabellabel unter „Gedruckt“** – „Erneut drucken“ öffnet den passenden Reiter mit Inhalt und Optionen vom letzten Druck und gleich den Druckdialog mit Vorschau; „Übernehmen“ holt Text und Optionen nur in die Felder.
+
+**Abbrechen** im Druckdialog verwirft alles, was im Dialog geändert wurde. Kam man über „Erneut drucken“, geht es zurück zu „Gedruckt“, und das eigene Label bzw. Kabellabel steht wieder so da wie vorher.
 
 > **Gut zu wissen:** Wer den Namen in der Tabelle selbst ändert, benennt das Gerät auch in Home Assistant um. Nur fürs Label änderst du ihn im Druckdialog oder unter *Eigenes Label*.
 

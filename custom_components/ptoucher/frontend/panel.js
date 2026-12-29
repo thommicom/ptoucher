@@ -2319,6 +2319,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         case "chprint": case "chuse": case "chdel": await this._customHist(b.dataset.act, Number(b.dataset.cid)); break;
         case "cprint": case "kprint":
           this._readCustom(); this._readCable();
+          this._cprSnap = { jo: JSON.parse(JSON.stringify(this._jo || {})), joFor: this._joFor };
           this._cpr = b.dataset.act === "cprint" ? "c" : "k"; this._cprMore = false; this._cprLast = false; this._render(); break;
         case "ktpick": this._readCable(); this._kt = { ...(this._kt || {}), scanMsg: "", dev: b.dataset.dev, port: "", portCustom: false, qrMode: this._ktPickMode() }; this._ktFill(); this._kprev = ""; this._render(); break;
         case "ktclear": this._readCable(); this._kt = { ...(this._kt || {}), scanMsg: "", dev: "", port: "", portCustom: false, all: false, qrMode: (this._kt || {}).qrMode === "dev" ? "" : (this._kt || {}).qrMode }; this._ktFill(); this._kprev = ""; this._render();
@@ -2338,6 +2339,10 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
           const it = (this._data.labels || []).find((x) => x.id === Number(b.dataset.lid));
           if (!it) break;
           this._readCustom(); this._readCable();
+          // Abbrechen fuehrt dorthin zurueck, wo man herkam, ohne Aenderungen aus dem Dialog
+          this._cprSnap = { jo: JSON.parse(JSON.stringify(this._jo || {})), joFor: this._joFor, back: this._tab,
+            custom: JSON.parse(JSON.stringify(this._custom || {})), cable: JSON.parse(JSON.stringify(this._cable || {})),
+            kt: JSON.parse(JSON.stringify(this._kt || {})), cprev: this._cprev, kprev: this._kprev };
           this._joFor = ""; this._customJo(); Object.assign(this._jo, it.opts || {});
           if (it.kind === "cable") {
             const c = it.cable || {};
@@ -2377,9 +2382,18 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         case "ktscan": this._readCable(); this._ktScan(); break;
         case "ktall": this._readCable(); this._kt = { ...(this._kt || {}), all: true }; this._render(); break;
         case "cprmore": this._readCustom(); this._readCable(); this._cprMore = !this._cprMore; this._render(); break;
-        case "cprclose": this._readCustom(); this._readCable(); this._cpr = ""; this._cprLast = false; this._render(); break;
-        case "cgo": this._cpr = ""; await this._labelPrint(false); break;
-        case "kgo": this._cpr = ""; await this._labelPrint(true); break;
+        case "cprclose": {
+          this._readCustom(); this._readCable();
+          const s = this._cprSnap; this._cprSnap = null;
+          if (s) {
+            this._jo = s.jo; this._joFor = s.joFor;
+            if (s.back) { this._custom = s.custom; this._cable = s.cable; this._kt = s.kt; this._cprev = s.cprev; this._kprev = s.kprev; this._tab = s.back; }
+            else { this._cprev = ""; this._kprev = ""; }
+          }
+          this._cpr = ""; this._cprLast = false; this._render(); break;
+        }
+        case "cgo": this._cpr = ""; this._cprSnap = null; await this._labelPrint(false); break;
+        case "kgo": this._cpr = ""; this._cprSnap = null; await this._labelPrint(true); break;
         case "kprev": await this._labelPreview(true); break;
         case "forgetsel": {
           const ids = [...this._sel];

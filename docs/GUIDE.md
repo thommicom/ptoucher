@@ -105,7 +105,9 @@ The **settings** only set the defaults. Every single print gets its own options:
 
 - **Device under “Printed”** – the print dialog is prefilled with the options from that device's last print: same fields, same texts, same frame and so on. A coloured note shows this, with the date and time of the last print. “Print now” then prints exactly like last time; “Reset to defaults” switches back to the settings.
 - **Queue, “Retry”** – the job is repeated unchanged.
-- **Custom label, history** – every label keeps its options; “Print again” repeats it exactly, “Use” loads text and options into the fields.
+- **Custom and cable labels under “Printed”** – “Print again” opens the matching tab with content and options from the last print and directly opens the print dialog with preview; “Use” only loads text and options into the fields.
+
+**Cancel** in the print dialog discards everything changed in the dialog. If you came from “Print again”, you return to “Printed” and the custom or cable label is back as it was before.
 
 > **Good to know:** changing the name in the table itself renames the device in Home Assistant too. To change it for the label only, use the print dialog or *Custom label*.
 
