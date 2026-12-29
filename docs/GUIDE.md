@@ -114,6 +114,8 @@ A yellow bar saying “default name only” means the device still has its techn
 
 The search starts while you type. The tick boxes below choose where to look: device name, entities, area, manufacturer and model. The search finds every device in Home Assistant, including older ones and those without entities.
 
+Each device has one row there – as in all lists. Below the name you see the device's first entity. If it has more (such as temperature and humidity), “+1 more” appears next to it; tapping it expands all of the device's entities. Tapping an entity opens it in Home Assistant.
+
 ## 8. Custom labels and cable labels
 
 ![Custom label](img/en/06_custom.png)

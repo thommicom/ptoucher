@@ -188,12 +188,17 @@ class LabelManager:
         url = f"{self.qr_base().rstrip('/')}/config/devices/device/{device_id}"
         return dev, name, area, url
 
-    def entity_id_of(self, device_id: str) -> str:
+    def entity_ids_of(self, device_id: str) -> list[str]:
+        """Alle normalen, aktiven Entitaeten des Geraets (sonst alle), alphabetisch."""
         ents = [e for e in er.async_entries_for_device(er.async_get(self.hass), device_id)
                 if e.entity_category is None and e.disabled_by is None]
         if not ents:
             ents = er.async_entries_for_device(er.async_get(self.hass), device_id)
-        return sorted(e.entity_id for e in ents)[0] if ents else ""
+        return sorted(e.entity_id for e in ents)
+
+    def entity_id_of(self, device_id: str) -> str:
+        ids = self.entity_ids_of(device_id)
+        return ids[0] if ids else ""
 
     def _integration(self, dev) -> str:
         for eid in _dev_entry_ids(dev):
@@ -1046,6 +1051,7 @@ class LabelManager:
             "model": dev.model or "",
             "integration": self._integration(dev),
             "entity_id": self.entity_id_of(dev.id),
+            "entities": self.entity_ids_of(dev.id),
             "added": (meta or {}).get("added", 0),
             "printed": (meta or {}).get("printed", False),
             "printed_at": (meta or {}).get("printed_at", 0),
