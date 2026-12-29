@@ -83,11 +83,33 @@ def _font(size: int, font: str | None = None):
         return ImageFont.load_default()
 
 
+# Ersatz fuer Zeichen, die eine Schrift nicht hat (sonst bleibt an der Stelle eine Luecke)
+GLYPH_FALLBACK = {"→": "->", "←": "<-", "↔": "<->", "⇒": "=>", "⇐": "<=", "–": "-", "—": "-", "…": "...",
+                  "„": '"', "“": '"', "”": '"', "‚": "'", "‘": "'", "’": "'", "•": "·", "×": "x", "°": "o"}
+
+
+def _safe_text(text, f):
+    """Zeichen ohne Glyphe in der Schrift durch einfache Ersatzzeichen ersetzen."""
+    out = []
+    for ch in text:
+        if ch.isspace() or ch.isascii():
+            out.append(ch)
+            continue
+        try:
+            bb = f.getbbox(ch)
+            missing = bb[3] - bb[1] <= 0
+        except Exception:
+            missing = False
+        out.append(GLYPH_FALLBACK.get(ch, "?") if missing else ch)
+    return "".join(out)
+
+
 def _fit(draw, text, size, max_w, font=None):
     """Schrift verkleinern bzw. Text kuerzen, bis er in max_w passt.
     Gekuerzt (mit „...“) wird nur, wenn der Text auch in der kleinsten Schrift nicht passt."""
     size = max(1, int(size))
     floor = min(10, size)
+    text = _safe_text(text, _font(size, font))
     while True:
         f = _font(size, font)
         if draw.textlength(text, font=f) <= max_w:
@@ -178,6 +200,7 @@ def render_stacked(lines, url, height=70, font=None):
                 break
             size -= 1
         f = _font(size, font)
+        lines = [_safe_text(t, f) for t in lines]
         asc, desc = f.getmetrics()
         step = asc + desc
         sp = step // 2
