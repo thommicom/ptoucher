@@ -40,7 +40,7 @@ P-Toucher bringt eine eigene Seite in der Seitenleiste mit:
 ![Die P-Toucher-Seite](img/01_main.png)
 
 - Oben steht der Zustand jedes Druckers. **⟳ Status prüfen** prüft alle Drucker, den am Browser prüft der Browser selbst.
-- Darunter die Reiter **Neue Geräte**, **Labels**, **Kabellabel**, **Eigenes Label** und **Geräte suchen**.
+- Darunter die Reiter **Neue Geräte**, **Labels**, **Kabellabel**, **Eigenes Label** und **Geräte**.
 - Das **Zahnrad** oben rechts öffnet die Einstellungen.
 
 ### Neue Geräte
@@ -108,7 +108,7 @@ Ein gelber Balken mit „nur Standardname“ heißt: Das Gerät hat noch seinen 
 
 **Ausgeblendet** – Geräte, die du nicht drucken willst. Von hier aus kannst du sie wieder einblenden oder endgültig aus der Liste löschen.
 
-## 7. Geräte suchen
+## 7. Geräte
 
 ![Suche](img/09_search.png)
 
