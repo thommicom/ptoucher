@@ -1309,6 +1309,11 @@ class LabelManager:
                 m["hidden"], m["hidden_at"] = True, now
                 self.pending.discard(did)
                 changed = True
+        if prn_s:
+            # eigene Labels und Kabellabel unter "Gedruckt" (der Verlauf beim eigenen Label bleibt)
+            lab = [it for it in self.labels if now - float(it.get("at") or now) <= prn_s]
+            if len(lab) != len(self.labels):
+                self.labels = lab; changed = True
         if que_s:
             keep = [j for j in self.queue
                     if j["status"] in ("fertig", "druckt") or now - float(j.get("created") or now) <= que_s]

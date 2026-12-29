@@ -314,6 +314,8 @@ Damit die Listen nicht endlos wachsen, räumt P-Toucher selbst auf. 0 heißt jew
 - Ausgeblendete und gedruckte Einträge werden nach **7 Tagen** aus der Liste gelöscht.
 - Offene Druckaufträge verschwinden nach **7 Tagen** aus der Warteschlange.
 
+„Gedruckt“ umfasst dabei Gerätelabels, eigene Labels und Kabellabel. Der Verlauf auf der Seite *Eigenes Label* bleibt, bis du Einträge selbst löschst; Bilder, Icons und eigene Schriften löschst du in den Einstellungen.
+
 Aufgeräumt werden nur die P-Toucher-Listen, nie die Geräte in Home Assistant.
 
 

@@ -314,6 +314,8 @@ So the lists don't grow forever, P-Toucher tidies up by itself. 0 always means n
 - Hidden and printed entries are deleted from the list after **7 days**.
 - Open print jobs disappear from the queue after **7 days**.
 
+“Printed” covers device labels, custom labels and cable labels. The history on the *Custom label* page stays until you delete entries yourself; images, icons and your own fonts are deleted in the settings.
+
 Only P-Toucher's lists are cleaned up, never the devices in Home Assistant.
 
 
