@@ -190,7 +190,7 @@ class PtouchLabelPanel extends HTMLElement {
   _searchHtml() {
     const newIds = new Set((this._data.new || []).map((r) => r.device_id));
     const found = (this._search || []).filter((r) => !newIds.has(r.device_id));
-    return `<div class="searchsec"><h3>Gerät suchen</h3>
+    return `<div class="searchsec"><div class="pfilter"><h3>Gerät suchen</h3>${this._prevChk()}</div>
         <div class="sub">Für jedes Gerät in Home Assistant ein Label drucken – auch für ältere, die nicht mehr unter den neuen stehen.</div>
         <div class="search"><input id="q" placeholder="Gerät, Entität, Bereich, Hersteller oder Modell – z. B. Küche" value="${this._esc(this._query)}"/>
         <button data-act="search" class="primary">Suchen</button></div>
@@ -1629,7 +1629,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     this._histPrev = this._histPrev || {};
     const todo = L.filter((it) => !(this._lpKey(it) in this._histPrev));
     const tab = this._tab;
-    const devs = (tab === "printed" ? (this._data.printed || []) : tab === "hidden" ? (this._data.hidden || []) : tab === "new" ? (this._data.new || []) : [])
+    const devs = (tab === "printed" ? (this._data.printed || []) : tab === "hidden" ? (this._data.hidden || []) : tab === "new" ? [...(this._data.new || []), ...(this._search || [])] : [])
       .filter((r) => !(this._dpKey(r) in this._histPrev));
     const jobs = tab === "queue" ? (this._data.queue || []).filter((j) => j.status !== "fertig" && this._qpReq(j) && !(this._qpKey(j) in this._histPrev)) : [];
     if (tab !== "printed") todo.length = 0;
@@ -1768,7 +1768,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     return `
       <tr class="${r.default_name ? "warn" : ""}">
         <td class="c"><input type="checkbox" class="sel" data-id="${id}" ${this._sel.has(r.device_id) ? "checked" : ""}/></td>
-        <td>${(this._tab === "printed" || this._tab === "hidden" || (this._tab === "new" && (this._data.new || []).some((x) => x.device_id === r.device_id))) && this._prevOn() ? `<div class="hprev" data-dev="${id}">${(this._histPrev || {})[this._dpKey(r)] ? `<img src="${this._histPrev[this._dpKey(r)]}" alt="Vorschau"/>` : '<span class="sub">Vorschau …</span>'}</div>` : ""}<b>${this._esc(shown)}</b>
+        <td>${(this._tab === "printed" || this._tab === "hidden" || this._tab === "new") && this._prevOn() ? `<div class="hprev" data-dev="${id}">${(this._histPrev || {})[this._dpKey(r)] ? `<img src="${this._histPrev[this._dpKey(r)]}" alt="Vorschau"/>` : '<span class="sub">Vorschau …</span>'}</div>` : ""}<b>${this._esc(shown)}</b>
           ${r.default_name ? '<div class="hint">nur Standardname – gegebenenfalls umbenennen</div>' : ""}
           ${this._entsHtml(r)}</td>
         <td>${this._esc(r.area_name || "")}</td>
@@ -2170,7 +2170,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         div.hprev img { display:block; height:34px; max-width:220px; object-fit:contain; object-position:left; background:#fff; border:1px solid var(--divider-color); border-radius:3px; margin-bottom:4px; }
         [hidden] { display:none !important; }
         .searchsec { margin-top:22px; padding-top:14px; border-top:2px solid var(--divider-color); }
-        .searchsec h3 { margin:0 0 4px; }
+        .searchsec h3 { margin:0 10px 0 0; }
         h3.newsec { margin:0 10px 0 0; }
         .xmode { margin:0 0 10px; padding:8px 12px; border:1px solid var(--divider-color); border-radius:8px; background:var(--secondary-background-color); }
         .pfilter { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 8px; }
@@ -2525,8 +2525,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
       } catch (e) { xmc.checked = !value; this._xmsg = "Speichern fehlgeschlagen: " + (e.message || e); }
       this._render();
     });
-    const ppc = root.querySelector(".pprevchk");
-    if (ppc) ppc.addEventListener("change", async () => {
+    root.querySelectorAll(".pprevchk").forEach((ppc) => ppc.addEventListener("change", async () => {
       const value = ppc.checked;
       try {
         await this._hass.callWS({ type: "ptoucher/set", key: "show_previews", value });
@@ -2535,7 +2534,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         this._lhmsg = "";
       } catch (e) { ppc.checked = !value; this._lhmsg = "Speichern fehlgeschlagen: " + (e.message || e); }
       this._render();
-    });
+    }));
     const kqm = root.querySelector("#ktqrmode");
     if (kqm) kqm.addEventListener("change", () => { this._readCable(); this._kt = { ...(this._kt || {}), qrMode: kqm.value }; this._kprev = ""; this._render(); });
     const kps = root.querySelector("#ktportsel");
