@@ -737,7 +737,7 @@ class LabelManager:
         else:
             lines = [l.strip() for l in (lines or []) if l and l.strip()][:MAX_LINES]
             qr = (qr or "").strip() or None
-            if not lines and not qr:
+            if not lines and not qr and not (opts or {}).get("image"):
                 return None
             name = msgs.t(lg, "custom")
         return self._push({"name": name, "lines": lines, "url": qr, "cable": cable, "custom": not cable,
