@@ -49,8 +49,8 @@ function translateTree(root) {
     const v = tr(n.nodeValue);
     if (v !== n.nodeValue) n.nodeValue = v;
   }
-  root.querySelectorAll("[placeholder],[title]").forEach((el) => {
-    for (const a of ["placeholder", "title"]) if (el.hasAttribute(a)) el.setAttribute(a, tr(el.getAttribute(a)));
+  root.querySelectorAll("[placeholder],[title],[data-tip]").forEach((el) => {
+    for (const a of ["placeholder", "title", "data-tip"]) if (el.hasAttribute(a)) el.setAttribute(a, tr(el.getAttribute(a)));
   });
 }
 
@@ -58,6 +58,7 @@ class PtouchLabelPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    this._initTips();
     this._tab = "new";
     this._data = { new: [], printed: [], hidden: [], queue: [], printer: {}, default_fields: ["name", "area", "qr"] };
     this._search = [];
@@ -100,9 +101,50 @@ class PtouchLabelPanel extends HTMLElement {
       }, 4000);
     }
   }
+  // Eigene Hinweis-Blasen fuer die ⓘ-Kreise. Die Seite wird alle paar Sekunden neu aufgebaut;
+  // der eingebaute Browser-Tooltip verschwindet dabei. Die Blase haengt darum ausserhalb der Seite
+  // und richtet sich nach dem Mauszeiger, nicht nach dem (ersetzten) Element.
+  _initTips() {
+    const show = (el) => {
+      if (!this._tip) {
+        this._tip = document.createElement("div");
+        Object.assign(this._tip.style, { position: "fixed", zIndex: 10000, maxWidth: "320px", padding: "8px 10px", borderRadius: "8px",
+          background: "rgba(33,33,33,.95)", color: "#fff", font: "13px/1.4 var(--paper-font-body1_-_font-family, sans-serif)",
+          boxShadow: "0 2px 8px rgba(0,0,0,.3)", pointerEvents: "none", display: "none", whiteSpace: "normal" });
+        document.body.appendChild(this._tip);
+      }
+      this._tip.textContent = el.getAttribute("data-tip");
+      this._tip.style.display = "block";
+      const b = el.getBoundingClientRect(), t = this._tip.getBoundingClientRect();
+      let x = Math.min(Math.max(8, b.left + b.width / 2 - t.width / 2), window.innerWidth - t.width - 8);
+      let y = b.bottom + 6;
+      if (y + t.height > window.innerHeight - 8) y = b.top - t.height - 6;
+      this._tip.style.left = x + "px"; this._tip.style.top = Math.max(8, y) + "px";
+      this._tipText = el.getAttribute("data-tip");
+    };
+    const hide = () => { if (this._tip) this._tip.style.display = "none"; this._tipText = ""; };
+    const tipOf = (e) => e.composedPath().find((n) => n.classList && n.classList.contains("info") && n.hasAttribute("data-tip"));
+    this.shadowRoot.addEventListener("pointerover", (e) => { const el = tipOf(e); if (el) show(el); else if (e.pointerType === "mouse") hide(); });
+    this.shadowRoot.addEventListener("pointerout", (e) => {
+      const el = tipOf(e); if (!el) return;
+      const to = e.relatedTarget; if (to && el.contains(to)) return;
+      hide();
+    });
+    // Antippen auf dem Handy: Blase ein- und ausblenden, ohne dass der Klick weiterwirkt
+    this.shadowRoot.addEventListener("click", (e) => {
+      const el = tipOf(e);
+      if (el) { e.preventDefault(); e.stopPropagation(); if (this._tipText === el.getAttribute("data-tip") && this._tip.style.display === "block") hide(); else show(el); }
+      else hide();
+    }, true);
+    this.shadowRoot.addEventListener("focusin", (e) => { const el = tipOf(e); if (el) show(el); });
+    this.shadowRoot.addEventListener("focusout", (e) => { if (tipOf(e)) hide(); });
+    window.addEventListener("scroll", hide, true);
+    this._hideTip = hide;
+  }
+
   set narrow(v) { this._narrow = v; }
   set panel(v) { this._panel = v; }
-  disconnectedCallback() { clearInterval(this._timer); this._loaded = false; }
+  disconnectedCallback() { clearInterval(this._timer); this._loaded = false; if (this._hideTip) this._hideTip(); }
 
   async _load() {
     try {
@@ -362,7 +404,7 @@ class PtouchLabelPanel extends HTMLElement {
 
   // Allgemeiner Hinweis zur Zeilenzahl (beim Drueberfahren); keine Grenze, mehr Zeilen werden nur kleiner gedruckt
   _tapeHint() {
-    return `<span class="info" title="Empfohlene Zeilen je Bandbreite: 3,5 mm 1, 6 mm 2, 9 mm 3, 12 mm 4, 18 mm 6, 24 mm 8, 36 mm 12 (nur größere Geräte). Bis zu 12 Zeilen gehen immer, auf schmalem Band wird die Schrift dann aber sehr klein und schwer lesbar.">ⓘ</span>`;
+    return `<span class="info" tabindex="0" data-tip="Empfohlene Zeilen je Bandbreite: 3,5 mm 1, 6 mm 2, 9 mm 3, 12 mm 4, 18 mm 6, 24 mm 8, 36 mm 12 (nur größere Geräte). Bis zu 12 Zeilen gehen immer, auf schmalem Band wird die Schrift dann aber sehr klein und schwer lesbar.">ⓘ</span>`;
   }
 
   // Entitaeten eines Geraets: nur die Anzahl, alle erst beim Aufklappen
@@ -733,7 +775,7 @@ class PtouchLabelPanel extends HTMLElement {
           <label class="row">Eigene Schrift hinzufügen (TTF oder OTF) <input type="file" id="fontfile" accept=".ttf,.otf"/></label>
           ${hiddenFonts.length ? `<button data-act="fontrestore" class="flat">Entfernte Schriften zurückholen (${hiddenFonts.length})</button>` : ""}
         </div></div>` : "";
-    const info = (k) => INFO[k] ? `<span class="info" title="${this._esc(INFO[k])}">ⓘ</span>` : "";
+    const info = (k) => INFO[k] ? `<span class="info" tabindex="0" data-tip="${this._esc(INFO[k])}">ⓘ</span>` : "";
     const anyCap = (k) => { const ps = this._cfg.printers || []; return !ps.length || ps.some((x) => !x.caps || x.caps[k] !== false); };
     const chk = (k, l) => anyCap(k)
       ? `<label class="row"><input type="checkbox" data-set="${k}" ${st[k] ? "checked" : ""}/> ${l} ${info(k)}</label>`
