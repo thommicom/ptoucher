@@ -161,7 +161,7 @@ Each device has one row there – as in all lists. Below the name you see how ma
 - **Image** – below that, collapsible: upload an image or pick an icon and choose where it sits (left, right, top, bottom or both sides).
 - **Print …** – opens the print dialog like for devices: “Print now” with the settings, or “All options” for printer, font, orientation, **frame**, cutting, margins and copies for this print only. The preview shows exactly what will be printed.
 - **Reset everything** – after a confirmation, clears all lines and the QR code and sets image and layout back to the settings. The history stays.
-- **History** – every custom label you print stays here until you delete it, with a small preview in front. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing. **Delete** removes it from the history without asking.
+- **History** – every label you print on this page stays here until you delete it, with a small preview in front. Labels from automations, MQTT or “Print again” under “Printed” don't go in here – you'll find them under Labels → Printed. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing. **Delete** removes it from the history without asking.
 
 **Frames:** thin, thick or double line, rounded corners, dashed, dotted or corner marks only. Set the default in the settings under *Appearance → Frame*; it can be changed for every single print in the options.
 

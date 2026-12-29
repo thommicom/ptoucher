@@ -744,7 +744,7 @@ class LabelManager:
 
     def enqueue_custom(self, lines: list[str], qr: str | None, cable: dict | None = None,
                        copies: int | None = None, via: str = "", printer: str | None = None,
-                       opts: dict | None = None) -> dict | None:
+                       opts: dict | None = None, history: bool = False) -> dict | None:
         """Eigenes Label: bis zu drei freie Zeilen, optional QR-Code mit eigenem Inhalt.
         Mit cable={"text", "diameter", "kind"} wird ein Kabellabel gedruckt."""
         lg = msgs.lang_of(self.hass, self.setting("language"))
@@ -764,7 +764,9 @@ class LabelManager:
             if not lines and not qr and not (opts or {}).get("image"):
                 return None
             name = msgs.t(lg, "custom")
+        # history: nur Labels, die auf der Seite „Eigenes Label“ entstanden sind, kommen in deren Verlauf
         return self._push({"name": name, "lines": lines, "url": qr, "cable": cable, "custom": not cable,
+                           "hist": bool(history and not cable),
                            "copies": self._copies(copies), "opts": clean_job_opts(opts)}, printer, via)
 
     def enqueue_custom_strip(self, labels: list[dict], opts: dict | None = None, copies: int | None = None,
@@ -943,7 +945,7 @@ class LabelManager:
             # Nachfrage zu diesem Geraet erledigt: Meldung in Home Assistant und auf dem Handy entfernen
             self.pending.discard(did)
             await self._clear(did)
-        if job.get("custom"):
+        if job.get("custom") and job.get("hist"):
             self._remember_custom(snap)
         if job.get("custom") or job.get("cable"):
             self._remember_label(snap)
@@ -1068,7 +1070,7 @@ class LabelManager:
         it = next((x for x in self.custom if x["id"] == cid), None)
         if it is None:
             return None
-        return self.enqueue_custom(it["lines"], it["qr"], via=via, printer=printer, opts=it.get("opts"))
+        return self.enqueue_custom(it["lines"], it["qr"], via=via, printer=printer, opts=it.get("opts"), history=True)
 
     # ---------- Drucker am Browser (USB) ----------
     async def browser_start(self, job_id: int, status: bytes) -> dict:
@@ -1585,12 +1587,13 @@ async def ws_font_restore(hass, connection, msg):
     vol.Optional("opts"): dict,
     vol.Optional("via", default=""): vol.In(["", "browser"]),
     vol.Optional("printer", default=""): str,
+    vol.Optional("history", default=False): bool,
 })
 @callback
 def ws_print_custom(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
         job = mgr.enqueue_custom(msg["lines"], msg["qr"], msg.get("cable"), copies=msg.get("copies"), via=msg["via"],
-                                 printer=msg["printer"] or None, opts=msg.get("opts"))
+                                 printer=msg["printer"] or None, opts=msg.get("opts"), history=msg["history"])
         if job:
             connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
         else:

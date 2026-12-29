@@ -161,7 +161,7 @@ Jedes Gerät steht dort – wie in allen Listen – in einer Zeile. Unter dem Na
 - **Bild** – darunter, zum Aufklappen: Bild hochladen oder Icon wählen und festlegen, wo es sitzt (links, rechts, oben, unten oder beidseitig).
 - **Drucken …** – öffnet den Druckdialog wie bei den Geräten: „Jetzt drucken“ mit den Einstellungen, oder „Alle Optionen“ für Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien nur für diesen Druck. Die Vorschau zeigt genau das, was gedruckt wird.
 - **Alles zurücksetzen** – leert nach einer Rückfrage alle Zeilen und den QR-Code und setzt Bild und Anordnung auf die Einstellungen zurück. Der Verlauf bleibt.
-- **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst, mit einer kleinen Vorschau davor. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder. **Löschen** nimmt es ohne Rückfrage aus dem Verlauf.
+- **Verlauf** – jedes Label, das du hier auf dieser Seite druckst, bleibt stehen, bis du es löschst, mit einer kleinen Vorschau davor. Labels aus Automationen, über MQTT oder über „Erneut drucken“ unter „Gedruckt“ kommen nicht hinein – die findest du unter Labels → Gedruckt. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder. **Löschen** nimmt es ohne Rückfrage aus dem Verlauf.
 
 **Rahmen:** dünne, dicke oder doppelte Linie, abgerundete Ecken, gestrichelt, gepunktet oder nur Eckwinkel. Den Standard legst du in den Einstellungen unter *Aussehen → Rahmen* fest; bei jedem einzelnen Druck lässt er sich in den Optionen ändern.
 

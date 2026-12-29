@@ -1494,7 +1494,8 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     const p = this._customPayload();
     if (!p.lines.length && !p.qr && !jp.opts.image) return { err: "Bitte Text, QR-Inhalt oder ein Bild eingeben." };
     return { prev: { lines: p.lines, qr_text: p.qr, orientation: jp.opts.orientation, opts: jp.opts, ...(jp.printer ? { printer: jp.printer } : {}) },
-      print: { lines: p.lines, qr: p.qr, ...extra } };
+      // In den Verlauf nur, was hier auf der Seite entstanden ist – nicht „Erneut drucken“ aus „Gedruckt“
+      print: { lines: p.lines, qr: p.qr, history: !this._noHist, ...extra } };
   }
 
   async _labelPreview(cable) {
@@ -2464,7 +2465,12 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
           }
           this._cpr = ""; this._cprLast = false; this._render(); break;
         }
-        case "cgo": this._cpr = ""; this._cprSnap = null; await this._labelPrint(false); break;
+        case "cgo":
+          // „Erneut drucken“ aus „Gedruckt“ kommt nicht in den Verlauf von „Eigenes Label“
+          this._noHist = !!(this._cprSnap && this._cprSnap.back === "printed");
+          this._cpr = ""; this._cprSnap = null;
+          try { await this._labelPrint(false); } finally { this._noHist = false; }
+          break;
         case "kgo": this._cpr = ""; this._cprSnap = null; await this._labelPrint(true); break;
         case "kprev": await this._labelPreview(true); break;
         case "forgetsel": {
