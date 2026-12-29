@@ -239,7 +239,8 @@ def render_stacked(lines, url, height=70, font=None):
 DOTS_MM = 180 / 25.4
 
 
-def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=None):
+def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=None,
+                 pic=None, image_pos="left", qr_pos="auto", invert=False):
     """Kabellabel. flag: Text | Wickelzone (Umfang) | Text, zum Fahne-Kleben.
     wrap: Text wiederholt ueber Umfang + 10 mm, zum Umwickeln.
     qr: optional kleiner QR-Code neben jedem Text (passend zur Bandbreite)."""
@@ -269,11 +270,25 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
             if qimg:
                 img.paste(qimg, (x + tw + gap, (height - qs) // 2))
 
+    if pic is not None:
+        # Mit Bild: Text, QR-Code und Bild als ein Block (wie beim eigenen Label); am zweiten Fahnenende gespiegelt angeordnet
+        ip = image_pos if image_pos in POSITIONS else "left"
+        qp = qr_pos if qr_pos in POSITIONS else "left"
+        flip = {"left": "right", "right": "left"}
+        b1 = _compose([text], qr, height, font, "horizontal", None, invert, pic, ip, qp).convert("L")
+        b2 = _compose([text], qr, height, font, "horizontal", None, invert, pic, flip.get(ip, ip), flip.get(qp, qp)).convert("L")
+        unit = max(b1.width, b2.width)
+
+        def block(img, x, qr_first=True):  # noqa: F811
+            img.paste(b1 if qr_first else b2, (x, 0))
+
     if kind == "wrap":
         width = max(unit + 2 * m, circ + round(10 * DOTS_MM))
         img = Image.new("L", (width, height), 255)
         x = m
         while x < width:
+            if pic is not None and x > m and x + unit > width:
+                break  # mit Bild nur ganze Bloecke, kein abgeschnittenes Bild am Ende
             block(img, x)
             x += unit + round(4 * DOTS_MM)
     else:
@@ -418,6 +433,13 @@ def render_job(lines, url, height=70, font=None, orientation="horizontal", cable
             return _compose(lines, url, height, font, orientation, frame, invert, pic,
                             image_pos if image_pos in POSITIONS else "left",
                             qr_pos if qr_pos in POSITIONS else default_qr)
+    if invert and cable and image and load_image(image) is not None:
+        # Mit Bild: Text und Bild umgekehrt, der QR-Code bleibt schwarz auf weiss (wie beim eigenen Label)
+        return render_cable(cable.get("text", ""), height, "dejavu_condensed" if font == "system" else font,
+                            cable.get("diameter", 6.0), cable.get("kind", "flag"), cable.get("qr") or None,
+                            load_image(image), image_pos, qr_pos, True)
+    if invert and cable:
+        return _neg(render_job(lines, url, height, font, orientation, cable, frame, False, image, image_pos, qr_pos)).convert("1")
     if invert:
         return _render_inverted(lines, url, height, font, orientation, cable, frame)
     if font == "system":
@@ -428,7 +450,8 @@ def render_job(lines, url, height=70, font=None, orientation="horizontal", cable
             font = "dejavu_condensed"
     if cable:
         return render_cable(cable.get("text", ""), height, font,
-                            cable.get("diameter", 6.0), cable.get("kind", "flag"), cable.get("qr") or None)
+                            cable.get("diameter", 6.0), cable.get("kind", "flag"), cable.get("qr") or None,
+                            load_image(image) if image else None, image_pos, qr_pos)
     if frame in FRAME_PAD:
         return add_frame(lines, url, height, font, orientation, frame)
     return render_any(lines, url, height, font, orientation)
