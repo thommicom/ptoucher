@@ -230,6 +230,8 @@ Wie beim eigenen Label: Bild oder Icon dazu und festlegen, wo Bild und QR-Code s
 
 ## 10. Einstellungen
 
+**Expertenmodus** – ganz oben in den Einstellungen, ab Werk aus. Ohne ihn zeigt P-Toucher nur das Nötigste: Labels auswählen, Vorschau, Drucken. Ausgeblendet sind dann Schnitt, Band und Ränder, Druckerfunktionen, die Abschaltzeit, Aufräumen, Schnittstellen und der Werkszustand – auch im Druckdialog unter „Alle Optionen“. Was dort eingestellt ist, gilt trotzdem weiter. Beim Einschalten fragt P-Toucher mit einer Warnung nach, weil man dann wirklich alles einstellen kann.
+
 Alle Bereiche sind eingeklappt. Klapp den gewünschten auf, ändere etwas und drück **Speichern**.
 
 ![Einstellungsbereiche](img/05_sections.png)
@@ -260,6 +262,8 @@ Unter **Aussehen → Bild und Anordnung** (als Standard) und in den Druckoptione
 
 ### Schnitt
 
+*Nur im Expertenmodus sichtbar.*
+
 ![Schnitt](img/05b_cut.png)
 
 - **Automatisch abschneiden** – jedes Label wird ganz abgeschnitten.
@@ -269,6 +273,8 @@ Unter **Aussehen → Bild und Anordnung** (als Standard) und in den Druckoptione
 
 ### Druckerfunktionen
 
+*Nur im Expertenmodus sichtbar.*
+
 - **Hohe Auflösung** – der Drucker druckt entlang des Bands doppelt so fein (360 statt 180 dpi). Schrift und QR-Code werden schärfer, der Druck dauert etwas länger.
 - **Spiegelschrift** – alles wird spiegelverkehrt gedruckt, zum Beispiel für durchsichtiges Band, das von innen auf eine Glasscheibe kommt.
 - **Invertiert** – weiße Schrift auf schwarzem Grund. Der QR-Code bleibt schwarz auf weiß mit weißem Rand daneben, damit ihn jedes Handy lesen kann.
@@ -277,6 +283,8 @@ Was ein Drucker nicht kann, ist ausgegraut: in den Einstellungen, wenn es keiner
 
 ### Automatisch ausschalten
 
+*Nur im Expertenmodus sichtbar.*
+
 Unter **Einstellungen → Drucker** lässt sich einstellen, nach welcher Zeit sich der Drucker von selbst ausschaltet – getrennt für **Netzteil oder USB** und **Akku**: nie, 10 bis 50 Minuten oder 1 Stunde.
 
 - Erst **Vom Drucker lesen** drücken, dann die Zeit wählen und **Am Drucker speichern**. P-Toucher liest danach zur Kontrolle noch einmal nach.
@@ -284,6 +292,8 @@ Unter **Einstellungen → Drucker** lässt sich einstellen, nach welcher Zeit si
 - Brother beschreibt diese Einstellung nicht offiziell. Die Befehle stammen aus Brothers „Printer Setting Tool“, getestet ist das nur mit dem PT-P710BT. Bei anderen Modellen ist die Einstellung ausgegraut. Für einen Drucker am Browser läuft sie über die USB-Verbindung dieses Browsers; der Drucker muss dort eingesteckt sein (Chrome oder Edge, HTTPS).
 
 ### Aufräumen
+
+*Nur im Expertenmodus sichtbar.*
 
 Damit die Listen nicht endlos wachsen, räumt P-Toucher selbst auf. 0 heißt jeweils: nie.
 

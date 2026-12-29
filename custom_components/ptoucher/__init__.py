@@ -1871,7 +1871,7 @@ SETTING_KEYS = {
     "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str, "frame": str, "high_res": bool, "mirror": bool, "invert": bool, "image": str, "image_pos": str, "qr_pos": str, "mqtt_enabled": bool, "mqtt_topic": str,
     "default_fields": list, "field_order": list, "default_printer": str, "notify_targets": list, "language": str,
     "keep_new_h": float, "keep_hidden_d": float, "keep_printed_d": float, "keep_queue_d": float, "url_mode": str, "custom_url": str,
-    "fonts_hidden": list, "show_previews": bool,
+    "fonts_hidden": list, "show_previews": bool, "expert_mode": bool,
 }
 
 

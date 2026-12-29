@@ -92,12 +92,13 @@ DEFAULTS = {
     "keep_printed_d": 7,    # gedruckte: nach X Tagen aus der Liste
     "keep_queue_d": 7,      # offene Auftraege: nach X Tagen aus der Warteschlange
     "fonts_hidden": [],     # mitgelieferte Schriften, die aus der Liste entfernt wurden
-    "show_previews": True,  # Vorschaubilder in den Listen (Gedruckt, Verlauf) – aus bei schwacher Hardware
+    "show_previews": True,
+    "expert_mode": False,   # Expertenmodus: alle Einstellungen sichtbar (Schnitt, Ränder, Druckerfunktionen …)  # Vorschaubilder in den Listen (Gedruckt, Verlauf) – aus bei schwacher Hardware
 }
 # Einstellungen, die ohne Neuladen der Integration wirken
 LIVE_KEYS = {
     "ask_on_new", "auto_print", "show_sidebar", "default_fields", "field_order", "default_printer",
-    "keep_new_h", "keep_hidden_d", "keep_printed_d", "keep_queue_d", "fonts_hidden", "show_previews",
+    "keep_new_h", "keep_hidden_d", "keep_printed_d", "keep_queue_d", "fonts_hidden", "show_previews", "expert_mode",
     "auto_cut", "half_cut", "chain", "margin_mm", "copies", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror", "invert", "image", "image_pos", "qr_pos", "mqtt_enabled", "mqtt_topic", "language", "url_mode", "custom_url",
 }
 # Rahmen ums Label

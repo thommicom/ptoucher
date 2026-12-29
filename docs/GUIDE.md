@@ -230,6 +230,8 @@ As for custom labels: add an image or icon and choose where image and QR code si
 
 ## 10. Settings
 
+**Expert mode** – at the very top of the settings, off by default. Without it P-Toucher shows only the essentials: pick labels, preview, print. Hidden then are cutting, tape and margins, printer functions, auto power-off, clean-up, interfaces and factory reset – also in the print dialog under “All options”. Whatever is set there still applies. Turning it on asks with a warning, because you can then really change everything.
+
 All sections start folded. Open the one you need, change something and press **Save**.
 
 ![Settings sections](img/en/05_sections.png)
@@ -260,6 +262,8 @@ Under **Appearance → Image and layout** (as default) and in the print options 
 
 ### Cutting
 
+*Only visible in expert mode.*
+
 ![Cutting](img/en/05b_cut.png)
 
 - **Cut automatically** – every label is cut off completely.
@@ -269,6 +273,8 @@ Under **Appearance → Image and layout** (as default) and in the print options 
 
 ### Printer features
 
+*Only visible in expert mode.*
+
 - **High resolution** – the printer prints twice as finely along the tape (360 instead of 180 dpi). Text and QR codes get sharper, printing takes a little longer.
 - **Mirror printing** – everything is printed mirrored, e.g. for clear tape stuck on the inside of a window.
 - **Inverted** – white text on a black background. The QR code stays black on white with a white margin next to it, so every phone can read it.
@@ -277,6 +283,8 @@ Anything a printer can't do is greyed out: in the settings when none of your pri
 
 ### Automatic power off
 
+*Only visible in expert mode.*
+
 Under **Settings → Printer** you can choose after how long the printer switches itself off – separately for **AC adapter or USB** and **battery**: never, 10 to 50 minutes or 1 hour.
 
 - First press **Read from printer**, then choose the time and **Save on printer**. P-Toucher reads it back afterwards to check.
@@ -284,6 +292,8 @@ Under **Settings → Printer** you can choose after how long the printer switche
 - Brother does not document this setting officially. The commands come from Brother's “Printer Setting Tool”; it has only been tested with the PT-P710BT. For other models the setting is greyed out. For a printer on the browser it runs over that browser's USB connection; the printer must be plugged in there (Chrome or Edge, HTTPS).
 
 ### Clean-up
+
+*Only visible in expert mode.*
 
 So the lists don't grow forever, P-Toucher tidies up by itself. 0 always means never.
 
