@@ -764,9 +764,12 @@ class LabelManager:
             if not lines and not qr and not (opts or {}).get("image"):
                 return None
             name = msgs.t(lg, "custom")
-        # history: nur Labels, die auf der Seite „Eigenes Label“ entstanden sind, kommen in deren Verlauf
+        if history and not cable:
+            # Verlauf von „Eigenes Label“: nur was auf dieser Seite entstanden ist, und zwar sofort beim Druckauftrag –
+            # auch wenn der Druck danach scheitert. Aussehen mit den Einstellungen von jetzt festhalten.
+            self._remember_custom({"lines": lines, "url": qr,
+                                   "opts": clean_job_opts({**self.print_settings(), **clean_job_opts(opts)})})
         return self._push({"name": name, "lines": lines, "url": qr, "cable": cable, "custom": not cable,
-                           "hist": bool(history and not cable),
                            "copies": self._copies(copies), "opts": clean_job_opts(opts)}, printer, via)
 
     def enqueue_custom_strip(self, labels: list[dict], opts: dict | None = None, copies: int | None = None,
@@ -945,8 +948,6 @@ class LabelManager:
             # Nachfrage zu diesem Geraet erledigt: Meldung in Home Assistant und auf dem Handy entfernen
             self.pending.discard(did)
             await self._clear(did)
-        if job.get("custom") and job.get("hist"):
-            self._remember_custom(snap)
         if job.get("custom") or job.get("cable"):
             self._remember_label(snap)
         # nur die letzten 100 fertigen behalten
