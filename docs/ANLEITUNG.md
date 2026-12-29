@@ -157,7 +157,8 @@ Jedes Gerät steht dort – wie in allen Listen – in einer Zeile. Unter dem Na
 ![Eigenes Label](img/06_custom.png)
 
 - **Zeilen** – bis zu zwölf Zeilen freier Text (Empfehlung je Bandbreite siehe „Wie viele Zeilen passen?“), auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. Zeile 1 bis 4 sind offen, Zeile 5 bis 12 stehen unter „Weitere Zeilen“. **Vorschau** zeigt das Label vorher.
-- **Bild und Anordnung** – direkt unter den Zeilen: Bild hochladen oder Icon wählen und festlegen, wo Bild und QR-Code sitzen (links, rechts, oben, unten oder beidseitig).
+- **Lage des QR-Codes** – direkt unter dem QR-Inhalt: links, rechts, oben, unten oder beidseitig.
+- **Bild** – darunter, zum Aufklappen: Bild hochladen oder Icon wählen und festlegen, wo es sitzt (links, rechts, oben, unten oder beidseitig).
 - **Drucken …** – öffnet den Druckdialog wie bei den Geräten: „Jetzt drucken“ mit den Einstellungen, oder „Alle Optionen“ für Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien nur für diesen Druck. Die Vorschau zeigt genau das, was gedruckt wird.
 - **Alles zurücksetzen** – leert nach einer Rückfrage alle Zeilen und den QR-Code und setzt Bild und Anordnung auf die Einstellungen zurück. Der Verlauf bleibt.
 - **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst, mit einer kleinen Vorschau davor. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder. **Löschen** nimmt es ohne Rückfrage aus dem Verlauf.
@@ -224,7 +225,7 @@ Sobald Gerät und Port gewählt sind, steht der passende Text schon im Feld: nur
 
 ### Bild und Anordnung
 
-Wie beim eigenen Label: Bild oder Icon dazu und festlegen, wo Bild und QR-Code sitzen. Die Auswahl gilt für eigenes Label und Kabellabel gemeinsam. Bei der Fahne wird das zweite Ende gespiegelt angeordnet, damit Bild und QR-Code an beiden Enden außen sitzen; beim Umwickeln wird das Bild nie abgeschnitten.
+Wie beim eigenen Label: Die **Lage des QR-Codes** steht direkt unter der Auswahl beim QR-Code, Bild oder Icon und seine Lage im aufklappbaren Bereich **Bild**. Die Auswahl gilt für eigenes Label und Kabellabel gemeinsam. Bei der Fahne wird das zweite Ende gespiegelt angeordnet, damit Bild und QR-Code an beiden Enden außen sitzen; beim Umwickeln wird das Bild nie abgeschnitten.
 
 ### Vorschau und Drucken
 
@@ -264,7 +265,7 @@ Neben jeder Einstellung steht ein kleines **ⓘ**. Fährst du mit der Maus darü
 
 ### Bild und Anordnung
 
-Unter **Aussehen → Bild und Anordnung** (als Standard) und in den Druckoptionen jedes einzelnen Drucks:
+Als Standard in den Einstellungen: das Bild unter **Aussehen → Bild**, die Lage des QR-Codes unter **Label-Inhalt → QR-Code**. In den Druckoptionen jedes einzelnen Drucks steht die Lage des QR-Codes direkt unter dem Haken **QR-Code**, das Bild im Bereich **Bild**:
 
 - **Bild** – ein eigenes Bild hochladen oder eines von rund 80 mitgelieferten Icons wählen (Haus, Lampe, Steckdose, Thermometer, Smiley …). Alles landet in einer Bibliothek und kann später wieder gewählt oder gelöscht werden.
 - **Lage des Bildes** und **Lage des QR-Codes** – links (davor), rechts (dahinter), oben (darüber), unten (darunter) oder beidseitig – dann steht es an beiden Enden des Labels, rechts spiegelbildlich. Beim Kabellabel steht ohnehin an jedem Fahnenende alles, dort gilt beidseitig wie links. Links und rechts bekommen die volle Bandhöhe, oben und unten teilen sie sich mit dem Text.

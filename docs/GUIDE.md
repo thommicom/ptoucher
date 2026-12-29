@@ -157,7 +157,8 @@ Each device has one row there – as in all lists. Below the name you see how ma
 ![Custom label](img/en/06_custom.png)
 
 - **Lines** – up to twelve lines of free text (recommendation per tape width see “How many lines fit?”), optionally with a QR code, e.g. a web address or your Wi-Fi details. Lines 1 to 4 are open, lines 5 to 12 are under “More lines”. **Preview** shows the label first.
-- **Image and layout** – right below the lines: upload an image or pick an icon and choose where image and QR code sit (left, right, top, bottom or both sides).
+- **QR code position** – right below the QR content: left, right, top, bottom or both sides.
+- **Image** – below that, collapsible: upload an image or pick an icon and choose where it sits (left, right, top, bottom or both sides).
 - **Print …** – opens the print dialog like for devices: “Print now” with the settings, or “All options” for printer, font, orientation, **frame**, cutting, margins and copies for this print only. The preview shows exactly what will be printed.
 - **Reset everything** – after a confirmation, clears all lines and the QR code and sets image and layout back to the settings. The history stays.
 - **History** – every custom label you print stays here until you delete it, with a small preview in front. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing. **Delete** removes it from the history without asking.
@@ -224,7 +225,7 @@ Once device and port are chosen, the matching text is already in the field: just
 
 ### Image and layout
 
-As for custom labels: add an image or icon and choose where image and QR code sit. The choice is shared by custom labels and cable labels. With a flag, the second end is mirrored so image and QR code sit on the outside at both ends; with wrap the image is never cut off.
+As for custom labels: the **QR code position** sits right below the QR code choice, the image or icon and its position in the collapsible **Image** section. The choice is shared by custom labels and cable labels. With a flag, the second end is mirrored so image and QR code sit on the outside at both ends; with wrap the image is never cut off.
 
 ### Preview and print
 
@@ -264,7 +265,7 @@ Next to each setting there is a small **ⓘ**. Hover over it to see what the set
 
 ### Image and layout
 
-Under **Appearance → Image and layout** (as default) and in the print options of every single print:
+As defaults in the settings: the image under **Appearance → Image**, the QR code position under **Label content → QR code**. In the print options of every single print the QR code position sits right below the **QR code** checkbox and the image in the **Image** section:
 
 - **Image** – upload your own image or pick one of about 80 bundled icons (house, lamp, socket, thermometer, smiley …). Everything goes into a library and can be picked again or deleted later.
 - **Image position** and **QR code position** – left (before), right (after), top (above), bottom (below) or both sides – then it appears at both ends of the label, mirrored on the right. Cable labels already carry everything at each flag end, so there both sides works like left. Left and right get the full tape height; top and bottom share it with the text.
