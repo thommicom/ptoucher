@@ -70,7 +70,7 @@ P-Toucher bringt eine eigene Seite in der Seitenleiste mit:
 ![Die P-Toucher-Seite](img/01_main.png)
 
 - Oben steht der Zustand jedes Druckers. **⟳ Status prüfen** prüft alle Drucker, den am Browser prüft der Browser selbst.
-- Darunter die Reiter **Geräte**, **Labels**, **Kabellabel** und **Eigenes Label**. Am Reiter **Geräte** steht, wie viele neue Geräte warten, etwa „Geräte (2 neu)“. Darin stehen oben die neuen Geräte und darunter die Gerätesuche.
+- Darunter die Reiter **Gerätelabel**, **Labels**, **Kabellabel** und **Eigenes Label**. Am Reiter **Gerätelabel** steht, wie viele neue Geräte warten, etwa „Gerätelabel (2 neu)“. Darin stehen oben die neuen Geräte und darunter die Gerätesuche.
 - Das **Zahnrad** oben rechts öffnet die Einstellungen.
 
 ### Neue Geräte
@@ -142,7 +142,7 @@ Ein gelber Balken mit „nur Standardname“ heißt: Das Gerät hat noch seinen 
 
 ## 7. Gerät suchen
 
-Die Suche steht im Reiter **Geräte** unter der Liste der neuen Geräte, durch eine Linie abgesetzt. Geräte, die schon oben als neu stehen, tauchen in den Treffern nicht noch einmal auf.
+Die Suche steht im Reiter **Gerätelabel** unter der Liste der neuen Geräte, durch eine Linie abgesetzt. Geräte, die schon oben als neu stehen, tauchen in den Treffern nicht noch einmal auf.
 
 ![Suche](img/09_search.png)
 
