@@ -745,9 +745,15 @@ def hires_along(lines, url, pins, s, cable, img180):
                      None if cable is None else cable, s.get("frame"), bool(s.get("invert")),
                      s.get("image"), s.get("image_pos") or "left", s.get("qr_pos") or "auto").convert("L")
     want_w = img180.width * 2
-    if big.width != want_w:
-        big = big.resize((want_w, big.height), Image.LANCZOS)
-    out = big.resize((want_w, pins), Image.BOX).point(lambda v: 255 if v > 140 else 0).convert("1")
+    if cable is not None or abs(big.width - want_w) > max(4, want_w * 0.02):
+        # Passt das fein gerenderte Bild nicht genau (Kabellabel: Laenge haengt am Durchmesser,
+        # nicht an der Bandhoehe; oder das Label wurde auf eine Hoechstlaenge verkleinert),
+        # dann nicht verzerren, sondern jede Spalte des normalen Bilds verdoppeln.
+        out = img180.convert("L").resize((want_w, pins), Image.NEAREST).point(lambda v: 255 if v > 140 else 0).convert("1")
+    else:
+        if big.width != want_w:
+            big = big.resize((want_w, big.height), Image.LANCZOS)
+        out = big.resize((want_w, pins), Image.BOX).point(lambda v: 255 if v > 140 else 0).convert("1")
     if s.get("mirror"):
         out = ImageOps.mirror(out)
     return out
