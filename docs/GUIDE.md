@@ -198,7 +198,7 @@ Under **Settings → Printer** you can choose after how long the printer switche
 
 - First press **Read from printer**, then choose the time and **Save on printer**. P-Toucher reads it back afterwards to check.
 - The printer has to be switched on. The time is stored in the printer itself and also applies without Home Assistant.
-- Brother does not document this setting officially. The commands come from Brother's “Printer Setting Tool”; it has only been tested with the PT-P710BT. For other models and for printers on the browser the setting is greyed out.
+- Brother does not document this setting officially. The commands come from Brother's “Printer Setting Tool”; it has only been tested with the PT-P710BT. For other models the setting is greyed out. For a printer on the browser it runs over that browser's USB connection; the printer must be plugged in there (Chrome or Edge, HTTPS).
 
 ### Clean-up
 

@@ -198,7 +198,7 @@ Unter **Einstellungen → Drucker** lässt sich einstellen, nach welcher Zeit si
 
 - Erst **Vom Drucker lesen** drücken, dann die Zeit wählen und **Am Drucker speichern**. P-Toucher liest danach zur Kontrolle noch einmal nach.
 - Der Drucker muss dabei eingeschaltet sein. Die Zeit wird im Drucker selbst gespeichert und gilt auch ohne Home Assistant.
-- Brother beschreibt diese Einstellung nicht offiziell. Die Befehle stammen aus Brothers „Printer Setting Tool“, getestet ist das nur mit dem PT-P710BT. Bei anderen Modellen und bei Druckern am Browser ist die Einstellung ausgegraut.
+- Brother beschreibt diese Einstellung nicht offiziell. Die Befehle stammen aus Brothers „Printer Setting Tool“, getestet ist das nur mit dem PT-P710BT. Bei anderen Modellen ist die Einstellung ausgegraut. Für einen Drucker am Browser läuft sie über die USB-Verbindung dieses Browsers; der Drucker muss dort eingesteckt sein (Chrome oder Edge, HTTPS).
 
 ### Aufräumen
 
