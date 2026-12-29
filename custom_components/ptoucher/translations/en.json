@@ -270,6 +270,9 @@
       "field_area": {
         "name": "Label: area"
       },
+      "field_integration": {
+        "name": "Label: integration"
+      },
       "field_qr": {
         "name": "Label: QR code"
       }

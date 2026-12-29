@@ -270,6 +270,9 @@
       "field_area": {
         "name": "Etichetta: area"
       },
+      "field_integration": {
+        "name": "Etichetta: integrazione"
+      },
       "field_qr": {
         "name": "Etichetta: codice QR"
       }

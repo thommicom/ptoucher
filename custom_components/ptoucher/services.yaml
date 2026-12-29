@@ -13,6 +13,7 @@ print_device:
             - name
             - entity
             - area
+            - integration
             - qr
     printer:
       required: false

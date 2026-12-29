@@ -270,6 +270,9 @@
       "field_area": {
         "name": "Étiquette : pièce"
       },
+      "field_integration": {
+        "name": "Étiquette : intégration"
+      },
       "field_qr": {
         "name": "Étiquette : code QR"
       }

@@ -62,7 +62,7 @@ Under **All options** you can change everything for this one print:
 ![All options](img/en/03_options.png)
 
 - **Printer** – choose a printer other than the default.
-- **On the label** – turn name, entity ID, area and QR code on or off. The text fields take a different text for the label only; empty means as shown in grey.
+- **On the label** – turn name, entity ID, area, integration and QR code on or off (up to four text lines; name, area and QR code are on by default). The text fields take a different text for the label only; empty means as shown in grey.
 - **Font and orientation** – the font, and whether the text runs along the tape, across it, or letter by letter stacked.
 - **Cutting and tape** – cut, margins, maximum length, copies.
 - **Preview** – shows the label with exactly these settings before you print.

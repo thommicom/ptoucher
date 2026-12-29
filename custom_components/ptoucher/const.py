@@ -45,7 +45,8 @@ FIELD_NAME = "name"
 FIELD_ENTITY = "entity"
 FIELD_AREA = "area"
 FIELD_QR = "qr"
-ALL_FIELDS = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_QR]
+FIELD_INTEGRATION = "integration"
+ALL_FIELDS = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_INTEGRATION, FIELD_QR]
 DEFAULT_FIELDS = [FIELD_NAME, FIELD_AREA, FIELD_QR]
 
 DEFAULTS = {
@@ -75,7 +76,7 @@ DEFAULTS = {
     "mqtt_topic": "ptoucher",
     "mirror": False,
     CONF_LANGUAGE: "auto",
-    "field_order": ["name", "entity", "area"],
+    "field_order": ["name", "entity", "area", "integration"],
     "default_printer": "",
     # Aufraeumen: 0 = nie
     "keep_new_h": 24,       # neue Geraete: nach X Stunden nach „Ausgeblendet“

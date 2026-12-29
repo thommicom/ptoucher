@@ -41,6 +41,7 @@ from .const import (
     caps_for,
     FIELD_AREA,
     FIELD_ENTITY,
+    FIELD_INTEGRATION,
     FIELD_NAME,
     FIELD_QR,
     NEW_DEVICE_DELAY,
@@ -578,7 +579,7 @@ class LabelManager:
         return pid, (via or "")
 
     def field_order(self) -> list[str]:
-        base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA]
+        base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_INTEGRATION]
         order = [f for f in (self.setting("field_order") or []) if f in base]
         return list(dict.fromkeys(order)) + [f for f in base if f not in order]
 
@@ -590,7 +591,7 @@ class LabelManager:
         info = self.device_info(device_id)
         if info is None:
             return None
-        _dev, name, area, url = info
+        dev, name, area, url = info
         texts = texts or {}
         name = (texts.get("name") or "").strip() or name
         area = (texts.get("area") or "").strip() or area
@@ -605,6 +606,8 @@ class LabelManager:
                 lines.append((texts.get("entity") or "").strip() or self.entity_id_of(device_id))
             elif f == FIELD_AREA:
                 lines.append(area)
+            elif f == FIELD_INTEGRATION:
+                lines.append((texts.get("integration") or "").strip() or self._integration(dev))
         return name, lines, (url if FIELD_QR in fields else None)
 
     def _copies(self, copies) -> int:
@@ -1623,7 +1626,7 @@ async def ws_set(hass, connection, msg):
                 if value not in mgr.printer_ids():
                     raise ValueError("unbekannter Drucker")
             elif key == "field_order":
-                base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA]
+                base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_INTEGRATION]
                 value = [f for f in value if f in base]
                 value = list(dict.fromkeys(value)) + [f for f in base if f not in value]
             elif key == "default_fields":

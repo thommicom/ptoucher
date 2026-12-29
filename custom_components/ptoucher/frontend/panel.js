@@ -3,6 +3,7 @@ const FIELDS = [
   ["name", "Name"],
   ["entity", "Entitäts-ID"],
   ["area", "Bereich"],
+  ["integration", "Integration"],
   ["qr", "QR-Code"],
 ];
 
@@ -983,7 +984,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         ${this._joSections("printer")}
         <section><h4>Aufs Label</h4>
           ${this._fieldsOrdered(this._data.field_order).map(([k, l]) => {
-            const ph = { name: shown, entity: r.entity_id || "", area: r.area_name || "" }[k];
+            const ph = { name: shown, entity: r.entity_id || "", area: r.area_name || "", integration: r.integration || "" }[k];
             return `<div class="jfrow"><label><input type="checkbox" class="jof" value="${k}" ${(jo.fields || []).includes(k) ? "checked" : ""}/> ${l}</label>${
               k === "qr" || id === "__sel" ? "" : `<input class="jo" data-k="t_${k}" placeholder="${this._esc(ph)}" value="${this._esc(jo["t_" + k])}"/>`}</div>`;
           }).join("")}
@@ -1055,7 +1056,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
   _joPayload() {
     const jo = this._jo || {};
     const texts = {};
-    for (const k of ["name", "entity", "area"]) if ((jo["t_" + k] || "").trim()) texts[k] = jo["t_" + k].trim();
+    for (const k of ["name", "entity", "area", "integration"]) if ((jo["t_" + k] || "").trim()) texts[k] = jo["t_" + k].trim();
     const opts = {
       font: jo.font, orientation: jo.orientation, frame: jo.frame || "none", auto_cut: !!jo.auto_cut, half_cut: !!jo.half_cut, chain: !!jo.chain,
       high_res: !!jo.high_res, mirror: !!jo.mirror,
