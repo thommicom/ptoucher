@@ -84,13 +84,17 @@ def _font(size: int, font: str | None = None):
 
 
 def _fit(draw, text, size, max_w, font=None):
-    """Schrift verkleinern bzw. Text kuerzen, bis er in max_w passt."""
-    while size > 10:
+    """Schrift verkleinern bzw. Text kuerzen, bis er in max_w passt.
+    Gekuerzt (mit „...“) wird nur, wenn der Text auch in der kleinsten Schrift nicht passt."""
+    size = max(1, int(size))
+    floor = min(10, size)
+    while True:
         f = _font(size, font)
         if draw.textlength(text, font=f) <= max_w:
             return text, f
+        if size <= floor:
+            break
         size -= 1
-    f = _font(size, font)
     while len(text) > 1 and draw.textlength(text + "...", font=f) > max_w:
         text = text[:-1]
     return text + "...", f
@@ -120,7 +124,7 @@ def _qr_image(url, size):
 
 def render_vertical(lines, url, height=70, font=None):
     """Vertikal: Text laeuft quer zum Band (Zeilen untereinander, QR oben)."""
-    lines = [l for l in lines if l][:3]
+    lines = [l for l in lines if l][:MAX_LINES]
     width = height
     tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
     parts = []
@@ -156,7 +160,7 @@ def render_vertical(lines, url, height=70, font=None):
 def render_stacked(lines, url, height=70, font=None):
     """Senkrecht: Buchstaben aufrecht untereinander (Band hochkant gelesen).
     Mehrere Zeilen werden als Spalten nebeneinander gesetzt, QR oben."""
-    lines = [l.strip() for l in lines if l and l.strip()][:3]
+    lines = [l.strip() for l in lines if l and l.strip()][:MAX_LINES]
     width = height
     tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
     parts = []
@@ -416,9 +420,15 @@ def render_label(lines: list[str], url: str | None, height: int = 70,
     sizes = line_sizes(len(lines))
     tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
     fitted = [_fit(tmp, t, int(height * s), 700, font) for t, s in zip(lines, sizes)]
-    text_w = int(max(tmp.textlength(t, font=f) for t, f in fitted))
+    # rechte Kante der Schrift (manche Schriften ragen ueber die Laufweite hinaus)
+    text_w = int(max(max(tmp.textlength(t, font=f), tmp.textbbox((0, 0), t, font=f)[2]) for t, f in fitted))
 
-    margin, gap = 4, 10
+    margin = 4
+    # Abstand Text–QR-Code: mindestens drei QR-Module Ruhezone
+    gap = 10
+    if qr_img is not None:
+        n = segno.make(url, error="l", micro=False).symbol_size(scale=1, border=0)[0]
+        gap = max(10, round(3 * qs / n))
     width = margin + text_w + (gap + qs if qs else 0) + margin
     img = Image.new("L", (width, height), 255)
     d = ImageDraw.Draw(img)
