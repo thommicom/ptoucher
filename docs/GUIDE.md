@@ -123,6 +123,7 @@ Each device has one row there – as in all lists. Below the name you see how ma
 - **Lines** – up to twelve lines of free text (recommendation per tape width see “How many lines fit?”), optionally with a QR code, e.g. a web address or your Wi-Fi details. Lines 1 to 4 are open, lines 5 to 12 are under “More lines”. **Preview** shows the label first.
 - **Image and layout** – right below the lines: upload an image or pick an icon and choose where image and QR code sit (left, right, top or bottom).
 - **Print …** – opens the print dialog like for devices: “Print now” with the settings, or “All options” for printer, font, orientation, **frame**, cutting, margins and copies for this print only. The preview shows exactly what will be printed.
+- **Reset everything** – after a confirmation, clears all lines and the QR code and sets image and layout back to the settings. The history stays.
 - **History** – every custom label you print stays here until you delete it. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing.
 
 **Frames:** thin, thick or double line, rounded corners, dashed, dotted or corner marks only. Set the default in the settings under *Appearance → Frame*; it can be changed for every single print in the options.
@@ -192,6 +193,8 @@ As for custom labels: add an image or icon and choose where image and QR code si
 ### Preview and print
 
 **Preview** shows the whole label at the width of the loaded tape. **Print …** opens the print dialog: “Print now” with the settings, or “All options” for printer, font, frame, cutting and margins for this print only. If the chosen printer is not reachable, it says so there.
+
+**Reset everything** – after a confirmation, clears destination, text and QR code sets shape and diameter to flag and 6 mm, and image and layout back to the settings.
 
 ## 10. Settings
 

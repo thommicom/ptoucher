@@ -123,6 +123,7 @@ Jedes Gerät steht dort – wie in allen Listen – in einer Zeile. Unter dem Na
 - **Zeilen** – bis zu zwölf Zeilen freier Text (Empfehlung je Bandbreite siehe „Wie viele Zeilen passen?“), auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. Zeile 1 bis 4 sind offen, Zeile 5 bis 12 stehen unter „Weitere Zeilen“. **Vorschau** zeigt das Label vorher.
 - **Bild und Anordnung** – direkt unter den Zeilen: Bild hochladen oder Icon wählen und festlegen, wo Bild und QR-Code sitzen (links, rechts, oben oder unten).
 - **Drucken …** – öffnet den Druckdialog wie bei den Geräten: „Jetzt drucken“ mit den Einstellungen, oder „Alle Optionen“ für Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien nur für diesen Druck. Die Vorschau zeigt genau das, was gedruckt wird.
+- **Alles zurücksetzen** – leert nach einer Rückfrage alle Zeilen und den QR-Code und setzt Bild und Anordnung auf die Einstellungen zurück. Der Verlauf bleibt.
 - **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder.
 
 **Rahmen:** dünne, dicke oder doppelte Linie, abgerundete Ecken, gestrichelt, gepunktet oder nur Eckwinkel. Den Standard legst du in den Einstellungen unter *Aussehen → Rahmen* fest; bei jedem einzelnen Druck lässt er sich in den Optionen ändern.
@@ -192,6 +193,8 @@ Wie beim eigenen Label: Bild oder Icon dazu und festlegen, wo Bild und QR-Code s
 ### Vorschau und Drucken
 
 **Vorschau** zeigt das ganze Label in der Breite des eingelegten Bands. **Drucken …** öffnet den Druckdialog: „Jetzt drucken“ mit den Einstellungen oder „Alle Optionen“ für Drucker, Schrift, Rahmen, Schnitt und Ränder nur für diesen Druck. Ist der gewählte Drucker nicht erreichbar, steht das dort mit Hinweis.
+
+**Alles zurücksetzen** leert nach einer Rückfrage Ziel, Text und QR-Code setzt Form und Durchmesser auf Fahne und 6 mm sowie Bild und Anordnung auf die Einstellungen zurück.
 
 ## 10. Einstellungen
 
