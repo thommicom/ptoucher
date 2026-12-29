@@ -10,7 +10,7 @@ P-Toucher prints labels for your Home Assistant devices on a Brother P-Touch: na
 
 **Settings → Devices & services → Add integration → P-Toucher.** First pick the language, then how the printer is connected:
 
-![Choosing the connection](img/11_addprinter.png)
+![Choosing the connection](img/en/11_addprinter.png)
 
 | Menu entry | When to use it |
 |---|---|
@@ -27,7 +27,7 @@ P-Toucher then looks for matching printers. Sheet printers and other models that
 
 On the integration page, click **Add printer** at the top right and go through the same steps:
 
-![Add printer](img/10_integration.png)
+![Add printer](img/en/10_integration.png)
 
 Each printer carries its real device name and connection type, e.g. `PT-P710BT3643 (Bluetooth)` or `PT-P710BT (Browser)`. A browser printer takes its real model name after the first **Check status**.
 
@@ -37,7 +37,7 @@ The shared device **P-Toucher** (queue, last print, settings) belongs to all pri
 
 P-Toucher adds its own page to the sidebar:
 
-![The P-Toucher page](img/01_main.png)
+![The P-Toucher page](img/en/01_main.png)
 
 - At the top you see the state of each printer. **⟳ Check status** checks all of them; a browser printer is checked by the browser itself.
 - Below are the tabs **New devices**, **Labels**, **Search devices** and **Custom label**.
@@ -53,13 +53,13 @@ Devices without any entity don't show up here, for example Wi-Fi clients that on
 
 ## 4. Printing a label
 
-![Print dialog](img/02_print.png)
+![Print dialog](img/en/02_print.png)
 
 **Print now** prints right away with the default settings on the default printer. The line next to it shows what will be printed.
 
 Under **All options** you can change everything for this one print:
 
-![All options](img/03_options.png)
+![All options](img/en/03_options.png)
 
 - **Printer** – choose a printer other than the default.
 - **On the label** – turn name, entity ID, area and QR code on or off. The text fields take a different text for the label only; empty means as shown in grey.
@@ -73,7 +73,7 @@ Under **All options** you can change everything for this one print:
 
 In the settings under **New devices**, choose one of two:
 
-![New devices](img/04_settings.png)
+![New devices](img/en/04_settings.png)
 
 - **Ask when new devices appear** – tick the phones with the Home Assistant app. They get a message with a **Print** button for every new device. Without a phone ticked, the question only appears in the Home Assistant notifications, with a link to the print dialog.
 - **Print new devices automatically right away** – every new device prints a label at once, without asking. That uses a lot of tape.
@@ -86,13 +86,13 @@ The **Labels** tab has three lists.
 
 **Queue** – everything still to be printed or that failed:
 
-![Queue](img/07_queue.png)
+![Queue](img/en/07_queue.png)
 
 *Status* tells you what went wrong. Once the printer is ready again, print the job with **Retry**. Failed jobs are not retried on their own, so no tape is used without you noticing.
 
 **Printed** – all devices that already got a label. **Print again** prints it once more.
 
-![Printed](img/08_printed.png)
+![Printed](img/en/08_printed.png)
 
 A yellow bar saying “default name only” means the device still has its technical name, e.g. a Zigbee address. Best rename it before printing.
 
@@ -100,13 +100,13 @@ A yellow bar saying “default name only” means the device still has its techn
 
 ## 7. Searching devices
 
-![Search](img/09_search.png)
+![Search](img/en/09_search.png)
 
 The search starts while you type. The tick boxes below choose where to look: device name, entities, area, manufacturer and model. The search finds every device in Home Assistant, including older ones and those without entities.
 
 ## 8. Custom labels and cable labels
 
-![Custom label](img/06_custom.png)
+![Custom label](img/en/06_custom.png)
 
 - **Custom label** – up to three lines of free text, optionally with a QR code, e.g. a web address or your Wi-Fi details. **Preview** shows the label first.
 - **Cable label** – *Flag*: the text sits at both ends, the middle goes around the cable and the ends are stuck together. *Wrap*: the text repeats and the label is wrapped around the cable. Enter the cable diameter. Optionally a small QR code goes next to the text, e.g. with the target port.
@@ -119,7 +119,7 @@ The search starts while you type. The tick boxes below choose where to look: dev
 
 All sections start folded. Open the one you need, change something and press **Save**.
 
-![Settings sections](img/05_sections.png)
+![Settings sections](img/en/05_sections.png)
 
 Next to each setting there is a small **ⓘ**. Hover over it to see what the setting does.
 
@@ -136,7 +136,7 @@ Next to each setting there is a small **ⓘ**. Hover over it to see what the set
 
 ### Cutting
 
-![Cutting](img/05b_cut.png)
+![Cutting](img/en/05b_cut.png)
 
 - **Cut automatically** – every label is cut off completely.
 - **Half cut** – only the label is cut, the backing stays whole, so several labels hang together as a strip and peel off easily.

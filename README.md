@@ -52,12 +52,12 @@ No typing. No sticky notes. No guessing.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/01_main.png" alt="P-Toucher page"><br><sub><b>Your own page</b> – new devices, labels, search and custom labels.</sub></td>
-    <td width="50%"><img src="docs/img/03_options.png" alt="Print options"><br><sub><b>All options</b> – printer, content, font and cut for one print.</sub></td>
+    <td width="50%"><img src="docs/img/en/01_main.png" alt="P-Toucher page"><br><sub><b>Your own page</b> – new devices, labels, search and custom labels.</sub></td>
+    <td width="50%"><img src="docs/img/en/03_options.png" alt="Print options"><br><sub><b>All options</b> – printer, content, font and cut for one print.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/img/06_custom.png" alt="Custom label"><br><sub><b>Custom labels</b> with live preview.</sub></td>
-    <td><img src="docs/img/05_sections.png" alt="Settings"><br><sub><b>Tidy settings</b> – folded sections, an ⓘ explains every option.</sub></td>
+    <td><img src="docs/img/en/06_custom.png" alt="Custom label"><br><sub><b>Custom labels</b> with live preview.</sub></td>
+    <td><img src="docs/img/en/05_sections.png" alt="Settings"><br><sub><b>Tidy settings</b> – folded sections, an ⓘ explains every option.</sub></td>
   </tr>
 </table>
 

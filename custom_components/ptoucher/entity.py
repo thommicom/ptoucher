@@ -6,6 +6,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
+from . import msgs
 from .const import DOMAIN, SIGNAL_UPDATE
 
 
@@ -21,7 +22,7 @@ class PtouchEntity(Entity):
             identifiers={(DOMAIN, entry.entry_id)},
             name="P-Toucher",
             manufacturer="P-Toucher",
-            model="Warteschlange und Einstellungen",
+            model=msgs.t(msgs.lang_of(entry.runtime_data.hass, entry.runtime_data.setting("language")), "hub_model"),
         )
 
     @property
