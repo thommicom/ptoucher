@@ -102,7 +102,7 @@ The **Labels** tab has three lists.
 
 *Status* tells you what went wrong. Once the printer is ready again, print the job with **Retry**. Failed jobs are not retried on their own, so no tape is used without you noticing.
 
-**Printed** – all devices that already got a label. **Print again** prints it once more.
+**Printed** – at the top, all devices that already got a device label; **Print again** prints it once more. Below, under **Custom and cable labels**, all printed custom and cable labels, newest first, each with preview, type and date. **Print again** prints the label as it was, **Delete** removes it from the list without asking. The same label appears only once and moves to the top when printed again.
 
 ![Printed](img/en/08_printed.png)
 
@@ -126,7 +126,7 @@ Each device has one row there – as in all lists. Below the name you see how ma
 - **Image and layout** – right below the lines: upload an image or pick an icon and choose where image and QR code sit (left, right, top or bottom).
 - **Print …** – opens the print dialog like for devices: “Print now” with the settings, or “All options” for printer, font, orientation, **frame**, cutting, margins and copies for this print only. The preview shows exactly what will be printed.
 - **Reset everything** – after a confirmation, clears all lines and the QR code and sets image and layout back to the settings. The history stays.
-- **History** – every custom label you print stays here until you delete it, with a small preview in front. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing.
+- **History** – every custom label you print stays here until you delete it, with a small preview in front. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing. **Delete** removes it from the history without asking.
 
 **Frames:** thin, thick or double line, rounded corners, dashed, dotted or corner marks only. Set the default in the settings under *Appearance → Frame*; it can be changed for every single print in the options.
 

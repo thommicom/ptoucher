@@ -102,7 +102,7 @@ Der Reiter **Labels** hat drei Listen.
 
 Unter *Status* steht, was schiefging. Ist der Drucker wieder bereit, druckst du den Auftrag mit **Erneut**. Fehlgeschlagene Aufträge werden nicht von selbst wiederholt, damit nicht unbemerkt Band verbraucht wird.
 
-**Gedruckt** – alle Geräte, für die schon ein Label gedruckt wurde. Mit **Erneut drucken** druckst du es noch einmal.
+**Gedruckt** – oben alle Geräte, für die schon ein Gerätelabel gedruckt wurde; mit **Erneut drucken** druckst du es noch einmal. Darunter stehen unter **Eigene Labels und Kabellabel** alle gedruckten eigenen Labels und Kabellabel, neueste zuerst, jeweils mit Vorschau, Art und Datum. **Erneut drucken** druckt das Label so, wie es war, **Löschen** nimmt es ohne Rückfrage aus der Liste. Dasselbe Label steht nur einmal da und rückt beim nächsten Druck nach oben.
 
 ![Gedruckt](img/08_printed.png)
 
@@ -126,7 +126,7 @@ Jedes Gerät steht dort – wie in allen Listen – in einer Zeile. Unter dem Na
 - **Bild und Anordnung** – direkt unter den Zeilen: Bild hochladen oder Icon wählen und festlegen, wo Bild und QR-Code sitzen (links, rechts, oben oder unten).
 - **Drucken …** – öffnet den Druckdialog wie bei den Geräten: „Jetzt drucken“ mit den Einstellungen, oder „Alle Optionen“ für Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien nur für diesen Druck. Die Vorschau zeigt genau das, was gedruckt wird.
 - **Alles zurücksetzen** – leert nach einer Rückfrage alle Zeilen und den QR-Code und setzt Bild und Anordnung auf die Einstellungen zurück. Der Verlauf bleibt.
-- **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst, mit einer kleinen Vorschau davor. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder.
+- **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst, mit einer kleinen Vorschau davor. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder. **Löschen** nimmt es ohne Rückfrage aus dem Verlauf.
 
 **Rahmen:** dünne, dicke oder doppelte Linie, abgerundete Ecken, gestrichelt, gepunktet oder nur Eckwinkel. Den Standard legst du in den Einstellungen unter *Aussehen → Rahmen* fest; bei jedem einzelnen Druck lässt er sich in den Optionen ändern.
 

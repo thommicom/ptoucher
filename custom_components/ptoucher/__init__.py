@@ -157,6 +157,8 @@ class LabelManager:
         self.queue: list[dict] = []
         # Verlauf eigener Labels (freie Zeilen + QR): bleibt, bis man ihn loescht
         self.custom: list[dict] = []
+        # gedruckte eigene Labels und Kabellabel (Reiter Labels → Gedruckt)
+        self.labels: list[dict] = []
         self.images: list[dict] = []
         self._job_no = 0
         self._wake = asyncio.Event()
@@ -244,6 +246,7 @@ class LabelManager:
             "devices": self.devices,
             "queue": self.queue,
             "custom": self.custom,
+            "labels": self.labels,
             "images": self.images,
             "job_no": self._job_no,
         })
@@ -269,6 +272,12 @@ class LabelManager:
             self.devices = data.get("devices", {})
             self.queue = data.get("queue", [])
             self.custom = data.get("custom", [])
+            self.labels = data.get("labels", [])
+            if "labels" not in data:
+                # erste Fassung mit dieser Liste: fertige eigene Labels und Kabellabel aus der Warteschlange uebernehmen
+                for j in self.queue:
+                    if j.get("status") == "fertig" and (j.get("custom") or j.get("cable")):
+                        self._remember_label(j, j.get("done") or j.get("created") or time.time())
             self.images = data.get("images", [])
             if "custom" not in data:
                 # erste Fassung mit Verlauf: bisher gedruckte eigene Labels aus der Warteschlange uebernehmen
@@ -932,6 +941,8 @@ class LabelManager:
             await self._clear(did)
         if job.get("custom"):
             self._remember_custom(job)
+        if job.get("custom") or job.get("cable"):
+            self._remember_label(job)
         # nur die letzten 100 fertigen behalten
         done = [j for j in self.queue if j["status"] == "fertig"]
         for old in done[:-100]:
@@ -946,6 +957,34 @@ class LabelManager:
                 self.custom.remove(it)
         cid = max([it["id"] for it in self.custom], default=0) + 1
         self.custom.insert(0, {"id": cid, "lines": key[0], "qr": key[1], "opts": key[2], "at": time.time()})
+
+    def _remember_label(self, job: dict, at: float | None = None) -> None:
+        """Gedrucktes eigenes Label oder Kabellabel merken: gleiches Label rueckt nach oben statt doppelt zu stehen."""
+        if job.get("feed"):
+            return
+        kind = "cable" if job.get("cable") else "custom"
+        key = (kind, list(job.get("lines") or []), job.get("url") or "", job.get("cable") or {}, job.get("opts") or {})
+        for it in list(self.labels):
+            if (it["kind"], it["lines"], it.get("qr") or "", it.get("cable") or {}, it.get("opts") or {}) == key:
+                self.labels.remove(it)
+        lid = max([it["id"] for it in self.labels], default=0) + 1
+        self.labels.insert(0, {"id": lid, "kind": kind, "lines": key[1], "qr": key[2], "cable": key[3] or None,
+                               "opts": key[4], "at": at or time.time()})
+        self.labels.sort(key=lambda it: it.get("at") or 0, reverse=True)
+        del self.labels[300:]
+
+    async def label_delete(self, lid: int) -> None:
+        self.labels = [it for it in self.labels if it["id"] != lid]
+        await self._save()
+        self.notify()
+
+    def label_print(self, lid: int, via: str = "", printer: str | None = None) -> dict | None:
+        it = next((x for x in self.labels if x["id"] == lid), None)
+        if it is None:
+            return None
+        if it["kind"] == "cable":
+            return self.enqueue_custom([], None, it.get("cable") or {}, via=via, printer=printer, opts=it.get("opts"))
+        return self.enqueue_custom(it["lines"], it.get("qr") or None, via=via, printer=printer, opts=it.get("opts"))
 
     # ---------- Bilder und Icons ----------
     def image_exists(self, iid: str) -> bool:
@@ -1318,6 +1357,7 @@ class LabelManager:
             "browser_printer": any(p["kind"] == "browser" for p in self.printers()),
             "field_order": self.field_order(),
             "custom": self.custom,
+            "labels": self.labels,
         }
 
 
@@ -1541,6 +1581,28 @@ def ws_print_custom(hass, connection, msg):
             connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
         else:
             connection.send_error(msg["id"], "nothing", "Nichts zu drucken")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/label_hist",
+    vol.Required("action"): vol.In(["print", "delete"]),
+    vol.Required("label_id"): int,
+    vol.Optional("via", default=""): vol.In(["", "browser"]),
+    vol.Optional("printer", default=""): str,
+})
+@websocket_api.async_response
+async def ws_label_hist(hass, connection, msg):
+    """Gedruckte eigene Labels und Kabellabel: erneut drucken oder aus der Liste loeschen."""
+    if mgr := _need(hass, connection, msg):
+        if msg["action"] == "delete":
+            await mgr.label_delete(msg["label_id"])
+            connection.send_result(msg["id"], {"ok": True})
+            return
+        job = mgr.label_print(msg["label_id"], msg["via"], msg["printer"] or None)
+        if job:
+            connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
+        else:
+            connection.send_error(msg["id"], "not_found", "Label nicht gefunden")
 
 
 @websocket_api.websocket_command({
@@ -1970,7 +2032,7 @@ async def ws_preview(hass, connection, msg):
         connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
 
 
-WS_COMMANDS = [ws_feed_cut, ws_power, ws_font_add, ws_font_remove, ws_font_restore, ws_settings_reset, ws_images, ws_image_add, ws_image_delete, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
+WS_COMMANDS = [ws_label_hist, ws_feed_cut, ws_power, ws_font_add, ws_font_remove, ws_font_restore, ws_settings_reset, ws_images, ws_image_add, ws_image_delete, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
                ws_settings, ws_set, ws_preview, ws_browser_status, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 
