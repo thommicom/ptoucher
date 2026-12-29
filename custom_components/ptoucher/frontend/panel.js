@@ -1521,7 +1521,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     const more = !!this._cprMore;
     return `<div class="cprbox">
       ${this._prnHint((this._jo || {}).printer, more)}
-      ${more ? `<div class="sub">Vorbelegt mit den Einstellungen. Gilt nur für diesen Druck. <button data-act="joresetc" class="outline jodef">Auf Standard zurücksetzen</button></div>
+      ${more ? `<div class="sub">${this._cprLast ? "Vorbelegt mit den Optionen vom letzten Druck. Gilt nur für diesen Druck." : "Vorbelegt mit den Einstellungen. Gilt nur für diesen Druck."} <button data-act="joresetc" class="outline jodef">Auf Standard zurücksetzen</button></div>
         <div class="jomore">${this._joSections("printer")}${this._joSections("look")}</div>
         <button data-act="${kind}go" class="primary">Mit diesen Optionen drucken</button>`
         : `<div class="jostd"><button data-act="${kind}go" class="primary">Jetzt drucken</button> <span class="sub">Wie in den Einstellungen</span></div>`}
@@ -2295,7 +2295,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         case "close": this._open = null; this._render(); break;
         case "print": await this._print(id, this._joLast && this._open === id ? this._joPayload() : undefined); break;
         case "joreset": this._initJo(); this._joMore = true; this._joPrev = []; this._render(); break;
-        case "joresetc": this._readCustom(); this._readCable(); this._initJo({}); this._joFor = "custom"; this._cprev = ""; this._render(); break;
+        case "joresetc": this._readCustom(); this._readCable(); this._cprLast = false; this._initJo({}); this._joFor = "custom"; this._cprev = ""; this._render(); break;
         case "hide": await this._hide(id, true); break;
         case "unhide": await this._hide(id, false); break;
         case "retry": await this._job(job, "retry"); break;
@@ -2315,7 +2315,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         case "chprint": case "chuse": case "chdel": await this._customHist(b.dataset.act, Number(b.dataset.cid)); break;
         case "cprint": case "kprint":
           this._readCustom(); this._readCable();
-          this._cpr = b.dataset.act === "cprint" ? "c" : "k"; this._cprMore = false; this._render(); break;
+          this._cpr = b.dataset.act === "cprint" ? "c" : "k"; this._cprMore = false; this._cprLast = false; this._render(); break;
         case "ktpick": this._readCable(); this._kt = { ...(this._kt || {}), scanMsg: "", dev: b.dataset.dev, port: "", portCustom: false, qrMode: this._ktPickMode() }; this._ktFill(); this._kprev = ""; this._render(); break;
         case "ktclear": this._readCable(); this._kt = { ...(this._kt || {}), scanMsg: "", dev: "", port: "", portCustom: false, all: false, qrMode: (this._kt || {}).qrMode === "dev" ? "" : (this._kt || {}).qrMode }; this._ktFill(); this._kprev = ""; this._render();
           setTimeout(() => { const i = this.shadowRoot.querySelector("#ktq"); if (i) { i.focus(); i.select(); } }, 0); break;
@@ -2329,7 +2329,27 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
           this._msg = this._cmsg = "Alles zurückgesetzt."; this._render(); break;
         }
         case "pfilter": this._pf = b.dataset.pf; this._lhmsg = ""; this._render(); break;
-        case "lhprint": case "lhdel": {
+        case "lhprint": {
+          // Wie bei Geraetelabels: erst der Druckdialog mit Vorschau, vorbelegt mit Inhalt und Optionen vom letzten Druck
+          const it = (this._data.labels || []).find((x) => x.id === Number(b.dataset.lid));
+          if (!it) break;
+          this._readCustom(); this._readCable();
+          this._joFor = ""; this._customJo(); Object.assign(this._jo, it.opts || {});
+          if (it.kind === "cable") {
+            const c = it.cable || {};
+            this._kt = { q: "", dev: "", port: "" };
+            this._cable = { text: c.text || "", dia: c.diameter || 6, kind: c.kind || "flag", qr: c.qr || "", edited: true };
+            this._kprev = ""; this._tab = "cable"; this._cpr = "k";
+          } else {
+            const l = it.lines || [];
+            this._custom = { ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => ["l" + i, l[i - 1] || ""])), qrOn: !!it.qr, qr: it.qr || "" };
+            this._cprev = ""; this._tab = "custom"; this._cpr = "c";
+          }
+          this._cprMore = true; this._cprLast = true; this._msg = ""; this._lhmsg = "";
+          this._render();
+          break;
+        }
+        case "lhdel": {
           const lid = Number(b.dataset.lid);
           try {
             if (b.dataset.act === "lhdel") {
@@ -2353,7 +2373,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         case "ktscan": this._readCable(); this._ktScan(); break;
         case "ktall": this._readCable(); this._kt = { ...(this._kt || {}), all: true }; this._render(); break;
         case "cprmore": this._readCustom(); this._readCable(); this._cprMore = !this._cprMore; this._render(); break;
-        case "cprclose": this._readCustom(); this._readCable(); this._cpr = ""; this._render(); break;
+        case "cprclose": this._readCustom(); this._readCable(); this._cpr = ""; this._cprLast = false; this._render(); break;
         case "cgo": this._cpr = ""; await this._labelPrint(false); break;
         case "kgo": this._cpr = ""; await this._labelPrint(true); break;
         case "kprev": await this._labelPreview(true); break;
