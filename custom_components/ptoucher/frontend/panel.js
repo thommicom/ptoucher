@@ -1802,7 +1802,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         <table><tbody>${hist.map((h) => `<tr>${this._prevOn() ? `<td class="hprev">${(this._histPrev || {})[this._hpKey(h)]
             ? `<img src="${this._histPrev[this._hpKey(h)]}" alt="Vorschau"/>` : '<span class="sub">Vorschau …</span>'}</td>` : ""}<td>${this._esc(h.lines.join(" · "))}${h.qr ? " · QR: " + this._esc(h.qr) : ""}${
           h.opts && h.opts.frame && h.opts.frame !== "none" ? ` <span class="sub">(${this._esc(frameL[h.opts.frame] || h.opts.frame)})</span>` : ""}</td>
-          <td class="btns"><button data-act="chprint" data-cid="${h.id}">Erneut drucken</button>
+          <td class="btns"><button data-act="chprint" data-cid="${h.id}" class="primary">Erneut drucken</button>
             <button data-act="chuse" data-cid="${h.id}" class="flat">Übernehmen</button>
             <button data-act="chdel" data-cid="${h.id}" class="flat">Löschen</button></td></tr>`).join("")}</tbody></table>
       </section>` : ""}
