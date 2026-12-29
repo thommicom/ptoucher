@@ -143,6 +143,13 @@ Neben jeder Einstellung steht ein kleines **ⓘ**. Fährst du mit der Maus darü
 - Beides zusammen geht nicht. Schaltest du das eine ein, geht das andere aus.
 - **Kettendruck** – nach dem letzten Label kein Vorschub und kein Schnitt. Das spart Band beim nächsten Druck, das letzte Label kommt aber erst mit dem nächsten Druck heraus. Geht mit beiden Schnittarten.
 
+### Druckerfunktionen
+
+- **Hohe Auflösung** – der Drucker druckt entlang des Bands doppelt so fein (360 statt 180 dpi). Schrift und QR-Code werden schärfer, der Druck dauert etwas länger.
+- **Spiegelschrift** – alles wird spiegelverkehrt gedruckt, zum Beispiel für durchsichtiges Band, das von innen auf eine Glasscheibe kommt.
+
+Was ein Drucker nicht kann, ist ausgegraut: in den Einstellungen, wenn es keiner deiner Drucker kann, und beim einzelnen Druck, wenn der gewählte Drucker es nicht kann. Ein P-Touch Cube (PT-P300BT) hat zum Beispiel kein Messer, dort sind die Schnitt-Optionen grau. Alle Optionen gibt es auch beim einzelnen Druck unter „Alle Optionen“, geordnet nach Drucker, Schrift, Rahmen, Schnitt, Band und Druckerfunktionen.
+
 ### Aufräumen
 
 Damit die Listen nicht endlos wachsen, räumt P-Toucher selbst auf. 0 heißt jeweils: nie.

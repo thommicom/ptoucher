@@ -143,6 +143,13 @@ Next to each setting there is a small **ⓘ**. Hover over it to see what the set
 - The two don't go together. Turning one on turns the other off.
 - **Chain printing** – no feed and no cut after the last label. Saves tape on the next print, but the last label only comes out with the next print. Works with both cut types.
 
+### Printer features
+
+- **High resolution** – the printer prints twice as finely along the tape (360 instead of 180 dpi). Text and QR codes get sharper, printing takes a little longer.
+- **Mirror printing** – everything is printed mirrored, e.g. for clear tape stuck on the inside of a window.
+
+Anything a printer can't do is greyed out: in the settings when none of your printers can do it, and for a single print when the chosen printer can't. A P-Touch Cube (PT-P300BT), for example, has no cutter, so its cut options are grey. All options are also available for a single print under “All options”, grouped into printer, font, frame, cutting, tape and printer features.
+
 ### Clean-up
 
 So the lists don't grow forever, P-Toucher tidies up by itself. 0 always means never.

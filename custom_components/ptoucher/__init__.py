@@ -35,7 +35,9 @@ from .const import (
     CONF_SHOW_SIDEBAR,
     DEFAULTS,
     DOMAIN,
+    FEATURES,
     FRAME_KEYS,
+    caps_for,
     FIELD_AREA,
     FIELD_ENTITY,
     FIELD_NAME,
@@ -444,6 +446,15 @@ class LabelManager:
     def printer_ids(self) -> list[str]:
         return [p["id"] for p in self.printers()]
 
+    def settings_for(self, job: dict, prn: dict | None = None) -> dict:
+        """Druckeinstellungen fuer einen Auftrag; was der Drucker nicht kann, bleibt aus."""
+        st = {**self.print_settings(), **(job.get("opts") or {})}
+        prn = prn or self.printer(job.get("printer")) or self.printer() or {}
+        for f, ok in caps_for(prn.get("name", "")).items():
+            if not ok:
+                st[f] = False
+        return st
+
     def printer(self, pid: str | None = None) -> dict | None:
         """Drucker nach ID; ohne ID der Standarddrucker (sonst der erste)."""
         ps = self.printers()
@@ -483,7 +494,7 @@ class LabelManager:
         return list(dict.fromkeys(order)) + [f for f in base if f not in order]
 
     def print_settings(self) -> dict:
-        return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame")}
+        return {k: self.setting(k) for k in ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror")}
 
     # ---------- Spooler ----------
     def lines_for(self, device_id: str, fields: list[str], texts: dict | None = None):
@@ -665,7 +676,7 @@ class LabelManager:
                     if job.get("items"):
                         await self.hass.async_add_executor_job(
                             print_strip, prn["mac"], prn["adapter"], job["items"],
-                            {**self.print_settings(), **(job.get("opts") or {})}, job.get("copies", 1))
+                            self.settings_for(job, prn), job.get("copies", 1))
                     for _ in range(0 if job.get("items") else job.get("copies", 1)):
                         await self.hass.async_add_executor_job(
                             print_label,
@@ -673,7 +684,7 @@ class LabelManager:
                             prn["adapter"],
                             job["lines"],
                             job["url"],
-                            {**self.print_settings(), **(job.get("opts") or {})},
+                            self.settings_for(job, prn),
                             job.get("cable"),
                         )
             except (PrinterError, OSError) as err:
@@ -743,7 +754,7 @@ class LabelManager:
         if job is None or job["status"] not in ("wartet", "druckt"):
             raise JobTaken("Auftrag nicht mehr vorhanden")
         check_status(status)
-        settings = {**self.print_settings(), **(job.get("opts") or {})}
+        settings = self.settings_for(job)
         if job.get("items"):
             data, pages = await self.hass.async_add_executor_job(
                 build_strip, status[10], job["items"], settings, job.get("copies", 1))
@@ -1014,7 +1025,8 @@ class LabelManager:
                       | {"qr": bool(j["url"]), "qr_text": "" if j["device_id"] else (j["url"] or "")}
                       for j in self.queue],
             "printer": {**self.printer_state, "name": (self.printer() or {}).get("name") or "P-Touch"},
-            "printers": [{**p, **self.state(p["id"]), "id": p["id"], "name": p["name"]} for p in self.printers()],
+            "printers": [{**p, **self.state(p["id"]), "id": p["id"], "name": p["name"], "caps": caps_for(p["name"])}
+                         for p in self.printers()],
             "default_printer": (self.printer() or {}).get("id", ""),
             "default_fields": self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS],
             "language": self.setting("language") or "auto",
@@ -1365,7 +1377,7 @@ def _urls(hass) -> dict:
 
 
 ORIENT_KEYS = ["horizontal", "vertical", "stacked"]
-JOB_KEYS = ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame")
+JOB_KEYS = ("auto_cut", "half_cut", "chain", "margin_mm", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror")
 
 
 def clean_job_opts(raw: dict | None) -> dict:
@@ -1373,7 +1385,7 @@ def clean_job_opts(raw: dict | None) -> dict:
     out = {}
     for k, v in (raw or {}).items():
         try:
-            if k in ("auto_cut", "half_cut", "chain"):
+            if k in ("auto_cut", "half_cut", "chain", "high_res", "mirror"):
                 out[k] = bool(v)
             elif k == "font" and font_valid(v):
                 out[k] = v
@@ -1417,7 +1429,7 @@ def font_list(mgr) -> list[dict]:
 
 SETTING_KEYS = {
     "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
-    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str, "frame": str,
+    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str, "frame": str, "high_res": bool, "mirror": bool,
     "default_fields": list, "field_order": list, "default_printer": str, "notify_targets": list, "language": str,
     "keep_new_h": float, "keep_hidden_d": float, "keep_printed_d": float, "keep_queue_d": float, "url_mode": str, "custom_url": str,
     "fonts_hidden": list,
@@ -1431,7 +1443,7 @@ def ws_settings(hass, connection, msg):
         connection.send_result(msg["id"], {
             "settings": {**{k: mgr.setting(k) for k in SETTING_KEYS},
                          "default_printer": (mgr.printer() or {}).get("id", "")},
-            "printers": [{"id": p["id"], "name": p["name"], "kind": p["kind"]} for p in mgr.printers()],
+            "printers": [{"id": p["id"], "name": p["name"], "kind": p["kind"], "caps": caps_for(p["name"])} for p in mgr.printers()],
             "urls": _urls(hass),
             "fonts": font_list(mgr),
             "fonts_hidden": [{"id": f, "label": FONTS[f][0]} for f in (mgr.setting("fonts_hidden") or []) if f in FONTS],

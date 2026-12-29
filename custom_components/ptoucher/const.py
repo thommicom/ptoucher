@@ -70,6 +70,8 @@ DEFAULTS = {
     "max_len_mm": 0.0,
     CONF_ORIENT: "horizontal",
     "frame": "none",
+    "high_res": False,
+    "mirror": False,
     CONF_LANGUAGE: "auto",
     "field_order": ["name", "entity", "area"],
     "default_printer": "",
@@ -84,10 +86,31 @@ DEFAULTS = {
 LIVE_KEYS = {
     "ask_on_new", "auto_print", "show_sidebar", "default_fields", "field_order", "default_printer",
     "keep_new_h", "keep_hidden_d", "keep_printed_d", "keep_queue_d", "fonts_hidden",
-    "auto_cut", "half_cut", "chain", "margin_mm", "copies", "font", "trail_mm", "max_len_mm", "orientation", "frame", "language", "url_mode", "custom_url",
+    "auto_cut", "half_cut", "chain", "margin_mm", "copies", "font", "trail_mm", "max_len_mm", "orientation", "frame", "high_res", "mirror", "language", "url_mode", "custom_url",
 }
 # Rahmen ums Label
 FRAME_KEYS = ["none", "thin", "thick", "double", "round", "dashed", "dotted", "corners"]
+# Was die Drucker koennen. Unbekannte Modelle: alles erlaubt.
+# Spiegelschrift macht P-Toucher selbst (Bild gespiegelt), das geht ueberall.
+FEATURES = ("auto_cut", "half_cut", "chain", "high_res", "mirror")
+MODEL_CAPS = {
+    "PT-P300BT": {"auto_cut": False, "half_cut": False, "chain": False, "high_res": False},
+    "PT-E310BT": {"half_cut": False, "high_res": False},
+    "PT-D610BT": {"half_cut": False, "high_res": False},
+    "PT-D460BT": {"half_cut": False, "high_res": False},
+}
+
+
+def caps_for(name: str) -> dict:
+    """Funktionen eines Druckers aus seinem Namen (z. B. „PT-P710BT3643 (Bluetooth)“)."""
+    caps = {f: True for f in FEATURES}
+    n = (name or "").upper().replace(" ", "")
+    for model, c in MODEL_CAPS.items():
+        if model in n:
+            caps.update(c)
+    return caps
+
+
 SIGNAL_UPDATE = "ptoucher_update"
 
 ACTION_PRINT = "PTOUCH_PRINT_"

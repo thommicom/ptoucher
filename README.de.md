@@ -231,6 +231,8 @@ P-Toucher baut auf freier Software auf. Danke an alle Beteiligten:
 
 Die vollständigen Lizenztexte aller mitgelieferten Schriften stehen in [`custom_components/ptoucher/fonts/LICENSE`](custom_components/ptoucher/fonts/LICENSE). Die Schriften wurden nach TTF/OTF umgewandelt und auf lateinische Zeichen reduziert, ihr Aussehen ist unverändert. Das Bannerbild wurde mit [Blender](https://www.blender.org) gerendert (GPL; gerenderte Bilder fallen nicht unter die GPL). Logo und Screenshots sind eigene Arbeit.
 
+Ein besonderer Dank geht an **Brother** für die Veröffentlichung der Befehlsreferenz für P-touch-Drucker. Ohne diese frei zugängliche Dokumentation gäbe es P-Toucher nicht. (Nur ein Dank – P-Toucher ist ein unabhängiges Projekt und weder mit Brother verbunden noch von Brother unterstützt.)
+
 Wer etwas beigetragen hat und hier genannt werden möchte, meldet sich bitte über ein Issue.
 
 ## Marken

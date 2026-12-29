@@ -7,7 +7,7 @@ import time
 import segno
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageOps, ImageFont
 
 # Pin-Tabellen und Modelle stehen in models.py
 from .models import WIDTHS_128 as TAB  # noqa: E402
@@ -459,6 +459,20 @@ def _open(target: str, adapter: str):
 INIT = b"\x00" * 100 + b"\x1b@" + b"\x1biS"
 
 
+def hires_along(lines, url, pins, s, cable, img180):
+    """Label fuer hohe Aufloesung: doppelt so fein gerendert und quer zum Band auf die
+    Kopfbreite gebracht; entlang des Bands bleibt die doppelte Punktzahl."""
+    big = render_job(lines, url, pins * 2, s.get("font"), s.get("orientation") or "horizontal",
+                     None if cable is None else cable, s.get("frame")).convert("L")
+    want_w = img180.width * 2
+    if big.width != want_w:
+        big = big.resize((want_w, big.height), Image.LANCZOS)
+    out = big.resize((want_w, pins), Image.BOX).point(lambda v: 255 if v > 140 else 0).convert("1")
+    if s.get("mirror"):
+        out = ImageOps.mirror(out)
+    return out
+
+
 def build_job(width_mm: int, lines: list[str], url: str | None,
               settings: dict | None = None, cable: dict | None = None,
               page: int = 0, last: bool = True) -> bytes:
@@ -468,11 +482,19 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
         raise PrinterError(f"unbekannte Bandbreite {width_mm} mm")
     offset, pins = TAB[width_mm]
     s = settings or {}
+    hi = bool(s.get("high_res"))
     img = render_job(lines, url, pins, s.get("font"), s.get("orientation") or "horizontal", cable, s.get("frame"))
     if not cable:
         img = fit_length(img, max_content_dots(settings), pins)
+    if s.get("mirror"):
+        # Spiegelschrift, z. B. fuer Klebeband hinter Glas
+        img = ImageOps.mirror(img)
+    if hi:
+        # Hohe Aufloesung: entlang des Bands doppelte Punktdichte (360 statt 180 dpi)
+        img = hires_along(lines, url, pins, s, cable, img)
+    k = 2 if hi else 1
     # Zusaetzlicher Leerraum am Ende, um den festen Vorlauf vorne auszugleichen
-    trail = round(float(s.get("trail_mm") or 0) * 180 / 25.4)
+    trail = round(float(s.get("trail_mm") or 0) * 180 * k / 25.4)
     if trail > 0:
         padded = Image.new("1", (img.width + trail, img.height), 1)
         padded.paste(img, (0, 0))
@@ -488,7 +510,9 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
         adv |= 0x08
     if s.get("half_cut", False):
         adv |= 0x04
-    margin = max(0, min(255, round(float(s.get("margin_mm", 2.0)) * 180 / 25.4)))
+    if hi:
+        adv |= 0x40
+    margin = max(0, min(255, round(float(s.get("margin_mm", 2.0)) * 180 * k / 25.4)))
     data += b"\x1biM" + bytes([mode])
     data += b"\x1biK" + bytes([adv])
     data += b"\x1bid" + bytes([margin, 0])
@@ -588,6 +612,8 @@ def render_preview(lines: list[str], url: str | None, font: str | None,
     img = render_job(lines, url, height, font, orientation, cable, (settings or {}).get("frame"))
     if not cable:
         img = fit_length(img, max_content_dots(settings), height)
+    if (settings or {}).get("mirror"):
+        img = ImageOps.mirror(img)
     img = img.convert("L")
     if settings:
         # Raender und Schnitt in der Vorschau sichtbar machen

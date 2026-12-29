@@ -231,6 +231,8 @@ P-Toucher stands on the shoulders of free software. Thanks to everyone involved:
 
 The full license texts of all bundled fonts are in [`custom_components/ptoucher/fonts/LICENSE`](custom_components/ptoucher/fonts/LICENSE). Fonts were converted to TTF/OTF and reduced to a Latin subset; their designs are unchanged. The banner image was rendered with [Blender](https://www.blender.org) (GPL; renders are not covered by the GPL). Logo and screenshots are our own.
 
+Special thanks to **Brother** for publishing the P-touch raster command reference. P-Toucher could not exist without this openly available documentation. (Thanks only – P-Toucher is an independent project and not affiliated with or endorsed by Brother.)
+
 If you contributed something and would like to be named here, please open an issue.
 
 ## Trademarks
