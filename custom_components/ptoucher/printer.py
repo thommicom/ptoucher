@@ -308,6 +308,11 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
         for x in (a, b):
             d.line((x, 0, x, height // 6), fill=0)
             d.line((x, height - height // 6, x, height), fill=0)
+        # Mittelstrich: gestrichelte Knicklinie, hier liegt das Kabel – so treffen sich die Enden genau
+        mx = (a + b) // 2
+        dash = max(3, height // 14)
+        for y in range(0, height, dash * 2):
+            d.line((mx, y, mx, min(height - 1, y + dash - 1)), fill=0)
     return img.point(lambda v: 0 if v < 128 else 255).convert("1")
 
 

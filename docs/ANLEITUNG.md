@@ -182,7 +182,7 @@ Sobald Gerät und Port gewählt sind, steht der passende Text schon im Feld: nur
 
 ### Form: Fahne oder Umwickeln
 
-- **Fahne** – der Text steht an beiden Enden. Die Mitte kommt ums Kabel, die beiden Enden werden zusammengeklebt und stehen wie ein Fähnchen ab. Kleine Striche zeigen, wo das Kabel liegt.
+- **Fahne** – der Text steht an beiden Enden. Die Mitte kommt ums Kabel, die beiden Enden werden zusammengeklebt und stehen wie ein Fähnchen ab. Kleine Striche zeigen, wo das Kabel liegt, und eine gestrichelte Linie markiert die Mitte – dort knickst du das Label, damit die Enden genau aufeinanderliegen.
 - **Umwickeln** – der Text wiederholt sich über die ganze Länge, das Label wird ums Kabel gewickelt und ist von allen Seiten lesbar.
 - **Kabeldurchmesser** – daraus rechnet P-Toucher den Umfang aus: bei der Fahne die Länge der Mitte, beim Umwickeln die Länge des ganzen Labels (Umfang plus etwas Überlappung). Lieber etwas großzügig messen.
 

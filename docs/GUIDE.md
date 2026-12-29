@@ -182,7 +182,7 @@ Once device and port are chosen, the matching text is already in the field: just
 
 ### Shape: flag or wrap
 
-- **Flag** – the text is at both ends. The middle goes around the cable, the two ends are stuck together and stand out like a little flag. Small marks show where the cable sits.
+- **Flag** – the text is at both ends. The middle goes around the cable, the two ends are stuck together and stand out like a little flag. Small marks show where the cable sits, and a dashed line marks the middle – fold the label there so the ends line up exactly.
 - **Wrap** – the text repeats along the whole length; the label is wrapped around the cable and readable from every side.
 - **Cable diameter** – P-Toucher works out the circumference from it: for a flag the length of the middle, for wrap the length of the whole label (circumference plus some overlap). Measure generously.
 
