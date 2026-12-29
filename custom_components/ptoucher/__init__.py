@@ -42,6 +42,8 @@ from .const import (
     FIELD_AREA,
     FIELD_ENTITY,
     FIELD_INTEGRATION,
+    TAPE_WIDTHS,
+    widths_for,
     FIELD_NAME,
     FIELD_QR,
     NEW_DEVICE_DELAY,
@@ -561,9 +563,12 @@ class LabelManager:
         return mm if mm in printer.TAB else None
 
     def tape_info(self, pid: str | None) -> dict:
-        """Eingelegtes Band und wie viele Textzeilen darauf passen (fuer die Seite)."""
+        """Eingelegtes Band, wie viele Textzeilen darauf passen und welche Bandbreiten der Drucker kann."""
         mm = self.tape_mm(pid)
-        return {"tape_mm": mm, "max_lines": printer.max_lines_mm(mm)}
+        name = next((p["name"] for p in self.printers() if p["id"] == pid), "") if pid else (self.printer() or {}).get("name", "")
+        return {"tape_mm": mm, "max_lines": printer.max_lines_mm(mm),
+                "tapes": [{"mm": w, "lines": printer.max_lines_mm(w)} for w in TAPE_WIDTHS],
+                "widths": widths_for(name)}
 
     def state(self, pid: str | None) -> dict:
         return self.states.get(pid or "", {"ok": None, "text": "noch nicht geprueft", "at": 0})

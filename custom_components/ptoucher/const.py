@@ -104,6 +104,19 @@ MODEL_CAPS = {
 }
 
 
+# Breitestes Band, das ein Modell nimmt (TZe-Bänder: 3,5 / 6 / 9 / 12 / 18 / 24 mm; 3,5 mm meldet der Drucker als 4).
+# Nicht aufgeführte Modelle: bis 24 mm.
+TAPE_WIDTHS = [4, 6, 9, 12, 18, 24]
+MODEL_MAX_MM = {"PT-P300BT": 12, "PT-E310BT": 18, "PT-D460BT": 18}
+
+
+def widths_for(name: str) -> list[int]:
+    """Bandbreiten in mm, die ein Drucker nach seinem Namen kann."""
+    n = (name or "").upper().replace(" ", "")
+    top = next((mm for model, mm in MODEL_MAX_MM.items() if model in n), 24)
+    return [w for w in TAPE_WIDTHS if w <= top]
+
+
 def caps_for(name: str) -> dict:
     """Funktionen eines Druckers aus seinem Namen (z. B. „PT-P710BT3643 (Bluetooth)“)."""
     caps = {f: True for f in FEATURES}
