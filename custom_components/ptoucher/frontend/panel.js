@@ -16,11 +16,11 @@ const TR_RE = {"en": [["^Labels \\((\\d+) offen\\)$", "Labels ($1 open)"], ["^Fr
 let LANG = "de";
 // Beispieltext fuer Vorschau und Schriftauswahl in der Sprache der Seite
 const SAMPLE = {
-  de: { name: "Küchenlampe", entity: "light.kuechenlampe", area: "Küche" },
-  en: { name: "Kitchen lamp", entity: "light.kitchen_lamp", area: "Kitchen" },
-  fr: { name: "Lampe cuisine", entity: "light.lampe_cuisine", area: "Cuisine" },
-  es: { name: "Lámpara cocina", entity: "light.lampara_cocina", area: "Cocina" },
-  it: { name: "Lampada cucina", entity: "light.lampada_cucina", area: "Cucina" },
+  de: { name: "Küchenlampe", entity: "light.kuechenlampe", area: "Küche", integration: "Philips Hue" },
+  en: { name: "Kitchen lamp", entity: "light.kitchen_lamp", area: "Kitchen", integration: "Philips Hue" },
+  fr: { name: "Lampe cuisine", entity: "light.lampe_cuisine", area: "Cuisine", integration: "Philips Hue" },
+  es: { name: "Lámpara cocina", entity: "light.lampara_cocina", area: "Cocina", integration: "Philips Hue" },
+  it: { name: "Lampada cucina", entity: "light.lampada_cucina", area: "Cucina", integration: "Philips Hue" },
 };
 const FRAMES = [["none", "Ohne Rahmen"], ["thin", "Dünne Linie"], ["thick", "Dicke Linie"], ["double", "Doppelte Linie"],
   ["round", "Abgerundete Ecken"], ["dashed", "Gestrichelt"], ["dotted", "Gepunktet"], ["corners", "Nur Eckwinkel"]];
@@ -244,7 +244,7 @@ class PtouchLabelPanel extends HTMLElement {
   }
 
   _fieldsOrdered(order) {
-    const base = ["name", "entity", "area"];
+    const base = ["name", "entity", "area", "integration"];
     const o = (order || []).filter((k) => base.includes(k));
     const full = [...new Set(o)].concat(base.filter((k) => !o.includes(k)));
     return full.concat(["qr"]).map((k) => FIELDS.find(([f]) => f === k));
