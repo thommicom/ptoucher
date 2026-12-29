@@ -111,9 +111,12 @@ MODEL_CAPS = {
     # Nur ganzer Schnitt (Brother: „Cutter: full cut/guillotine type“; Halbschnitt-Bit laut Befehlsreferenz PT-P700 „not used“)
     "PT-P710BT": {"half_cut": False},
     "PT-P700": {"half_cut": False},
-    "PT-E310BT": {"half_cut": False, "high_res": False},
-    "PT-D610BT": {"half_cut": False, "high_res": False},
-    "PT-D460BT": {"half_cut": False, "high_res": False},
+    # Handschneider (Hebel), 180 x 180 dpi
+    "PT-E310BT": {"auto_cut": False, "half_cut": False, "chain": False, "high_res": False},
+    # Automatischer ganzer Schnitt, 180 x 360 dpi am Rechner
+    "PT-D610BT": {"half_cut": False},
+    # Handschneider, 180 dpi
+    "PT-D460BT": {"auto_cut": False, "half_cut": False, "chain": False, "high_res": False},
 }
 
 
