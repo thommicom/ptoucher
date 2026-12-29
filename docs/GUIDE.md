@@ -108,7 +108,7 @@ A yellow bar saying “default name only” means the device still has its techn
 
 **Hidden** – devices you don't want to print. From here you can show them again or delete them from the list for good.
 
-## 7. Searching devices
+## 7. Devices
 
 ![Search](img/en/09_search.png)
 
