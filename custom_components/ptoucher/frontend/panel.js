@@ -2055,7 +2055,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
       ["printed", `Gedruckt (${(d.printed || []).length})`],
       ["hidden", `Ausgeblendet (${d.hidden.length})`],
     ].map(([k, l]) => `<button data-tab="${k}" class="${this._tab === k ? "on" : ""}">${l}</button>`).join("")}</div>` : "";
-    let body = "";
+    let body = "", body2 = "";
     if (this._tab === "new") {
       const shown = d.new.slice(0, this._newLimit);
       body = `<div class="pfilter"><h3 class="newsec">Erkannte Geräte</h3>${this._prevChk()}${d.new.length ? `<button data-act="newclear" class="outline nclear" title="Alle erkannten Geräte ausblenden – sie lassen sich unter „Labels“ → „Ausgeblendet“ wieder einblenden">Liste leeren</button>` : ""}</div>`
@@ -2065,7 +2065,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         body += `<div class="more"><button data-act="more">10 weitere anzeigen</button>
           <span class="sub">${shown.length} von ${d.new.length}</span></div>`;
       }
-      body += this._searchHtml();
+      body2 = this._searchHtml();
     }
     else if (this._tab === "printed") body = this._printedHtml();
     else if (this._tab === "hidden") body = `<div class="pfilter">${this._prevChk()}</div>` + this._table(d.hidden, "Keine ausgeblendeten Geräte.");
@@ -2171,7 +2171,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         td.hprev { width:1%; }
         div.hprev img { display:block; height:34px; max-width:220px; object-fit:contain; object-position:left; background:#fff; border:1px solid var(--divider-color); border-radius:3px; margin-bottom:4px; }
         [hidden] { display:none !important; }
-        .searchsec { margin-top:22px; padding-top:14px; border-top:2px solid var(--divider-color); }
+        .card.searchcard { margin-top:16px; }
         .searchsec h3 { margin:0 10px 0 0; }
         h3.newsec { margin:0 10px 0 0; }
         .pfilter .nclear { margin-left:auto; }
@@ -2252,7 +2252,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         ${this._fcmsg ? `<div class="cmsg">${this._esc(this._fcmsg)}</div>` : ""}${this._prnHint("", false)}</div>` : ""}
       ${this._usbOn() && this._usbOk() && this._usbName === "" ? '<div class="msg"><span class="unsaved">Für den Drucker am Browser ist noch kein Drucker freigegeben – Einstellungen → „Drucker auswählen …“, oder beim ersten Druck auswählen.</span></div>' : ""}
       <div class="msg">${this._esc(this._msg)}</div>
-      <div class="card">${["new", "printed", "hidden"].includes(this._tab) ? this._selBar() : ""}${body}</div>`;
+      <div class="card">${["new", "printed", "hidden"].includes(this._tab) ? this._selBar() : ""}${body}</div>${body2 ? `<div class="card searchcard">${body2}</div>` : ""}`;
 
     const root = this.shadowRoot;
     if (this._en()) translateTree(root);

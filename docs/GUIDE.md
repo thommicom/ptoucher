@@ -142,7 +142,7 @@ A yellow bar saying “default name only” means the device still has its techn
 
 ## 7. Find a device
 
-The search sits in the **Device labels** tab below the list of new devices, separated by a line. Devices already listed as new at the top do not show up again in the results.
+The search sits in the **Device labels** tab in its own box below the box of new devices. Devices already listed as new at the top do not show up again in the results.
 
 ![Search](img/en/09_search.png)
 

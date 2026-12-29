@@ -142,7 +142,7 @@ Ein gelber Balken mit „nur Standardname“ heißt: Das Gerät hat noch seinen 
 
 ## 7. Gerät suchen
 
-Die Suche steht im Reiter **Gerätelabel** unter der Liste der neuen Geräte, durch eine Linie abgesetzt. Geräte, die schon oben als neu stehen, tauchen in den Treffern nicht noch einmal auf.
+Die Suche steht im Reiter **Gerätelabel** in einem eigenen Kasten unter dem Kasten der neuen Geräte. Geräte, die schon oben als neu stehen, tauchen in den Treffern nicht noch einmal auf.
 
 ![Suche](img/09_search.png)
 
