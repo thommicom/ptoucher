@@ -132,7 +132,7 @@ The **Labels** tab has three lists. In all of them P-Toucher shows a small previ
 
 ![Queue](img/en/07_queue.png)
 
-*Status* tells you what went wrong. Once the printer is ready again, print the job with **Retry**. Failed jobs are not retried on their own, so no tape is used without you noticing. The same goes after a Home Assistant restart: jobs that were still open stay put with the note “Held after a restart” until you print them with **Retry** – so nothing comes out twice.
+*Status* tells you what went wrong. Once the printer is ready again, print the job with **Retry**. Tick several jobs on the left to print them again with **Retry** or remove them with **Delete** – only the ticked ones are deleted. Failed jobs are not retried on their own, so no tape is used without you noticing. The same goes after a Home Assistant restart: jobs that were still open stay put with the note “Held after a restart” until you print them with **Retry** – so nothing comes out twice.
 
 **Printed** – everything printed so far in one list, newest first: device labels, custom labels and cable labels. The buttons above filter by origin: **All**, **Device labels**, **Custom labels** or **Cable labels**, each with its count. **Print again** opens the print dialog with a preview, prefilled with the content and options of the last print – for custom and cable labels in their own tab, where you can still change everything before printing; every label shows a small preview (device labels as they were last printed), and for custom and cable labels **Delete** removes them from the list without asking. The same label appears only once and moves to the top when printed again.
 
