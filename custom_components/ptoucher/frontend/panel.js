@@ -1047,6 +1047,10 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
   // Druckoptionen auf der Seite „Eigenes Label“: vorbelegt mit den Einstellungen
   _customJo() {
     if (this._joFor !== "custom" || !this._jo) { this._initJo({}); this._joFor = "custom"; }
+    if (!this._images && !this._imgLoading) {
+      this._imgLoading = true;
+      this._loadImages().then(() => { this._imgLoading = false; this._readCustom(); this._readCable(); this._render(); });
+    }
   }
 
   async _customHist(act, cid) {
@@ -1093,6 +1097,9 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `<label class="row">Zeile ${i} <input id="cl${i}" class="wide cline" value="${this._esc(c["l" + i] || "")}"/></label>`).join("")}
         <label class="row"><input type="checkbox" id="cqron" ${c.qrOn ? "checked" : ""}/> QR-Code dazu</label>
         <label class="row">QR-Inhalt <input id="cqr" class="wide" placeholder="z. B. https://..." value="${this._esc(c.qr)}"/></label>
+        <details class="frame" ${(this._jo || {}).image || ((this._jo || {}).qr_pos && this._jo.qr_pos !== "auto") || this._iconOpen === "jo" ? "open" : ""}><summary><h4>Bild und Anordnung</h4></summary>
+          ${this._imgCtrls("jo", this._jo || {})}
+        </details>
         <div style="margin-top:8px">
           <button data-act="cprev">Vorschau</button>
           <button data-act="cprint" class="primary">Drucken</button>
@@ -1280,9 +1287,9 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
           <label class="row">Rahmen <select class="jo" data-k="frame">${FRAMES.map(([k, l]) =>
             `<option value="${k}" ${k === (jo.frame || "none") ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         </details></section>
-        <section class="framesec"><details class="imgsec" ${jo.image || (jo.qr_pos && jo.qr_pos !== "auto") || this._iconOpen === "jo" ? "open" : ""}><summary><h4>Bild und Anordnung</h4></summary>
+        ${this._tab === "custom" ? "" : `<section class="framesec"><details class="imgsec" ${jo.image || (jo.qr_pos && jo.qr_pos !== "auto") || this._iconOpen === "jo" ? "open" : ""}><summary><h4>Bild und Anordnung</h4></summary>
           ${this._imgCtrls("jo", jo)}
-        </details></section>
+        </details></section>`}
         <section><h4>Schnitt</h4>
           ${ck("auto_cut", "Automatisch abschneiden")}
           ${ck("half_cut", "Halbschnitt (Trägerband bleibt ganz)")}
