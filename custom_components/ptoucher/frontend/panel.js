@@ -1288,7 +1288,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
           <label class="row">Rahmen <select class="jo" data-k="frame">${FRAMES.map(([k, l]) =>
             `<option value="${k}" ${k === (jo.frame || "none") ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         </details></section>
-        ${this._tab === "custom" ? "" : `<section class="framesec"><details class="imgsec" ${jo.image || (jo.qr_pos && jo.qr_pos !== "auto") || this._iconOpen === "jo" ? "open" : ""}><summary><h4>Bild und Anordnung</h4></summary>
+        ${this._tab === "custom" ? "" : `<section class="framesec"><details class="frame" ${jo.image || (jo.qr_pos && jo.qr_pos !== "auto") || this._iconOpen === "jo" ? "open" : ""}><summary><h4>Bild und Anordnung</h4></summary>
           ${this._imgCtrls("jo", jo)}
         </details></section>`}
         <section><h4>Schnitt</h4>
@@ -1498,11 +1498,15 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         .jomore h4 { margin:4px 0 6px; }
         pre.mq { background: var(--secondary-background-color); padding:8px 10px; border-radius:6px; overflow-x:auto; font-size:12px; margin:6px 0; }
         label.off { opacity:.45; cursor:not-allowed; }
-        details.frame > summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px; }
-        details.frame > summary::-webkit-details-marker { display:none; }
-        details.frame > summary::before { content:"▸"; color: var(--secondary-text-color); transition: transform .15s; }
-        details.frame[open] > summary::before { transform: rotate(90deg); }
-        details.frame > summary h4 { margin:4px 0; }
+        /* Aufklappbare Bereiche (Rahmen, Bild und Anordnung, weitere Zeilen) klar als Knopf erkennbar */
+        details.frame > summary, details.xlines > summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px;
+          padding:4px 10px; margin:4px 0; border:1px solid var(--divider-color); border-radius:8px;
+          background: var(--secondary-background-color, rgba(127,127,127,.08)); width:fit-content; max-width:100%; }
+        details.frame > summary:hover, details.xlines > summary:hover { border-color: var(--primary-color); }
+        details.frame > summary::-webkit-details-marker, details.xlines > summary::-webkit-details-marker { display:none; }
+        details.frame > summary::before, details.xlines > summary::before { content:"▸"; color: var(--primary-color); font-size:1.1em; transition: transform .15s; }
+        details.frame[open] > summary::before, details.xlines[open] > summary::before { transform: rotate(90deg); }
+        details.frame > summary h4 { margin:2px 0; }
         tr.opts .jomore label.row { display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:normal; margin:4px 0; }
         .jomore input.jo:not([type]) { width:100%; box-sizing:border-box; margin:3px 0; }
         tr.opts .jomore label.row.chk { justify-content:flex-start; }
