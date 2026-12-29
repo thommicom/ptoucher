@@ -6,6 +6,36 @@ P-Toucher druckt Labels für deine Geräte in Home Assistant auf einem Brother P
 
 ---
 
+## Inhalt
+
+- [1. Ersten Drucker einrichten](#1-ersten-drucker-einrichten)
+- [2. Weitere Drucker](#2-weitere-drucker)
+- [3. Die P-Toucher-Seite](#3-die-p-toucher-seite)
+  - [Neue Geräte](#neue-geräte)
+- [4. Ein Label drucken](#4-ein-label-drucken)
+  - [Standard und einzelner Druck](#standard-und-einzelner-druck)
+- [5. Nachfrage aufs Handy](#5-nachfrage-aufs-handy)
+- [6. Labels: Warteschlange, Gedruckt, Ausgeblendet](#6-labels-warteschlange-gedruckt-ausgeblendet)
+- [7. Geräte](#7-geräte)
+- [8. Eigenes Label](#8-eigenes-label)
+  - [Wie viele Zeilen passen?](#wie-viele-zeilen-passen)
+- [9. Kabellabel](#9-kabellabel)
+  - [Ziel: Gerät, Port und QR-Code](#ziel-gerät-port-und-qr-code)
+  - [Text auf dem Label](#text-auf-dem-label)
+  - [Form: Fahne oder Umwickeln](#form-fahne-oder-umwickeln)
+  - [Bild und Anordnung](#bild-und-anordnung)
+  - [Vorschau und Drucken](#vorschau-und-drucken)
+- [10. Einstellungen](#10-einstellungen)
+  - [Bild und Anordnung](#bild-und-anordnung-1)
+  - [Schnitt](#schnitt)
+  - [Druckerfunktionen](#druckerfunktionen)
+  - [Automatisch ausschalten](#automatisch-ausschalten)
+  - [Aufräumen](#aufräumen)
+- [11. Automationen](#11-automationen)
+  - [Andere Programme über MQTT](#andere-programme-über-mqtt)
+- [12. Wenn etwas nicht klappt](#12-wenn-etwas-nicht-klappt)
+
+
 ## 1. Ersten Drucker einrichten
 
 **Einstellungen → Geräte & Dienste → Integration hinzufügen → P-Toucher.** Zuerst wählst du die Sprache, dann, wie der Drucker angeschlossen ist:

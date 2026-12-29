@@ -6,6 +6,36 @@ P-Toucher prints labels for your Home Assistant devices on a Brother P-Touch: na
 
 ---
 
+## Contents
+
+- [1. Set up the first printer](#1-set-up-the-first-printer)
+- [2. More printers](#2-more-printers)
+- [3. The P-Toucher page](#3-the-p-toucher-page)
+  - [New devices](#new-devices)
+- [4. Printing a label](#4-printing-a-label)
+  - [Defaults and the single print](#defaults-and-the-single-print)
+- [5. Asking on your phone](#5-asking-on-your-phone)
+- [6. Labels: queue, printed, hidden](#6-labels-queue-printed-hidden)
+- [7. Devices](#7-devices)
+- [8. Custom labels](#8-custom-labels)
+  - [How many lines fit?](#how-many-lines-fit)
+- [9. Cable labels](#9-cable-labels)
+  - [Destination: device, port and QR code](#destination-device-port-and-qr-code)
+  - [Text on the label](#text-on-the-label)
+  - [Shape: flag or wrap](#shape-flag-or-wrap)
+  - [Image and layout](#image-and-layout)
+  - [Preview and print](#preview-and-print)
+- [10. Settings](#10-settings)
+  - [Image and layout](#image-and-layout-1)
+  - [Cutting](#cutting)
+  - [Printer features](#printer-features)
+  - [Automatic power off](#automatic-power-off)
+  - [Clean-up](#clean-up)
+- [11. Automations](#11-automations)
+  - [Other programs via MQTT](#other-programs-via-mqtt)
+- [12. Troubleshooting](#12-troubleshooting)
+
+
 ## 1. Set up the first printer
 
 **Settings → Devices & services → Add integration → P-Toucher.** First pick the language, then how the printer is connected:
