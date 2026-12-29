@@ -1045,8 +1045,10 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
   }
 
   // Text des Kabellabels aus Ziel und Port vorbelegen, solange er nicht von Hand geaendert wurde
+  // Leeres Textfeld wird beim Waehlen von Geraet oder Port wieder vorbelegt
   _ktFill() {
-    if (this._cable.edited) return;
+    if (this._cable.edited && (this._cable.text || "").trim()) return;
+    this._cable.edited = false;
     this._cable.text = this._ktLabel();
   }
 
@@ -2291,7 +2293,8 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     const kp = root.querySelector("#ktport");
     if (kp) kp.addEventListener("input", () => {
       this._kt = { ...this._kt, port: kp.value };
-      if (!this._cable.edited) { this._cable.text = this._ktLabel(); const t = root.querySelector("#ktext"); if (t) t.value = this._cable.text; }
+      const t = root.querySelector("#ktext");
+      if (!this._cable.edited || (t && !t.value.trim())) { this._cable.edited = false; this._cable.text = this._ktLabel(); if (t) t.value = this._cable.text; }
     });
     const kte = root.querySelector("#ktext");
     if (kte) kte.addEventListener("input", () => {

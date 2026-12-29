@@ -176,7 +176,7 @@ With a device chosen, there are three choices:
 Once device and port are chosen, the matching text is already in the field: just the device name if no port is chosen, otherwise the device name on top and the port below – e.g. “USW Office” and below it “Port 5”. Press Enter to start a new line yourself. It is always the chosen port, never the name of an entity.
 
 - You can change or extend the text, e.g. “Server → USW Office”. After that, a new destination no longer overwrites your text.
-- If you delete the text completely, only QR code and image go on the label.
+- If you delete the text completely, only QR code and image go on the label. Choosing a device or port afterwards fills the empty field again.
 - Without a destination, simply type the text yourself.
 
 ### Shape: flag or wrap
