@@ -50,6 +50,13 @@ No typing. No sticky notes. No guessing.
 2. **Add the integration** and pick how your P-Touch is connected.
 3. **Tick your phone** under *New devices* – done. The next new device asks you itself.
 
+## 🎬 Video (49 seconds, German)
+
+<p align="center">
+  <a href="docs/video/ptoucher-de.mp4"><img src="docs/video/poster.jpg" alt="P-Toucher Video" width="80%"></a><br>
+  <sub>New device, device label, cable label and custom label – in under a minute.</sub>
+</p>
+
 ## 📸 A quick look
 
 <table>

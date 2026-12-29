@@ -50,6 +50,13 @@ Kein Tippen. Keine Klebezettel. Kein Rätselraten.
 2. **Integration hinzufügen** und wählen, wie dein P-Touch angeschlossen ist.
 3. **Handy anhaken** unter *Neue Geräte* – fertig. Das nächste neue Gerät fragt dich von selbst.
 
+## 🎬 Video (49 Sekunden)
+
+<p align="center">
+  <a href="docs/video/ptoucher-de.mp4"><img src="docs/video/poster.jpg" alt="P-Toucher Video" width="80%"></a><br>
+  <sub>Neues Gerät, Gerätelabel, Kabellabel und eigenes Label – in unter einer Minute.</sub>
+</p>
+
 ## 📸 Ein kurzer Blick
 
 <table>
