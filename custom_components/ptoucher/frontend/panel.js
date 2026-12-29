@@ -955,6 +955,15 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
 
   _initJo(r) {
     this._joFor = null;
+    // Ohne geladene Einstellungen fehlen Schriften und Standardwerte: nachladen und neu vorbelegen
+    if (!this._cfg && !this._cfgLoading && this._tab !== "custom") {
+      this._cfgLoading = true;
+      const open = this._open;
+      this._hass.callWS({ type: "ptoucher/settings" }).then((cfg) => {
+        this._cfg = this._cfg || cfg;
+        if (this._open === open && this._tab !== "custom") { this._initJo(r); this._render(); }
+      }).catch(() => {}).finally(() => { this._cfgLoading = false; });
+    }
     const st = (this._cfg && this._cfg.settings) || {};
     this._jo = {
       fields: [...(this._data.default_fields || ["name", "area", "qr"])],
