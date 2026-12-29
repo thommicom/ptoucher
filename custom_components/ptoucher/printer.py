@@ -97,16 +97,24 @@ def _fit(draw, text, size, max_w, font=None):
 
 
 def _qr_image(url, size):
+    """QR-Code so gross wie moeglich in size x size Punkten.
+    Passen ganze Punkte je Modul gut (mindestens 85 % der Flaeche), werden ganze genommen (am schaerfsten);
+    sonst werden die Module gleichmaessig auf die volle Groesse verteilt (manche einen Punkt breiter)."""
     qr = segno.make(url, error="l", micro=False)
     n = qr.symbol_size(scale=1, border=0)[0]
     scale = max(1, size // n)
-    qs = n * scale
+    if n * scale >= 0.85 * size or size < n:
+        qs = n * scale
+        edge = [i * scale for i in range(n + 1)]
+    else:
+        qs = size
+        edge = [round(i * size / n) for i in range(n + 1)]
     img = Image.new("L", (qs, qs), 255)
     d = ImageDraw.Draw(img)
     for r, row in enumerate(qr.matrix):
         for c, dark in enumerate(row):
             if dark:
-                d.rectangle((c * scale, r * scale, c * scale + scale - 1, r * scale + scale - 1), fill=0)
+                d.rectangle((edge[c], edge[r], edge[c + 1] - 1, edge[r + 1] - 1), fill=0)
     return img
 
 
@@ -117,7 +125,7 @@ def render_vertical(lines, url, height=70, font=None):
     tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
     parts = []
     if url:
-        parts.append(("img", _qr_image(url, width - 4)))
+        parts.append(("img", _qr_image(url, width)))
     for t in lines:
         tt, f = _fit(tmp, t, int(height * 0.34), width - 4, font)
         parts.append(("txt", (tt, f, tmp.textbbox((0, 0), tt, font=f))))
@@ -153,7 +161,7 @@ def render_stacked(lines, url, height=70, font=None):
     tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
     parts = []
     if url:
-        parts.append(_qr_image(url, width - 4))
+        parts.append(_qr_image(url, width))
     if lines:
         n = len(lines)
         colw = (width - 4) // n
@@ -280,34 +288,37 @@ FRAME_PAD = {"thin": 6, "thick": 8, "double": 9, "round": 8, "dashed": 7, "dotte
 
 
 def _qr_block(url, height):
-    """QR-Code ueber die volle Bandhoehe in ganzen Druckpunkten (wie beim Label ohne Rahmen)."""
-    qr = segno.make(url, error="l", micro=False)
-    n = qr.symbol_size(scale=1, border=0)[0]
-    sc = max(1, height // n)
-    img = Image.new("L", (height if n * sc <= height else n * sc, height), 255)
-    off = (height - n * sc) // 2
-    d = ImageDraw.Draw(img)
-    for r, row in enumerate(qr.matrix):
-        for c, dark in enumerate(row):
-            if dark:
-                d.rectangle((off + c * sc, off + r * sc, off + c * sc + sc - 1, off + r * sc + sc - 1), fill=0)
-    return img.crop((off, 0, off + n * sc, height))
+    """QR-Code ueber die volle Bandhoehe (wie beim Label ohne Rahmen)."""
+    q = _qr_image(url, height)
+    if q.height == height:
+        return q
+    img = Image.new("L", (q.width, height), 255)
+    img.paste(q, (0, (height - q.height) // 2))
+    return img
 
 
 def add_frame(lines, url, height, font, orientation, frame):
-    """Label mit Rahmen. Horizontal mit QR-Code: der Rahmen geht nur um den Text,
+    """Label mit Rahmen. Mit QR-Code geht der Rahmen nur um den Text,
     der QR-Code steht daneben in voller Hoehe – so gross wie ohne Rahmen."""
     k = height / 70
     texts = [l for l in (lines or []) if l and l.strip()]
-    if url and orientation not in ("vertical", "stacked"):
+    if url:
+        # In jeder Ausrichtung: Rahmen nur um den Text, QR-Code daneben so gross wie moeglich (volle Bandhoehe).
+        # Zwischen Rahmen und QR-Code bleibt eine Ruhezone von mindestens drei QR-Modulen, damit er lesbar bleibt.
         if not texts:
             return render_any(lines, url, height, font, orientation)
         boxed = add_frame(texts, None, height, font, orientation, frame).convert("L")
         qr = _qr_block(url, height)
-        gap = max(6, round(8 * k))
+        n = segno.make(url, error="l", micro=False).symbol_size(scale=1, border=0)[0]
+        gap = max(6, round(8 * k), round(3 * qr.width / n))
         img = Image.new("L", (boxed.width + gap + qr.width, height), 255)
-        img.paste(boxed, (0, 0))
-        img.paste(qr, (boxed.width + gap, 0))
+        if orientation in ("vertical", "stacked"):
+            # wie ohne Rahmen: QR-Code am Anfang des Labels
+            img.paste(qr, (0, 0))
+            img.paste(boxed, (qr.width + gap, 0))
+        else:
+            img.paste(boxed, (0, 0))
+            img.paste(qr, (boxed.width + gap, 0))
         return img
     pad = max(3, round(FRAME_PAD[frame] * k))
     inner = render_any(lines, url, height - 2 * pad, font, orientation).convert("L")
@@ -398,19 +409,8 @@ def render_label(lines: list[str], url: str | None, height: int = 70,
     qs = 0
     qr_img = None
     if url:
-        qr = segno.make(url, error="l", micro=False)
-        n = qr.symbol_size(scale=1, border=0)[0]
-        scale = max(1, height // n)
-        qs = n * scale
-        qr_img = Image.new("L", (qs, qs), 255)
-        qd = ImageDraw.Draw(qr_img)
-        for r, row in enumerate(qr.matrix):
-            for c, dark in enumerate(row):
-                if dark:
-                    qd.rectangle(
-                        (c * scale, r * scale, c * scale + scale - 1, r * scale + scale - 1),
-                        fill=0,
-                    )
+        qr_img = _qr_image(url, height)
+        qs = qr_img.width
 
     lines = lines[:MAX_LINES]
     sizes = line_sizes(len(lines))
