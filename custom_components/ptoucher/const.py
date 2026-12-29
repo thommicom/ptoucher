@@ -104,7 +104,7 @@ LIVE_KEYS = {
 # Rahmen ums Label
 FRAME_KEYS = ["none", "thin", "thick", "double", "round", "dashed", "dotted", "corners"]
 # Lage von Bild und QR-Code zum Text (auto = QR rechts bzw. am Anfang)
-POS_KEYS = ["left", "right", "top", "bottom"]
+POS_KEYS = ["left", "right", "top", "bottom", "both"]  # both = links und rechts
 # Was die Drucker koennen. Unbekannte Modelle: alles erlaubt.
 # Spiegelschrift macht P-Toucher selbst (Bild gespiegelt), das geht ueberall.
 FEATURES = ("auto_cut", "half_cut", "chain", "high_res", "mirror", "invert")

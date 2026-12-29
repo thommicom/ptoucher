@@ -287,8 +287,9 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
 
     if pic is not None or multi or invert:
         # Mit Bild, mehreren Zeilen oder invertiert: Text, QR-Code und Bild als ein Block (wie beim eigenen Label); am zweiten Fahnenende gespiegelt angeordnet
-        ip = image_pos if image_pos in POSITIONS else "left"
-        qp = qr_pos if qr_pos in POSITIONS else "left"
+        # Beim Kabellabel steht ohnehin an jedem Ende alles: "beidseitig" heisst hier links
+        ip = image_pos if image_pos in POSITIONS and image_pos != "both" else "left"
+        qp = qr_pos if qr_pos in POSITIONS and qr_pos != "both" else "left"
         flip = {"left": "right", "right": "left"}
         txt = [] if blank else (rows if multi else [text])
         b1 = _compose(txt, qr, height, font, "horizontal", None, invert, pic, ip, qp).convert("L")
@@ -355,6 +356,10 @@ def fit_length(img, max_dots: int, height: int, qr_box=None, pic_box=None):
     alles im eigenen Seitenverhaeltnis, nichts wird vergroessert."""
     if max_dots <= 0 or img.width <= max_dots:
         return img
+    if qr_box and isinstance(qr_box[0], int):
+        qr_box = [qr_box]
+    if pic_box and isinstance(pic_box[0], int):
+        pic_box = [pic_box]
     if qr_box or pic_box:
         out = _fit_parts(img, max_dots, height, qr_box, pic_box)
         if out is not None:
@@ -383,16 +388,24 @@ def _span(g, box, pad=3):
 def _fit_parts(img, max_dots, height, qr_box, pic_box):
     g = img.convert("L")
     spans = []
-    if qr_box:
-        sp = _span(g, qr_box)
+    for bx in qr_box or []:
+        sp = _span(g, bx)
         if sp is None:
             return None
         spans.append((sp[0], sp[1], "qr"))
-    if pic_box:
-        sp = _span(g, pic_box)
+    for bx in pic_box or []:
+        sp = _span(g, bx)
         if sp is not None and not any(a < sp[1] and sp[0] < b for a, b, _k in spans):
             spans.append((sp[0], sp[1], "pic"))
     spans.sort()
+    merged = []
+    for a_, b_, k_ in spans:
+        if merged and a_ <= merged[-1][1]:
+            pa, pb, pk = merged[-1]
+            merged[-1] = (pa, max(pb, b_), "qr" if "qr" in (pk, k_) else pk)
+        else:
+            merged.append((a_, b_, k_))
+    spans = merged
     parts, x = [], 0
     for a, b, k in spans:
         if a > x:
@@ -470,7 +483,22 @@ def qr_box(img, rerender):
     if alt is None or alt.size != img.size:
         return None
     from PIL import ImageChops
-    return ImageChops.difference(img.convert("L"), alt.convert("L")).getbbox()
+    diff = ImageChops.difference(img.convert("L"), alt.convert("L")).point(lambda v: 255 if v > 64 else 0)
+    if diff.getbbox() is None:
+        return None
+    # Mehrere Stellen (z. B. QR-Code oder Bild beidseitig): jede zusammenhaengende Spaltengruppe einzeln
+    cols = [diff.crop((x, 0, x + 1, diff.height)).getbbox() is not None for x in range(diff.width)]
+    boxes, x = [], 0
+    while x < len(cols):
+        if not cols[x]:
+            x += 1
+            continue
+        a = x
+        while x < len(cols) and (cols[x] or any(cols[x:x + 6])):  # kleine Luecken im QR-Muster ueberbruecken
+            x += 1
+        bb = diff.crop((a, 0, x, diff.height)).getbbox()
+        boxes.append((a + bb[0], bb[1], a + bb[2], bb[3]))
+    return boxes
 
 
 def max_content_dots(settings: dict | None) -> int:
@@ -559,7 +587,7 @@ def add_frame(lines, url, height, font, orientation, frame):
 
 # Ordner mit hochgeladenen Bildern und Icons (setzt die Integration beim Start)
 IMAGE_DIR: Path | None = None
-POSITIONS = ("left", "right", "top", "bottom")
+POSITIONS = ("left", "right", "top", "bottom", "both")  # both = an beiden Enden (links und rechts)
 
 
 import threading as _threading
@@ -690,12 +718,16 @@ def _compose(lines, url, height, font, orientation, frame, invert, pic, image_po
     # QR oben/unten braucht mindestens einen Punkt je Modul; passt das neben dem Text nicht,
     # kommt der QR-Code an die Seite (rechts, bei Text quer zum Band links)
     others = (height * 0.3 if texts else 0) + (height * 0.2 if pic is not None and image_pos in ("top", "bottom") and image_pos != qr_pos else 0)
-    if url and (texts or others) and qr_pos in ("top", "bottom") and height - max(n, round(height * 0.42)) - qgap(n) < others:
+    # (mindestens zwei Punkte je Modul, sonst ist er gedruckt zu klein fuer Handykameras)
+    if url and (texts or others) and qr_pos in ("top", "bottom") and height - max(2 * n, round(height * 0.42)) - qgap(n) < others:
         items = [(kd, ("left" if vert else "right") if kd == "qr" else pos) for kd, pos in items]
+    # Beidseitig: an beiden Enden, rechts spiegelbildlich (was links aussen steht, steht rechts aussen)
+    both = [kd for kd, pos in items if pos == "both"]
+    items = [(kd, "left" if pos == "both" else pos) for kd, pos in items]
     tops = [kd for kd, pos in items if pos == "top"]
     bottoms = [kd for kd, pos in items if pos == "bottom"]
     lefts = [kd for kd, pos in items if pos == "left"]
-    rights = [kd for kd, pos in items if pos == "right"]
+    rights = [kd for kd, pos in items if pos == "right"] + list(reversed(both))
     # Mittlere Spalte: Reihe oben – Text – Reihe unten; mehrere Teile einer Reihe stehen nebeneinander
     nrows = (1 if tops else 0) + (1 if bottoms else 0)
     if not texts:
@@ -717,7 +749,7 @@ def _compose(lines, url, height, font, orientation, frame, invert, pic, image_po
     # Die Reihe mit dem QR-Code zuerst (mindestens ein Punkt je Modul), die andere bekommt den Rest
     qtop = "qr" in tops
     first, second = (tops, bottoms) if qtop or "qr" not in bottoms else (bottoms, tops)
-    r1 = row(first, max(band, n) if "qr" in first else band) if first else None
+    r1 = row(first, max(band, min(2 * n, height)) if "qr" in first else band) if first else None
     r2 = None
     if second:
         rest = height - (r1[0].height + qgap(band) if r1 else 0) - (round(height * 0.3) if texts else 0) - max(2, round(3 * k))
@@ -912,9 +944,11 @@ def hires_along(lines, url, pins, s, cable, img180):
                      None if cable is None else cable, s.get("frame"), bool(s.get("invert")),
                      s.get("image"), s.get("image_pos") or "left", s.get("qr_pos") or "auto").convert("L")
     want_w = img180.width * 2
-    if cable is not None or abs(big.width - want_w) > max(4, want_w * 0.02):
+    small_qr = (url or (cable or {}).get("qr")) and (s.get("qr_pos") in ("top", "bottom"))
+    if cable is not None or small_qr or abs(big.width - want_w) > max(4, want_w * 0.02):
         # Passt das fein gerenderte Bild nicht genau (Kabellabel: Laenge haengt am Durchmesser,
-        # nicht an der Bandhoehe; oder das Label wurde auf eine Hoechstlaenge verkleinert),
+        # nicht an der Bandhoehe; oder das Label wurde auf eine Hoechstlaenge verkleinert; oder ein kleiner
+        # QR-Code oben/unten, dessen Module beim Herunterrechnen verschwimmen wuerden),
         # dann nicht verzerren, sondern jede Spalte des normalen Bilds verdoppeln.
         out = img180.convert("L").resize((want_w, pins), Image.NEAREST).point(lambda v: 255 if v > 140 else 0).convert("1")
     else:

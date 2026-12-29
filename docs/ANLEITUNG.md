@@ -11,7 +11,7 @@ P-Toucher druckt Labels für deine Geräte in Home Assistant auf einem Brother P
 - [1. Ersten Drucker einrichten](#1-ersten-drucker-einrichten)
 - [2. Weitere Drucker](#2-weitere-drucker)
 - [3. Die P-Toucher-Seite](#3-die-p-toucher-seite)
-  - [Neue Geräte](#neue-geräte)
+  - [Erkannte Geräte](#erkannte-geräte)
 - [4. Ein Label drucken](#4-ein-label-drucken)
   - [Standard und einzelner Druck](#standard-und-einzelner-druck)
 - [5. Nachfrage aufs Handy](#5-nachfrage-aufs-handy)
@@ -73,7 +73,7 @@ P-Toucher bringt eine eigene Seite in der Seitenleiste mit:
 - Darunter die Reiter **Gerätelabel**, **Kabellabel**, **Eigenes Label** und **Labels**. Am Reiter **Gerätelabel** steht, wie viele neue Geräte warten, etwa „Gerätelabel (2 neu)“. Darin stehen oben unter **Erkannte Geräte** die neuen Geräte – die Überschrift steht auch da, wenn die Liste leer ist – und darunter **Gerät suchen**. Mit dem Häkchen **Vorschau laden** neben der Überschrift siehst du bei jedem neuen Gerät schon vorab, wie sein Label mit den Standardeinstellungen herauskommt. Dasselbe Häkchen steht auch bei **Gerät suchen** und zeigt dann die Vorschau für jeden Treffer; beide schalten gemeinsam um. Der Knopf **Liste leeren** rechts neben der Überschrift blendet alle erkannten Geräte auf einmal aus; danach steht dort ein Hinweis, dass du sie unter **Labels** → **Ausgeblendet** findest und dort wieder einblenden kannst.
 - Das **Zahnrad** oben rechts öffnet die Einstellungen.
 
-### Neue Geräte
+### Erkannte Geräte
 
 Hier landet jedes Gerät, das neu in Home Assistant auftaucht. Mit **Label drucken** öffnest du den Druckdialog.
 
@@ -94,7 +94,7 @@ Unter **Alle Optionen** kannst du für diesen einen Druck alles anpassen:
 - **Drucker** – einen anderen Drucker als den Standarddrucker wählen.
 - **Aufs Label** – Name, Entitäts-ID, Bereich, Integration, App und QR-Code an- oder abwählen (ab Werk sind Name, Bereich und QR-Code an), dazu bis zu acht freie Zeilen. In den Textfeldern kannst du einen abweichenden Text nur fürs Label eintragen. Leer bedeutet: so, wie es grau darin steht. Hat das Gerät mehrere Entitäten, wählst du bei der Entitäts-ID aus einer Liste, welche aufs Label kommt; „Eigener Text …“ öffnet stattdessen ein Textfeld.
 - **Schrift und Ausrichtung** – Schriftart und ob der Text entlang des Bands, quer oder Buchstabe für Buchstabe untereinander steht.
-- **Schneiden und Band** – Schnitt, Ränder, maximale Länge, Kopien.
+- **Schnitt**, **Band und Ränder**, **Druckerfunktionen** – nur im Expertenmodus sichtbar: Schnitt, Ränder, maximale Länge, Kopien, hohe Auflösung, Spiegelschrift, Invertiert.
 - **Vorschau** – zeigt das Label mit genau diesen Einstellungen, bevor du druckst.
 
 ### Standard und einzelner Druck
@@ -132,7 +132,7 @@ Der Reiter **Labels** hat drei Listen. In allen dreien zeigt P-Toucher zu jedem 
 
 Unter *Status* steht, was schiefging. Ist der Drucker wieder bereit, druckst du den Auftrag mit **Erneut**. Fehlgeschlagene Aufträge werden nicht von selbst wiederholt, damit nicht unbemerkt Band verbraucht wird.
 
-**Gedruckt** – alles, was schon gedruckt wurde, in einer Liste, neueste zuerst: Gerätelabels, eigene Labels und Kabellabel. Die Knöpfe darüber filtern nach Herkunft: **Alle**, **Gerätelabels**, **Eigene Labels** oder **Kabellabel**, jeweils mit Anzahl. **Erneut drucken** druckt ein Label noch einmal; eigene Labels und Kabellabel zeigen dazu eine kleine Vorschau, und **Löschen** nimmt sie ohne Rückfrage aus der Liste. Dasselbe Label steht nur einmal da und rückt beim nächsten Druck nach oben.
+**Gedruckt** – alles, was schon gedruckt wurde, in einer Liste, neueste zuerst: Gerätelabels, eigene Labels und Kabellabel. Die Knöpfe darüber filtern nach Herkunft: **Alle**, **Gerätelabels**, **Eigene Labels** oder **Kabellabel**, jeweils mit Anzahl. **Erneut drucken** druckt ein Label noch einmal; jedes Label zeigt eine kleine Vorschau (Gerätelabels so, wie sie zuletzt gedruckt wurden), und bei eigenen Labels und Kabellabeln nimmt **Löschen** sie ohne Rückfrage aus der Liste. Dasselbe Label steht nur einmal da und rückt beim nächsten Druck nach oben.
 
 ![Gedruckt](img/08_printed.png)
 
@@ -155,7 +155,7 @@ Jedes Gerät steht dort – wie in allen Listen – in einer Zeile. Unter dem Na
 ![Eigenes Label](img/06_custom.png)
 
 - **Zeilen** – bis zu zwölf Zeilen freier Text (Empfehlung je Bandbreite siehe „Wie viele Zeilen passen?“), auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. Zeile 1 bis 4 sind offen, Zeile 5 bis 12 stehen unter „Weitere Zeilen“. **Vorschau** zeigt das Label vorher.
-- **Bild und Anordnung** – direkt unter den Zeilen: Bild hochladen oder Icon wählen und festlegen, wo Bild und QR-Code sitzen (links, rechts, oben oder unten).
+- **Bild und Anordnung** – direkt unter den Zeilen: Bild hochladen oder Icon wählen und festlegen, wo Bild und QR-Code sitzen (links, rechts, oben, unten oder beidseitig).
 - **Drucken …** – öffnet den Druckdialog wie bei den Geräten: „Jetzt drucken“ mit den Einstellungen, oder „Alle Optionen“ für Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien nur für diesen Druck. Die Vorschau zeigt genau das, was gedruckt wird.
 - **Alles zurücksetzen** – leert nach einer Rückfrage alle Zeilen und den QR-Code und setzt Bild und Anordnung auf die Einstellungen zurück. Der Verlauf bleibt.
 - **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst, mit einer kleinen Vorschau davor. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder. **Löschen** nimmt es ohne Rückfrage aus dem Verlauf.
@@ -265,10 +265,10 @@ Neben jeder Einstellung steht ein kleines **ⓘ**. Fährst du mit der Maus darü
 Unter **Aussehen → Bild und Anordnung** (als Standard) und in den Druckoptionen jedes einzelnen Drucks:
 
 - **Bild** – ein eigenes Bild hochladen oder eines von rund 80 mitgelieferten Icons wählen (Haus, Lampe, Steckdose, Thermometer, Smiley …). Alles landet in einer Bibliothek und kann später wieder gewählt oder gelöscht werden.
-- **Lage des Bildes** und **Lage des QR-Codes** – links (davor), rechts (dahinter), oben (darüber) oder unten (darunter). Links und rechts bekommen die volle Bandhöhe, oben und unten teilen sie sich mit dem Text.
+- **Lage des Bildes** und **Lage des QR-Codes** – links (davor), rechts (dahinter), oben (darüber), unten (darunter) oder beidseitig – dann steht es an beiden Enden des Labels, rechts spiegelbildlich. Beim Kabellabel steht ohnehin an jedem Fahnenende alles, dort gilt beidseitig wie links. Links und rechts bekommen die volle Bandhöhe, oben und unten teilen sie sich mit dem Text.
 - Bildgröße: Der Browser verkleinert das Bild vor dem Hochladen auf höchstens 1024 Punkte an der langen Seite, der Server nimmt bis 8 MB und 50 Megapixel an. Ein Foto mit 3000 × 3000 Punkten ist also kein Problem. Das Seitenverhältnis bleibt immer erhalten.
 - Für den Druck wird das Bild sorgfältig umgerechnet: Strichzeichnungen und Icons bleiben gestochen scharf schwarz-weiß, Fotos werden nachgeschärft und mit einem feinen Punktraster gedruckt, damit Details und Graustufen erhalten bleiben.
-- Neben dem QR-Code bleibt immer ein freier Rand. Ist oben oder unten zu wenig Platz für einen lesbaren QR-Code, setzt P-Toucher ihn automatisch an die Seite.
+- Neben dem QR-Code bleibt immer ein freier Rand. Ist oben oder unten zu wenig Platz für einen lesbaren QR-Code (mindestens zwei Druckpunkte je Modul), setzt P-Toucher ihn automatisch an die Seite.
 - Bei **Invertiert** werden Text und Bild umgekehrt, der QR-Code bleibt schwarz auf weiß.
 
 ### Schnitt

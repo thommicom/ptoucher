@@ -11,7 +11,7 @@ P-Toucher prints labels for your Home Assistant devices on a Brother P-Touch: na
 - [1. Set up the first printer](#1-set-up-the-first-printer)
 - [2. More printers](#2-more-printers)
 - [3. The P-Toucher page](#3-the-p-toucher-page)
-  - [New devices](#new-devices)
+  - [Detected devices](#detected-devices)
 - [4. Printing a label](#4-printing-a-label)
   - [Defaults and the single print](#defaults-and-the-single-print)
 - [5. Asking on your phone](#5-asking-on-your-phone)
@@ -73,7 +73,7 @@ P-Toucher adds its own page to the sidebar:
 - Below are the tabs **Device labels**, **Cable label**, **Custom label** and **Labels**. The **Device labels** tab shows how many new devices are waiting, e.g. “Device labels (2 new)”. Inside, the new devices are at the top under **Detected devices** – the heading stays even when the list is empty – and **Find a device** below. With the **Load previews** checkbox next to the heading you see in advance how each new device's label comes out with the default settings. The same checkbox also sits next to **Find a device** and then shows a preview for every result; both switch together. The **Clear list** button to the right of the heading hides all detected devices at once; a note then tells you that you can find them under **Labels** → **Hidden** and show them again there.
 - The **gear** at the top right opens the settings.
 
-### New devices
+### Detected devices
 
 Every device that newly appears in Home Assistant lands here. **Print label** opens the print dialog.
 
@@ -94,7 +94,7 @@ Under **All options** you can change everything for this one print:
 - **Printer** – choose a printer other than the default.
 - **On the label** – turn name, entity ID, area, integration, app and QR code on or off (name, area and QR code are on by default), plus up to eight free lines. Devices with several entities get a list for the entity ID, so you choose which one goes on the label; “Custom text …” opens a text field instead. The text fields take a different text for the label only; empty means as shown in grey.
 - **Font and orientation** – the font, and whether the text runs along the tape, across it, or letter by letter stacked.
-- **Cutting and tape** – cut, margins, maximum length, copies.
+- **Cutting**, **Tape and margins**, **Printer features** – only visible in expert mode: cut, margins, maximum length, copies, high resolution, mirror printing, inverted.
 - **Preview** – shows the label with exactly these settings before you print.
 
 ### Defaults and the single print
@@ -132,7 +132,7 @@ The **Labels** tab has three lists. In all of them P-Toucher shows a small previ
 
 *Status* tells you what went wrong. Once the printer is ready again, print the job with **Retry**. Failed jobs are not retried on their own, so no tape is used without you noticing.
 
-**Printed** – everything printed so far in one list, newest first: device labels, custom labels and cable labels. The buttons above filter by origin: **All**, **Device labels**, **Custom labels** or **Cable labels**, each with its count. **Print again** prints a label once more; custom and cable labels show a small preview, and **Delete** removes them from the list without asking. The same label appears only once and moves to the top when printed again.
+**Printed** – everything printed so far in one list, newest first: device labels, custom labels and cable labels. The buttons above filter by origin: **All**, **Device labels**, **Custom labels** or **Cable labels**, each with its count. **Print again** prints a label once more; every label shows a small preview (device labels as they were last printed), and for custom and cable labels **Delete** removes them from the list without asking. The same label appears only once and moves to the top when printed again.
 
 ![Printed](img/en/08_printed.png)
 
@@ -155,7 +155,7 @@ Each device has one row there – as in all lists. Below the name you see how ma
 ![Custom label](img/en/06_custom.png)
 
 - **Lines** – up to twelve lines of free text (recommendation per tape width see “How many lines fit?”), optionally with a QR code, e.g. a web address or your Wi-Fi details. Lines 1 to 4 are open, lines 5 to 12 are under “More lines”. **Preview** shows the label first.
-- **Image and layout** – right below the lines: upload an image or pick an icon and choose where image and QR code sit (left, right, top or bottom).
+- **Image and layout** – right below the lines: upload an image or pick an icon and choose where image and QR code sit (left, right, top, bottom or both sides).
 - **Print …** – opens the print dialog like for devices: “Print now” with the settings, or “All options” for printer, font, orientation, **frame**, cutting, margins and copies for this print only. The preview shows exactly what will be printed.
 - **Reset everything** – after a confirmation, clears all lines and the QR code and sets image and layout back to the settings. The history stays.
 - **History** – every custom label you print stays here until you delete it, with a small preview in front. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing. **Delete** removes it from the history without asking.
@@ -265,10 +265,10 @@ Next to each setting there is a small **ⓘ**. Hover over it to see what the set
 Under **Appearance → Image and layout** (as default) and in the print options of every single print:
 
 - **Image** – upload your own image or pick one of about 80 bundled icons (house, lamp, socket, thermometer, smiley …). Everything goes into a library and can be picked again or deleted later.
-- **Image position** and **QR code position** – left (before), right (after), top (above) or bottom (below). Left and right get the full tape height; top and bottom share it with the text.
+- **Image position** and **QR code position** – left (before), right (after), top (above), bottom (below) or both sides – then it appears at both ends of the label, mirrored on the right. Cable labels already carry everything at each flag end, so there both sides works like left. Left and right get the full tape height; top and bottom share it with the text.
 - Image size: the browser shrinks the image to at most 1024 dots on the long side before uploading; the server accepts up to 8 MB and 50 megapixels. A 3000 × 3000 photo is no problem. The aspect ratio is always kept.
 - For printing the image is converted carefully: line art and icons stay crisp black and white, photos are sharpened and printed with a fine dot pattern so details and grey tones survive.
-- A free margin always stays next to the QR code. If there is too little room above or below for a readable QR code, P-Toucher moves it to the side automatically.
+- A free margin always stays next to the QR code. If there is too little room above or below for a readable QR code (at least two print dots per module), P-Toucher moves it to the side automatically.
 - With **Inverted**, text and image are reversed; the QR code stays black on white.
 
 ### Cutting
