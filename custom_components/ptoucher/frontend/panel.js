@@ -369,8 +369,8 @@ class PtouchLabelPanel extends HTMLElement {
           <label class="row">Bild <select ${attr("image")}><option value="">Kein Bild</option>${imgs.map((x) =>
             `<option value="${x.id}" ${x.id === v.image ? "selected" : ""}>${this._esc(x.name)}</option>`).join("")}</select></label>
           ${cur ? `<div class="imgcur"><img src="data:image/png;base64,${cur.thumb}" alt=""/></div>` : ""}
-          <div class="imgbtns"><button data-act="imgupload" data-mode="${mode}" class="flat">Bild hochladen …</button>
-            <button data-act="icontoggle" data-mode="${mode}" class="flat">Icon wählen …</button></div>
+          <div class="imgbtns"><button data-act="imgupload" data-mode="${mode}" class="outline">Bild hochladen …</button>
+            <button data-act="icontoggle" data-mode="${mode}" class="outline">Icon wählen …</button></div>
           ${grid}
           <label class="row">Lage des Bildes <select ${attr("image_pos")}>${Object.entries(POSL).map(([k, l]) =>
             `<option value="${k}" ${k === (v.image_pos || "left") ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -1527,7 +1527,9 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--divider-color);
                  background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; margin-right: 4px; }
         button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
-        button.flat { border: none; background: none; color: var(--secondary-text-color); }
+        /* Auch kleine Knoepfe muessen als Knopf erkennbar sein */
+        button.flat { border: 1px solid var(--divider-color); background: var(--secondary-background-color, rgba(127,127,127,.08)); color: var(--primary-text-color); border-radius: 6px; cursor: pointer; }
+        button.flat:hover:not(:disabled) { border-color: var(--primary-color); color: var(--primary-color); }
         button.outline { background: none; color: var(--primary-color); border: 1px solid var(--primary-color); font-weight: 500; }
         a { color: var(--primary-color); margin-right: 6px; }
         .more { padding: 10px; display:flex; gap:10px; align-items:center; }
