@@ -40,7 +40,7 @@ P-Toucher adds its own page to the sidebar:
 ![The P-Toucher page](img/en/01_main.png)
 
 - At the top you see the state of each printer. **⟳ Check status** checks all of them; a browser printer is checked by the browser itself.
-- Below are the tabs **New devices**, **Labels**, **Search devices** and **Custom label**.
+- Below are the tabs **New devices**, **Labels**, **Search devices**, **Custom label** and **Cable label**.
 - The **gear** at the top right opens the settings.
 
 ### New devices
@@ -116,14 +116,12 @@ The search starts while you type. The tick boxes below choose where to look: dev
 
 Each device has one row there – as in all lists. Below the name you see how many entities the device has (e.g. “3 entities” for temperature, humidity and pressure); tapping it expands them all. Tapping an entity opens it in Home Assistant.
 
-## 8. Custom labels and cable labels
+## 8. Custom labels
 
 ![Custom label](img/en/06_custom.png)
 
-- **Custom label** – up to twelve lines of free text (recommendation per tape width see “How many lines fit?”), optionally with a QR code, e.g. a web address or your Wi-Fi details. **Preview** shows the label first.
-- **Cable label** – *Flag*: the text sits at both ends, the middle goes around the cable and the ends are stuck together. *Wrap*: the text repeats and the label is wrapped around the cable. Enter the cable diameter. Optionally a small QR code goes next to the text, e.g. with the target port.
-- **Destination: device, port and QR code** – cable label only, optional: search a device (by name, area or integration, e.g. “Fritz” or “UniFi”; results are grouped by integration), then pick the port. If Home Assistant knows the device's ports you get a list, otherwise a free field. The destination is added after the text, e.g. “Server → Hallway switch · Port 5”. This also works for power cables, e.g. with a socket as destination. The QR code can link to the destination in Home Assistant – straight to the chosen port if it has its own device or entity – or hold your own content.
-- **Image and layout** – for the custom label and the cable label right below the inputs: image or icon and where image and QR code sit (shared by both). With a flag, the second end is arranged mirrored.
+- **Lines** – up to twelve lines of free text (recommendation per tape width see “How many lines fit?”), optionally with a QR code, e.g. a web address or your Wi-Fi details. Lines 1 to 4 are open, lines 5 to 12 are under “More lines”. **Preview** shows the label first.
+- **Image and layout** – right below the lines: upload an image or pick an icon and choose where image and QR code sit (left, right, top or bottom).
 - **Print …** – opens the print dialog like for devices: “Print now” with the settings, or “All options” for printer, font, orientation, **frame**, cutting, margins and copies for this print only. The preview shows exactly what will be printed.
 - **History** – every custom label you print stays here until you delete it. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing.
 
@@ -147,7 +145,47 @@ This recommendation is also in the info circle ⓘ next to “On the label”, �
 
 For device labels, name, entity ID, area, integration and app are predefined. *Integration* is the Home Assistant integration (for Zigbee2MQTT devices, for example, your MQTT broker); *app* is the app (formerly add-on) the device comes through – such as Zigbee2MQTT or Z-Wave JS UI. If no app can be detected, the line is left out; you can enter one yourself in the text field. Under “More lines (free text)” in the print options you can add up to eight lines of your own (line 5 to 12): tick the box and enter the text – typing ticks the box automatically. When you print several devices as a strip, these lines go on every label. The custom label has twelve lines. The preview shows the label at the width of the loaded tape (unknown: 12 mm).
 
-## 9. Settings
+## 9. Cable labels
+
+Cable labels have their own tab at the top of the P-Toucher page. They are meant for anything on a cable – network, power, speaker, HDMI and so on.
+
+### Shape: flag or wrap
+
+- **Flag** – the text is at both ends. The middle goes around the cable, the two ends are stuck together and stand out like a little flag. Small marks show where the cable sits.
+- **Wrap** – the text repeats along the whole length; the label is wrapped around the cable and readable from every side.
+- **Cable diameter** – P-Toucher works out the circumference from it: for a flag the length of the middle, for wrap the length of the whole label (circumference plus some overlap). Measure generously.
+
+### Text
+
+The text field says what the cable is or where it comes from, e.g. “Server”, “TV” or “NAS LAN 1”.
+
+### Destination: device, port and QR code
+
+Optionally P-Toucher adds where the cable goes:
+
+1. **Search device** – type a name, area or integration, e.g. “Fritz”, “UniFi” or “office”. Devices with the term in their name and devices with ports (switches, routers) come first. Each result shows the integration, the number of ports and the area. Eight results at first, the rest via “show more results”.
+2. **Tap the device** – it appears as a card. “Other device” picks again.
+3. **Port** – if Home Assistant knows the device's ports (with UniFi, for example, each port as its own device or as a switch), you get a list. Otherwise – or via “Own entry …” – a free field, e.g. “5”, “LAN 2” or “slot 3”.
+
+The label then shows the text, an arrow and the destination: just the device name if no port is chosen, otherwise device name and port – e.g. “Server → USW Office · Port 5”. It is always the chosen port, never the name of an entity.
+
+The same works for power cables: if the socket is a device in Home Assistant (e.g. a smart plug), pick it as destination.
+
+**QR code** – three choices:
+
+- **No QR code**
+- **Link to the destination in Home Assistant** – picked automatically once a device is chosen. If a port is chosen that has its own device or entity in Home Assistant, the code opens exactly that port; otherwise the device page. Below the choice it says where it leads. The address comes from the settings (*Address in the QR code*).
+- **Own content** – any text or web address, e.g. a patch panel.
+
+### Image and layout
+
+As for custom labels: add an image or icon and choose where image and QR code sit. The choice is shared by custom labels and cable labels. With a flag, the second end is mirrored so image and QR code sit on the outside at both ends; with wrap the image is never cut off.
+
+### Preview and print
+
+**Preview** shows the whole label at the width of the loaded tape. **Print …** opens the print dialog: “Print now” with the settings, or “All options” for printer, font, frame, cutting and margins for this print only. If the chosen printer is not reachable, it says so there.
+
+## 10. Settings
 
 All sections start folded. Open the one you need, change something and press **Save**.
 
@@ -215,7 +253,7 @@ Only P-Toucher's lists are cleaned up, never the devices in Home Assistant.
 
 At the very bottom of the settings, **Reset all settings to factory defaults** puts everything back to the out-of-the-box values – after a confirmation. Your printers and the default printer are kept, as are history and queue.
 
-## 10. Automations
+## 11. Automations
 
 P-Toucher provides four actions:
 
@@ -248,7 +286,7 @@ ptoucher/print_cable    {"text": "Patch 12", "diameter": 6, "qr": "Switch 3 port
 
 Optional: `"copies"`, `"printer"` (printer ID), `"options"` (e.g. `{"frame": "round", "font": "arimo"}`) and `"ref"`. Feedback for every job comes on `ptoucher/job` with `queued`, `printed` or `error`, plus your `ref`. The topic “ptoucher” can be changed in the settings.
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 - **“Printer not reachable”** – Is the P-Touch on? Is it plugged into a computer via USB right now? Then it is busy for Bluetooth.
 - **Browser printer doesn't respond** – Chrome or Edge only, HTTPS only, “Editor Lite” off on the printer.

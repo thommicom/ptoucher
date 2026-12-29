@@ -40,7 +40,7 @@ P-Toucher bringt eine eigene Seite in der Seitenleiste mit:
 ![Die P-Toucher-Seite](img/01_main.png)
 
 - Oben steht der Zustand jedes Druckers. **⟳ Status prüfen** prüft alle Drucker, den am Browser prüft der Browser selbst.
-- Darunter die Reiter **Neue Geräte**, **Labels**, **Geräte suchen** und **Eigenes Label**.
+- Darunter die Reiter **Neue Geräte**, **Labels**, **Geräte suchen**, **Eigenes Label** und **Kabellabel**.
 - Das **Zahnrad** oben rechts öffnet die Einstellungen.
 
 ### Neue Geräte
@@ -116,14 +116,12 @@ Die Suche startet schon beim Tippen. Mit den Haken darunter legst du fest, worin
 
 Jedes Gerät steht dort – wie in allen Listen – in einer Zeile. Unter dem Namen steht, wie viele Entitäten das Gerät hat (etwa „3 Entitäten“ für Temperatur, Luftfeuchtigkeit und Luftdruck); ein Tipp darauf klappt sie alle auf. Ein Tipp auf eine Entität öffnet sie in Home Assistant.
 
-## 8. Eigenes Label und Kabellabel
+## 8. Eigenes Label
 
 ![Eigenes Label](img/06_custom.png)
 
-- **Eigenes Label** – bis zu zwölf Zeilen freier Text (Empfehlung je Bandbreite siehe „Wie viele Zeilen passen?“), auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. **Vorschau** zeigt das Label vorher.
-- **Kabellabel** – *Fahne*: der Text steht an beiden Enden, die Mitte kommt ums Kabel und die Enden werden zusammengeklebt. *Umwickeln*: der Text wiederholt sich, das Label wird ums Kabel gewickelt. Dazu den Kabeldurchmesser eintragen. Auf Wunsch kommt neben den Text ein kleiner QR-Code, zum Beispiel mit dem Zielport.
-- **Ziel: Gerät, Port und QR-Code** – nur beim Kabellabel, optional: Gerät suchen (nach Name, Bereich oder Integration, z. B. „Fritz“ oder „UniFi“; die Treffer sind nach Integration sortiert), dann den Port wählen. Kennt Home Assistant die Ports des Geräts, gibt es eine Auswahlliste, sonst ein freies Feld. Das Ziel wird hinter den Text gesetzt, etwa „Server → Switch Flur · Port 5“. Das geht auch für Stromkabel, etwa mit einer Steckdose als Ziel. Der QR-Code kann zum Ziel in Home Assistant führen – hat der gewählte Port ein eigenes Gerät oder eine eigene Entität, direkt dorthin – oder einen eigenen Inhalt haben.
-- **Bild und Anordnung** – beim eigenen Label und beim Kabellabel direkt unter den Eingaben: Bild oder Icon und wo Bild und QR-Code sitzen (gilt für beide gemeinsam). Bei der Fahne wird das zweite Ende gespiegelt angeordnet.
+- **Zeilen** – bis zu zwölf Zeilen freier Text (Empfehlung je Bandbreite siehe „Wie viele Zeilen passen?“), auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. Zeile 1 bis 4 sind offen, Zeile 5 bis 12 stehen unter „Weitere Zeilen“. **Vorschau** zeigt das Label vorher.
+- **Bild und Anordnung** – direkt unter den Zeilen: Bild hochladen oder Icon wählen und festlegen, wo Bild und QR-Code sitzen (links, rechts, oben oder unten).
 - **Drucken …** – öffnet den Druckdialog wie bei den Geräten: „Jetzt drucken“ mit den Einstellungen, oder „Alle Optionen“ für Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien nur für diesen Druck. Die Vorschau zeigt genau das, was gedruckt wird.
 - **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder.
 
@@ -147,7 +145,47 @@ Diese Empfehlung steht auch im Info-Kreis ⓘ neben „Aufs Label“, „Standar
 
 Bei Gerätelabels sind Name, Entitäts-ID, Bereich, Integration und App vorgegeben. *Integration* ist die Integration in Home Assistant (bei Zigbee2MQTT-Geräten zum Beispiel dein MQTT-Broker), *App* die App (früher Add-on), über die das Gerät kommt – etwa Zigbee2MQTT oder Z-Wave JS UI. Lässt sich keine App erkennen, bleibt die Zeile weg; im Textfeld kannst du selbst eine eintragen. Unter „Weitere Zeilen (freier Text)“ in den Druckoptionen lassen sich bis zu acht eigene Zeilen dazunehmen (Zeile 5 bis 12): Haken setzen und Text eintragen – beim Tippen wird der Haken von selbst gesetzt. Druckst du mehrere Geräte als Streifen, kommen diese Zeilen auf jedes Label. Beim eigenen Label gibt es zwölf Zeilen. Die Vorschau zeigt das Label in der Breite des eingelegten Bands (unbekannt: 12 mm).
 
-## 9. Einstellungen
+## 9. Kabellabel
+
+Kabellabel haben einen eigenen Reiter oben auf der P-Toucher-Seite. Sie sind für alles gedacht, was an einem Kabel hängt – Netzwerkkabel, Stromkabel, Lautsprecherkabel, HDMI und so weiter.
+
+### Form: Fahne oder Umwickeln
+
+- **Fahne** – der Text steht an beiden Enden. Die Mitte kommt ums Kabel, die beiden Enden werden zusammengeklebt und stehen wie ein Fähnchen ab. Kleine Striche zeigen, wo das Kabel liegt.
+- **Umwickeln** – der Text wiederholt sich über die ganze Länge, das Label wird ums Kabel gewickelt und ist von allen Seiten lesbar.
+- **Kabeldurchmesser** – daraus rechnet P-Toucher den Umfang aus: bei der Fahne die Länge der Mitte, beim Umwickeln die Länge des ganzen Labels (Umfang plus etwas Überlappung). Lieber etwas großzügig messen.
+
+### Text
+
+Im Textfeld steht, was das Kabel ist oder woher es kommt, zum Beispiel „Server“, „TV“ oder „NAS LAN 1“.
+
+### Ziel: Gerät, Port und QR-Code
+
+Optional schreibt P-Toucher dazu, wohin das Kabel führt:
+
+1. **Gerät suchen** – nach Name, Bereich oder Integration tippen, etwa „Fritz“, „UniFi“ oder „Technik“. Geräte, bei denen der Begriff im Namen steht, und Geräte mit Ports (Switches, Router) stehen oben. Zu jedem Treffer steht die Integration, die Zahl der Ports und der Bereich dabei. Erst acht Treffer, der Rest über „weitere Treffer anzeigen“.
+2. **Gerät antippen** – es erscheint als Karte. „Anderes Gerät“ wählt neu.
+3. **Port** – kennt Home Assistant die Ports des Geräts (bei UniFi zum Beispiel jeder Port als eigenes Gerät oder als Schalter), gibt es eine Auswahlliste. Sonst – oder über „Eigene Angabe …“ – ein freies Feld, etwa „5“, „LAN 2“ oder „Steckplatz 3“.
+
+Auf dem Label steht dann der Text, ein Pfeil und das Ziel: nur der Gerätename, wenn kein Port gewählt ist, sonst Gerätename und Port – zum Beispiel „Server → USW Technik 1 · Port 5“. Es steht immer der gewählte Port auf dem Label, nie der Name einer Entität.
+
+Das geht genauso für Stromkabel: Ist die Steckdose in Home Assistant ein Gerät (etwa ein smarter Zwischenstecker), wählst du sie als Ziel.
+
+**QR-Code** – drei Möglichkeiten:
+
+- **Kein QR-Code**
+- **Link zum Ziel in Home Assistant** – wird von selbst gewählt, sobald ein Gerät gewählt ist. Ist ein Port gewählt, der in Home Assistant ein eigenes Gerät oder eine eigene Entität hat, öffnet der Code genau diesen Port; sonst die Seite des Geräts. Unter der Auswahl steht, wohin er führt. Die Adresse kommt aus den Einstellungen (*Adresse im QR-Code*).
+- **Eigener Inhalt** – beliebiger Text oder eine Webadresse, zum Beispiel ein Patchfeld.
+
+### Bild und Anordnung
+
+Wie beim eigenen Label: Bild oder Icon dazu und festlegen, wo Bild und QR-Code sitzen. Die Auswahl gilt für eigenes Label und Kabellabel gemeinsam. Bei der Fahne wird das zweite Ende gespiegelt angeordnet, damit Bild und QR-Code an beiden Enden außen sitzen; beim Umwickeln wird das Bild nie abgeschnitten.
+
+### Vorschau und Drucken
+
+**Vorschau** zeigt das ganze Label in der Breite des eingelegten Bands. **Drucken …** öffnet den Druckdialog: „Jetzt drucken“ mit den Einstellungen oder „Alle Optionen“ für Drucker, Schrift, Rahmen, Schnitt und Ränder nur für diesen Druck. Ist der gewählte Drucker nicht erreichbar, steht das dort mit Hinweis.
+
+## 10. Einstellungen
 
 Alle Bereiche sind eingeklappt. Klapp den gewünschten auf, ändere etwas und drück **Speichern**.
 
@@ -215,7 +253,7 @@ Aufgeräumt werden nur die P-Toucher-Listen, nie die Geräte in Home Assistant.
 
 Ganz unten in den Einstellungen setzt **Alle Einstellungen auf Werkszustand zurücksetzen** alles auf die Werte ab Werk zurück – nach einer Sicherheitsabfrage. Die eingerichteten Drucker und der Standarddrucker bleiben erhalten, ebenso Verlauf und Warteschlange.
 
-## 10. Automationen
+## 11. Automationen
 
 P-Toucher bringt vier Aktionen mit:
 
@@ -248,7 +286,7 @@ ptoucher/print_cable    {"text": "Patch 12", "diameter": 6, "qr": "Switch 3 Port
 
 Freiwillig dazu: `"copies"`, `"printer"` (ID des Druckers), `"options"` (zum Beispiel `{"frame": "round", "font": "arimo"}`) und `"ref"`. Die Rückmeldung zu jedem Auftrag kommt auf `ptoucher/job` mit `queued`, `printed` oder `error`, samt deinem `ref`. Das Thema „ptoucher“ lässt sich in den Einstellungen ändern.
 
-## 11. Wenn etwas nicht klappt
+## 12. Wenn etwas nicht klappt
 
 - **„Drucker nicht erreichbar“** – Ist der P-Touch an? Hängt er vielleicht gerade per USB an einem Rechner? Dann ist er für Bluetooth belegt.
 - **Drucker am Browser reagiert nicht** – nur Chrome oder Edge, nur über HTTPS, „Editor Lite“ am Drucker aus.

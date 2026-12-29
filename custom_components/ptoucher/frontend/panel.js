@@ -91,7 +91,7 @@ class PtouchLabelPanel extends HTMLElement {
       this._load();
       this._timer = setInterval(() => {
         const busy = this.shadowRoot.activeElement || this._open || this._sel.size || this._qsel.size;
-        if (this._tab === "settings" || this._tab === "custom") {
+        if (this._tab === "settings" || this._tab === "custom" || this._tab === "cable") {
           // auch hier Auftraege fuer den Drucker am Browser abholen, ohne die Seite neu zu zeichnen
           this._hass.callWS({ type: "ptoucher/data" }).then((d) => {
             // Drucker hinzugefuegt oder entfernt: Einstellungen neu laden, damit „Standarddrucker“ stimmt
@@ -1308,8 +1308,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     this._customJo();
     const hist = this._data.custom || [];
     const frameL = Object.fromEntries(FRAMES);
-    return `<div class="settings">
-      <section>
+    const customSec = `      <section>
         <h3>Eigenes Label ${this._tapeHint()}</h3>
         <div class="sub">Freier Text, wahlweise mit QR-Code (z. B. eine Webadresse oder ein WLAN-Code).</div>
         ${[1, 2, 3, 4].map((i) => `<label class="row">Zeile ${i} <input id="cl${i}" class="wide cline" value="${this._esc(c["l" + i] || "")}"/></label>`).join("")}
@@ -1328,8 +1327,8 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         ${this._cprBox("c")}
         ${this._cprev ? `<img class="preview" src="${this._cprev}" alt="Vorschau"/>` : ""}
       </section>
-      <hr class="labsep"/>
-      <section>
+`;
+    const cableSec = `      <section>
         <h3>Kabellabel</h3>
         <div class="sub">Fahne: Text an beiden Enden, die Mitte wird ums Kabel gelegt und die Enden zusammengeklebt. Umwickeln: Text wiederholt, das Label wird ums Kabel gewickelt.</div>
         <label class="row">Text <input id="ktext" class="wide" value="${this._esc(this._cable.text)}"/></label>
@@ -1349,8 +1348,8 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         ${this._cprBox("k")}
         ${this._kprev ? `<img class="preview" src="${this._kprev}" alt="Vorschau"/>` : ""}
       </section>
-      <hr class="labsep"/>
-      ${hist.length ? `<section><h3>Verlauf</h3>
+`;
+    const histSec = `      ${hist.length ? `<section><h3>Verlauf</h3>
         <div class="sub">Eigene Labels bleiben hier, bis du sie löschst.</div>
         <table><tbody>${hist.map((h) => `<tr><td>${this._esc(h.lines.join(" · "))}${h.qr ? " · QR: " + this._esc(h.qr) : ""}${
           h.opts && h.opts.frame && h.opts.frame !== "none" ? ` <span class="sub">(${this._esc(frameL[h.opts.frame] || h.opts.frame)})</span>` : ""}</td>
@@ -1358,7 +1357,9 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
             <button data-act="chuse" data-cid="${h.id}" class="flat">Übernehmen</button>
             <button data-act="chdel" data-cid="${h.id}" class="flat">Löschen</button></td></tr>`).join("")}</tbody></table>
       </section>` : ""}
-    </div>`;
+    `;
+    // Eigenes Label und Kabellabel haben je einen eigenen Reiter
+    return `<div class="settings">${this._tab === "cable" ? cableSec : customSec + histSec}</div>`;
   }
 
   _rowHtml(r) {
@@ -1514,7 +1515,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
           <label class="row">Rahmen <select class="jo" data-k="frame">${FRAMES.map(([k, l]) =>
             `<option value="${k}" ${k === (jo.frame || "none") ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         </details></section>
-        ${this._tab === "custom" ? "" : `<section class="framesec"><details class="frame" ${jo.image || (jo.qr_pos && jo.qr_pos !== "auto") || this._iconOpen === "jo" ? "open" : ""}><summary><h4>Bild und Anordnung</h4></summary>
+        ${this._tab === "custom" || this._tab === "cable" ? "" : `<section class="framesec"><details class="frame" ${jo.image || (jo.qr_pos && jo.qr_pos !== "auto") || this._iconOpen === "jo" ? "open" : ""}><summary><h4>Bild und Anordnung</h4></summary>
           ${this._imgCtrls("jo", jo)}
         </details></section>`}
         <section><h4>Schnitt</h4>
@@ -1658,6 +1659,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
       [inGroup ? this._tab : (pending ? "queue" : "printed"), `Labels (${pending} offen)`, inGroup],
       ["search", "Geräte suchen"],
       ["custom", "Eigenes Label"],
+      ["cable", "Kabellabel"],
     ];
     const subtabs = inGroup ? `<div class="tabs sub">${[
       ["queue", `Warteschlange (${pending})`],
@@ -1677,7 +1679,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     else if (this._tab === "hidden") body = this._table(d.hidden, "Keine ausgeblendeten Geräte.");
     else if (this._tab === "queue") body = this._queueHtml();
     else if (this._tab === "settings") body = this._settingsHtml();
-    else if (this._tab === "custom") body = this._customHtml();
+    else if (this._tab === "custom" || this._tab === "cable") body = this._customHtml();
     else body = `<div class="search"><input id="q" placeholder="Gerät, Entität, Bereich, Hersteller oder Modell – z. B. Küche" value="${this._esc(this._query)}"/>
         <button data-act="search" class="primary">Suchen</button></div>
         <div class="row" style="flex-wrap:wrap;gap:14px;margin:6px 0 10px">${[["device", "Gerätename"], ["entity", "Entitäten"], ["area", "Bereich"], ["maker", "Hersteller / Modell"]].map(([k, l]) =>
@@ -1850,7 +1852,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
           && !confirm(tr("Ungespeicherte Änderungen verwerfen?"))) return;
       this._draft = {};
       this._tab = b.dataset.tab; this._open = null; this._msg = ""; this._fontOpen = false;
-      if (this._tab === "settings" || (this._tab === "custom" && !this._cfg)) this._loadSettings(); else this._render();
+      if (this._tab === "settings" || ((this._tab === "custom" || this._tab === "cable") && !this._cfg)) this._loadSettings(); else this._render();
     }));
     root.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener("click", async () => {
       const id = b.dataset.id, job = Number(b.dataset.job);
@@ -1875,7 +1877,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         case "del": await this._job(job, "delete"); break;
         case "check": await this._check(); break;
         case "more": this._newLimit += 10; this._render(); break;
-        case "reprint": this._readCustom(); this._readCable(); await this._job(job, "reprint"); if (this._tab === "custom") this._msg = "Erneut in die Warteschlange gestellt."; this._render(); break;
+        case "reprint": this._readCustom(); this._readCable(); await this._job(job, "reprint"); if (this._tab === "custom" || this._tab === "cable") this._msg = "Erneut in die Warteschlange gestellt."; this._render(); break;
         case "clear":
           if (confirm(tr("Alle offenen Aufträge aus der Warteschlange löschen?"))) {
             await this._hass.callWS({ type: "ptoucher/job", action: "clear" });
