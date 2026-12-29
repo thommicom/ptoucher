@@ -773,7 +773,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_device   {"entity_id": "light.ku
 ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "diameter": 6, "qr": "Switch 3"}</pre>
         <div class="sub">Rückmeldung zu jedem Auftrag kommt auf <b>${this._esc(st.mqtt_topic || "ptoucher")}/job</b> (queued, printed, error). Mit "ref" im Auftrag lässt sich die Rückmeldung zuordnen, mit "options" lassen sich Druckoptionen setzen (z. B. {"frame": "round"}).</div>
       </details>
-      <div class="resetbox"><button data-act="settingsreset" class="flat">Alle Einstellungen auf Werkszustand zurücksetzen</button>
+      <div class="resetbox"><button data-act="settingsreset" class="resetbtn">Alle Einstellungen auf Werkszustand zurücksetzen</button>
         <div class="sub">Drucker und Standarddrucker bleiben erhalten, ebenso Verlauf und Warteschlange.</div></div>
     </div>${saveBar}`;
   }
@@ -1354,6 +1354,8 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         details.ents .more { opacity:.7; white-space:nowrap; }
         details.ents > div { margin-top:2px; }
         .resetbox { margin-top:18px; padding-top:10px; border-top:1px solid var(--divider-color); }
+        button.resetbtn { border:1px solid var(--error-color, #db4437); color: var(--error-color, #db4437); background: transparent; border-radius:6px; padding:6px 12px; cursor:pointer; }
+        button.resetbtn:hover { background: rgba(219,68,55,.1); }
         .info { display:inline-block; margin-left:4px; color: var(--secondary-text-color); cursor: help; font-size: 0.95em; }
         .info:hover { color: var(--primary-color); }
         .settings h4 { margin: 14px 0 6px; font-size: 0.95em; color: var(--secondary-text-color); font-weight: 600; }
