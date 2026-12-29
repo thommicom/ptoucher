@@ -2162,7 +2162,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         .unsaved { color: var(--warning-color, #db8b00); font-weight: 500; }
         .jostd { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
         .jomore { display:flex; flex-wrap:wrap; gap:16px; margin-top:10px; align-items:flex-start; }
-        .jomore section { flex:1; min-width:260px; }
+        .jomore section { flex:1; min-width:min(300px, 100%); }
         .jomore h4 { margin:4px 0 6px; }
         pre.mq { background: var(--secondary-background-color); padding:8px 10px; border-radius:6px; overflow-x:auto; font-size:12px; margin:6px 0; }
         label.off { opacity:.45; cursor:not-allowed; }
@@ -2291,6 +2291,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         .note { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--primary-color); background: var(--secondary-background-color); font-size: 0.9em; }
         .jomore section { container-type: inline-size; }
         @container (max-width: 440px) {
+          select { font-size: 14px; }
           label.row:has(> select) { flex-wrap: wrap; }
           label.row > select, tr.opts .jomore label.row > select { flex: 1 1 100%; min-width: 0; max-width: 100%; }
           .jfrow { flex-wrap: wrap; gap: 4px 10px; }
