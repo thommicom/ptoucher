@@ -279,9 +279,36 @@ def max_content_dots(settings: dict | None) -> int:
 FRAME_PAD = {"thin": 6, "thick": 8, "double": 9, "round": 8, "dashed": 7, "dotted": 7, "corners": 7}
 
 
+def _qr_block(url, height):
+    """QR-Code ueber die volle Bandhoehe in ganzen Druckpunkten (wie beim Label ohne Rahmen)."""
+    qr = segno.make(url, error="l", micro=False)
+    n = qr.symbol_size(scale=1, border=0)[0]
+    sc = max(1, height // n)
+    img = Image.new("L", (height if n * sc <= height else n * sc, height), 255)
+    off = (height - n * sc) // 2
+    d = ImageDraw.Draw(img)
+    for r, row in enumerate(qr.matrix):
+        for c, dark in enumerate(row):
+            if dark:
+                d.rectangle((off + c * sc, off + r * sc, off + c * sc + sc - 1, off + r * sc + sc - 1), fill=0)
+    return img.crop((off, 0, off + n * sc, height))
+
+
 def add_frame(lines, url, height, font, orientation, frame):
-    """Label mit Rahmen: Inhalt etwas kleiner, Rahmen ueber die volle Bandhoehe."""
+    """Label mit Rahmen. Horizontal mit QR-Code: der Rahmen geht nur um den Text,
+    der QR-Code steht daneben in voller Hoehe – so gross wie ohne Rahmen."""
     k = height / 70
+    texts = [l for l in (lines or []) if l and l.strip()]
+    if url and orientation not in ("vertical", "stacked"):
+        if not texts:
+            return render_any(lines, url, height, font, orientation)
+        boxed = add_frame(texts, None, height, font, orientation, frame).convert("L")
+        qr = _qr_block(url, height)
+        gap = max(6, round(8 * k))
+        img = Image.new("L", (boxed.width + gap + qr.width, height), 255)
+        img.paste(boxed, (0, 0))
+        img.paste(qr, (boxed.width + gap, 0))
+        return img
     pad = max(3, round(FRAME_PAD[frame] * k))
     inner = render_any(lines, url, height - 2 * pad, font, orientation).convert("L")
     w = inner.width + 2 * pad + max(2, round(4 * k))
