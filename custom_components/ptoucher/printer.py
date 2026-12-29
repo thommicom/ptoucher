@@ -247,6 +247,15 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
     import math
 
     # Mehrere Zeilen (z. B. Geraet oben, Port darunter): wie beim eigenen Label setzen
+    # Werte absichern (die Vorschau bekommt sie ungeprueft): Durchmesser 1–60 mm wie beim Drucken
+    try:
+        diameter_mm = max(1.0, min(60.0, float(diameter_mm or 6)))
+    except (TypeError, ValueError):
+        diameter_mm = 6.0
+    if diameter_mm != diameter_mm:  # NaN
+        diameter_mm = 6.0
+    kind = kind if kind in ("flag", "wrap") else "flag"
+    qr = qr if isinstance(qr, str) and qr.strip() else None
     rows = [r.strip() for r in str(text or "").replace("\r", "").split("\n") if r.strip()]
     multi = len(rows) > 1
     blank = not rows
