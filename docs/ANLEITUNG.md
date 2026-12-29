@@ -189,6 +189,8 @@ Kabellabel haben einen eigenen Reiter oben auf der P-Toucher-Seite. Sie sind fü
 
 Die Reihenfolge auf der Seite: erst das Ziel, dann der Text, dann Form und Durchmesser, dann Bild, Vorschau und Drucken.
 
+![Kabellabel](img/12_cable.png)
+
 ### Ziel: Gerät, Port und QR-Code
 
 Hier legst du fest, wohin das Kabel führt (optional):

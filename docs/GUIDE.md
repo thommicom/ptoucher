@@ -189,6 +189,8 @@ Cable labels have their own tab at the top of the P-Toucher page. They are meant
 
 The order on the page: destination first, then the text, then shape and diameter, then image, preview and print.
 
+![Cable label](img/en/12_cable.png)
+
 ### Destination: device, port and QR code
 
 Here you set where the cable goes (optional):
