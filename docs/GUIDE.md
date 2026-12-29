@@ -92,7 +92,7 @@ Once the label is printed, the message disappears from the phone and from Home A
 
 ## 6. Labels: queue, printed, hidden
 
-The **Labels** tab has three lists.
+The **Labels** tab has three lists. In all of them P-Toucher shows a small preview of each label. The **Load previews** checkbox turns that off, e.g. when Home Assistant runs on weak hardware – each image is rendered there once. The choice applies to all three lists and the custom label history.
 
 **✂ Feed and cut** sits above all three lists. It feeds the tape a little and cuts it – handy after chain printing or half cut, when the last label is still in the printer. It prints an empty label with a cut at the end, so a piece of blank tape is used up. The job goes through the queue and the default printer like any other.
 
