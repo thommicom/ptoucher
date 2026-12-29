@@ -94,6 +94,8 @@ Ist das Label gedruckt, verschwindet die Nachricht vom Handy und aus Home Assist
 
 Der Reiter **Labels** hat drei Listen.
 
+**✂ Vorschub und Schnitt** steht über allen drei Listen. Der Knopf schiebt das Band etwas vor und schneidet es ab – praktisch nach Kettendruck oder Halbschnitt, wenn das letzte Label noch im Drucker hängt. Er druckt dazu ein leeres Label mit Abschneiden am Ende; ein Stück leeres Band geht dabei verloren. Der Auftrag läuft wie jeder andere über die Warteschlange und den Standarddrucker.
+
 **Warteschlange** – alles, was noch gedruckt werden soll oder einen Fehler hatte:
 
 ![Warteschlange](img/07_queue.png)

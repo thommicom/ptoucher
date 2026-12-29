@@ -94,6 +94,8 @@ Once the label is printed, the message disappears from the phone and from Home A
 
 The **Labels** tab has three lists.
 
+**✂ Feed and cut** sits above all three lists. It feeds the tape a little and cuts it – handy after chain printing or half cut, when the last label is still in the printer. It prints an empty label with a cut at the end, so a piece of blank tape is used up. The job goes through the queue and the default printer like any other.
+
 **Queue** – everything still to be printed or that failed:
 
 ![Queue](img/en/07_queue.png)

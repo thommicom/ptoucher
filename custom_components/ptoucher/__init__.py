@@ -699,6 +699,14 @@ class LabelManager:
         self.hass.async_create_task(self._save())
         return job
 
+    def enqueue_feed(self, printer: str | None = None, via: str = "") -> dict:
+        """Nur Vorschub und Schnitt: leeres Label mit Abschneiden am Ende, z. B. nach Kettendruck."""
+        lg = msgs.lang_of(self.hass, self.setting("language"))
+        return self._push({"name": msgs.t(lg, "feed_cut"), "lines": [], "url": None, "feed": True,
+                           "opts": {"auto_cut": True, "half_cut": False, "chain": False, "invert": False,
+                                    "high_res": False, "mirror": False, "image": "", "frame": "none",
+                                    "margin_mm": 1.0, "trail_mm": 0.0, "max_len_mm": 0.0}}, printer, via)
+
     def enqueue(self, device_id: str, fields: list[str] | None = None,
                 texts: dict | None = None, opts: dict | None = None,
                 copies: int | None = None, via: str = "", printer: str | None = None) -> dict | None:
@@ -1531,6 +1539,18 @@ def ws_print_custom(hass, connection, msg):
 
 
 @websocket_api.websocket_command({
+    vol.Required("type"): "ptoucher/feed_cut",
+    vol.Optional("via", default=""): vol.In(["", "browser"]),
+    vol.Optional("printer", default=""): str,
+})
+@callback
+def ws_feed_cut(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        job = mgr.enqueue_feed(msg["printer"] or None, msg["via"])
+        connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
+
+
+@websocket_api.websocket_command({
     vol.Required("type"): "ptoucher/custom",
     vol.Required("action"): vol.In(["print", "delete"]),
     vol.Required("custom_id"): int,
@@ -1945,7 +1965,7 @@ async def ws_preview(hass, connection, msg):
         connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
 
 
-WS_COMMANDS = [ws_power, ws_font_add, ws_font_remove, ws_font_restore, ws_settings_reset, ws_images, ws_image_add, ws_image_delete, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
+WS_COMMANDS = [ws_feed_cut, ws_power, ws_font_add, ws_font_remove, ws_font_restore, ws_settings_reset, ws_images, ws_image_add, ws_image_delete, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
                ws_settings, ws_set, ws_preview, ws_browser_status, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 
