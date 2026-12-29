@@ -2290,7 +2290,11 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         .gear:hover, .gear.on { color: var(--primary-color); background: var(--secondary-background-color); }
         .note { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--primary-color); background: var(--secondary-background-color); font-size: 0.9em; }
         @media (max-width: 600px) {
-          label.row:has(> select) { flex-wrap: wrap; }
+          label.row:has(> select), label.row:has(> textarea), label.row:has(> input:not([type])), label.row:has(> input[type=text]),
+          label.row:has(> input[type=number][placeholder]:not([placeholder=""])) { flex-wrap: wrap; }
+          label.row > textarea, label.row > input:not([type]), label.row > input[type=text],
+          label.row > input[type=number][placeholder]:not([placeholder=""]) { flex: 1 1 100%; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+          .jomore { gap: 6px 16px; }
           label.row > select, tr.opts .jomore label.row > select { flex: 1 1 100%; min-width: 0; max-width: 100%; }
           .fontsel { min-width: 0; width: 100%; }
           select { font-size: 14px; }
