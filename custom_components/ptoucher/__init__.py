@@ -700,10 +700,11 @@ class LabelManager:
         return job
 
     def enqueue_feed(self, printer: str | None = None, via: str = "") -> dict:
-        """Nur Vorschub und Schnitt: leeres Label mit Abschneiden am Ende, z. B. nach Kettendruck."""
+        """Nur Vorschub und Schnitt: kurzes leeres Label nach Kettendruck. Der Drucker schneidet dabei das haengende
+        Label ab; das leere Stueck selbst wird nicht abgeschnitten (Kettendruck), es bleibt als Vorlauf fuers naechste Label."""
         lg = msgs.lang_of(self.hass, self.setting("language"))
         return self._push({"name": msgs.t(lg, "feed_cut"), "lines": [], "url": None, "feed": True,
-                           "opts": {"auto_cut": True, "half_cut": False, "chain": False, "invert": False,
+                           "opts": {"auto_cut": True, "half_cut": False, "chain": True, "invert": False,
                                     "high_res": False, "mirror": False, "image": "", "frame": "none",
                                     "margin_mm": 1.0, "trail_mm": 0.0, "max_len_mm": 0.0}}, printer, via)
 
