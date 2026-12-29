@@ -181,7 +181,7 @@ class PtouchLabelPanel extends HTMLElement {
       }
       i.dataset.phFull = full;
       if (t !== i.placeholder) i.placeholder = t;
-      if (t !== full) i.title = full; else if (i.title === full) i.removeAttribute("title");
+      if (t !== full || !fits(t)) i.title = full; else if (i.title === full) i.removeAttribute("title");
     });
     if (!this._fitBound) { this._fitBound = () => this._fitOpts(); window.addEventListener("resize", this._fitBound); }
   }
@@ -2292,6 +2292,10 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
           label.row { flex-wrap: wrap; }
           label.row > select, tr.opts .jomore label.row > select { flex: 1 1 100%; min-width: 0; max-width: 100%; }
           .fontsel { min-width: 0; width: 100%; }
+          select { font-size: 14px; }
+          .jfrow { flex-wrap: wrap; gap: 4px 10px; }
+          .jfrow label { flex: 1 1 100%; }
+          .jfrow input.jo, .jfrow select.joent { flex: 1 1 100%; }
         }
 </style>
       <div class="head"><h1><img class="logo" src="${LOGO}" alt=""/>P-Toucher</h1>
