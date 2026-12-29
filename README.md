@@ -106,7 +106,7 @@ Then: Settings → Devices & services → Add integration → "P-Toucher".
 
 ## Printing from automations and scripts
 
-- `ptoucher.print_text` – up to nine lines (`line1`–`line9`; how many fit depends on the tape: 12 mm 5, 18 mm 8, 24 mm 9), optional `qr` and `copies`.
+- `ptoucher.print_text` – up to twelve lines (`line1`–`line12`; recommended: 12 mm 4, 18 mm 6, 24 mm 8), optional `qr` and `copies`.
 - `ptoucher.print_cable` – cable label: `text`, `diameter` (mm), `type` (`flag` or `wrap`).
 - `ptoucher.print_device` / `print_last` – label for a device or for the most recently detected one.
 - `print_text`, `print_cable` and `print_device` take an optional `printer` (the printer's name); empty means the default printer.

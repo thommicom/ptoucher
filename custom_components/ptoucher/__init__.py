@@ -42,8 +42,7 @@ from .const import (
     FIELD_AREA,
     FIELD_ENTITY,
     FIELD_INTEGRATION,
-    TAPE_WIDTHS,
-    widths_for,
+    EXTRA_FIELDS,
     FIELD_NAME,
     FIELD_QR,
     NEW_DEVICE_DELAY,
@@ -563,12 +562,9 @@ class LabelManager:
         return mm if mm in printer.TAB else None
 
     def tape_info(self, pid: str | None) -> dict:
-        """Eingelegtes Band, wie viele Textzeilen darauf passen und welche Bandbreiten der Drucker kann."""
+        """Eingelegtes Band und die dafuer empfohlene Zeilenzahl."""
         mm = self.tape_mm(pid)
-        name = next((p["name"] for p in self.printers() if p["id"] == pid), "") if pid else (self.printer() or {}).get("name", "")
-        return {"tape_mm": mm, "max_lines": printer.max_lines_mm(mm),
-                "tapes": [{"mm": w, "lines": printer.max_lines_mm(w)} for w in TAPE_WIDTHS],
-                "widths": widths_for(name)}
+        return {"tape_mm": mm, "max_lines": printer.max_lines_mm(mm)}
 
     def state(self, pid: str | None) -> dict:
         return self.states.get(pid or "", {"ok": None, "text": "noch nicht geprueft", "at": 0})
@@ -623,6 +619,10 @@ class LabelManager:
                 lines.append(area)
             elif f == FIELD_INTEGRATION:
                 lines.append((texts.get("integration") or "").strip() or self._integration(dev))
+        # Freie Zusatzzeilen (angehakt und mit Text)
+        for f in EXTRA_FIELDS:
+            if f in fields and (texts.get(f) or "").strip():
+                lines.append(texts[f].strip())
         return name, lines, (url if FIELD_QR in fields else None)
 
     def _copies(self, copies) -> int:
@@ -702,12 +702,14 @@ class LabelManager:
                            "opts": clean_job_opts(opts)}, printer, via)
 
     def enqueue_strip(self, device_ids: list[str], fields: list[str] | None = None, opts: dict | None = None,
-                      copies: int | None = None, via: str = "", printer: str | None = None) -> dict | None:
+                      copies: int | None = None, via: str = "", printer: str | None = None,
+                      texts: dict | None = None) -> dict | None:
         """Mehrere Geraete als ein Streifen in einem Druckdurchgang (spart den Vorlauf je Label)."""
         fields = fields or self.opts.get(CONF_FIELDS) or DEFAULTS[CONF_FIELDS]
         items = []
         for did in dict.fromkeys(device_ids):
-            res = self.lines_for(did, fields, None)
+            # Bei mehreren Geraeten gelten nur die freien Zusatzzeilen fuer alle
+            res = self.lines_for(did, fields, {k: v for k, v in (texts or {}).items() if k in EXTRA_FIELDS})
             if res is None:
                 continue
             name, lines, url = res
@@ -1214,6 +1216,7 @@ def ws_print(hass, connection, msg):
     vol.Optional("device_ids", default=[]): [str],
     vol.Optional("labels"): [dict],
     vol.Optional("fields"): [str],
+    vol.Optional("texts"): {str: str},
     vol.Optional("opts"): dict,
     vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=10)),
     vol.Optional("via", default=""): vol.In(["", "browser"]),
@@ -1227,7 +1230,7 @@ def ws_print_strip(hass, connection, msg):
                                            msg["via"], msg["printer"] or None)
         else:
             job = mgr.enqueue_strip(msg["device_ids"], msg.get("fields"), msg.get("opts"),
-                                    msg.get("copies"), msg["via"], msg["printer"] or None)
+                                    msg.get("copies"), msg["via"], msg["printer"] or None, msg.get("texts"))
         if job:
             connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
         else:
@@ -1831,7 +1834,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         schema=vol.Schema({
             vol.Optional("line1", default=""): cv.string, vol.Optional("line2", default=""): cv.string,
             vol.Optional("line3", default=""): cv.string, vol.Optional("qr", default=""): cv.string,
-            **{vol.Optional(f"line{i}", default=""): cv.string for i in range(4, 10)},
+            **{vol.Optional(f"line{i}", default=""): cv.string for i in range(4, 13)},
             vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
             vol.Optional("printer"): cv.string,
         }),

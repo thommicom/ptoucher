@@ -163,7 +163,7 @@
     },
     "print_text": {
       "name": "Print custom text",
-      "description": "Prints up to nine lines, optionally with a QR code – e.g. from automations or scripts. How many lines fit depends on the loaded tape (12 mm: 5, 18 mm: 8, 24 mm: 9); lines that don't fit are left out.",
+      "description": "Prints up to twelve lines, optionally with a QR code – e.g. from automations or scripts. Recommended per tape width: 12 mm 4 lines, 18 mm 6, 24 mm 8; more work too but get very small.",
       "fields": {
         "line1": {
           "name": "Line 1",
@@ -199,6 +199,18 @@
         },
         "line9": {
           "name": "Line 9",
+          "description": ""
+        },
+        "line10": {
+          "name": "Line 10",
+          "description": ""
+        },
+        "line11": {
+          "name": "Line 11",
+          "description": ""
+        },
+        "line12": {
+          "name": "Line 12",
           "description": ""
         },
         "qr": {

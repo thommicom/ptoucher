@@ -47,6 +47,8 @@ FIELD_AREA = "area"
 FIELD_QR = "qr"
 FIELD_INTEGRATION = "integration"
 ALL_FIELDS = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_INTEGRATION, FIELD_QR]
+# Freie Zusatzzeilen fuer Geraetelabels (Zeile 5 bis 12), Text kommt beim Druck mit
+EXTRA_FIELDS = [f"x{i}" for i in range(5, 13)]
 DEFAULT_FIELDS = [FIELD_NAME, FIELD_AREA, FIELD_QR]
 
 DEFAULTS = {
@@ -102,19 +104,6 @@ MODEL_CAPS = {
     "PT-D610BT": {"half_cut": False, "high_res": False},
     "PT-D460BT": {"half_cut": False, "high_res": False},
 }
-
-
-# Breitestes Band, das ein Modell nimmt (TZe-Bänder: 3,5 / 6 / 9 / 12 / 18 / 24 mm; 3,5 mm meldet der Drucker als 4).
-# Nicht aufgeführte Modelle: bis 24 mm.
-TAPE_WIDTHS = [4, 6, 9, 12, 18, 24]
-MODEL_MAX_MM = {"PT-P300BT": 12, "PT-E310BT": 18, "PT-D460BT": 18}
-
-
-def widths_for(name: str) -> list[int]:
-    """Bandbreiten in mm, die ein Drucker nach seinem Namen kann."""
-    n = (name or "").upper().replace(" ", "")
-    top = next((mm for model, mm in MODEL_MAX_MM.items() if model in n), 24)
-    return [w for w in TAPE_WIDTHS if w <= top]
 
 
 def caps_for(name: str) -> dict:

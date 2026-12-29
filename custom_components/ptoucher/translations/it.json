@@ -163,7 +163,7 @@
     },
     "print_text": {
       "name": "Stampa testo libero",
-      "description": "Stampa fino a nove righe, con codice QR opzionale – ad es. da automazioni o script. Quante righe entrano dipende dal nastro (12 mm: 5, 18 mm: 8, 24 mm: 9); quelle in più vengono omesse.",
+      "description": "Stampa fino a dodici righe, con codice QR opzionale – ad es. da automazioni o script. Consigliato per larghezza: 12 mm 4 righe, 18 mm 6, 24 mm 8; se ne possono usare di più, ma molto piccole.",
       "fields": {
         "line1": {
           "name": "Riga 1",
@@ -199,6 +199,18 @@
         },
         "line9": {
           "name": "Riga 9",
+          "description": ""
+        },
+        "line10": {
+          "name": "Riga 10",
+          "description": ""
+        },
+        "line11": {
+          "name": "Riga 11",
+          "description": ""
+        },
+        "line12": {
+          "name": "Riga 12",
           "description": ""
         },
         "qr": {

@@ -370,21 +370,15 @@ def render_any(lines, url, height=70, font=None, orientation="horizontal"):
     return render_label(lines, url, height, font)
 
 
-# Wie viele Textzeilen aufs Band passen, haengt von der Bandbreite ab: jede Zeile braucht
-# mindestens MIN_LINE_DOTS Punkte Hoehe (bei 180 dpi etwa 2 mm).
-# 3,5 mm: 1, 6 mm: 2, 9 mm: 3, 12 mm: 5, 18 mm: 8, 24 mm: 9 Zeilen.
-MIN_LINE_DOTS = 14
-MAX_LINES = 9
-
-
-def max_lines(pins: int) -> int:
-    """Hoechstzahl der Textzeilen fuer eine Bandhoehe in Punkten."""
-    return max(1, min(MAX_LINES, int(pins) // MIN_LINE_DOTS))
+# Empfohlene Textzeilen je Bandbreite (etwa 3 mm Band je Zeile). Keine Grenze: mehr Zeilen werden
+# trotzdem gedruckt, nur kleiner. MAX_LINES ist die Hoechstzahl der Zeilenfelder.
+RECOMMENDED_LINES = {4: 1, 6: 2, 9: 3, 12: 4, 18: 6, 24: 8}
+MAX_LINES = 12
 
 
 def max_lines_mm(width_mm: int | None) -> int:
-    """Hoechstzahl der Textzeilen fuer eine Bandbreite in mm (unbekannt = 12 mm)."""
-    return max_lines(TAB.get(width_mm or 12, TAB[12])[1])
+    """Empfohlene Zeilenzahl fuer eine Bandbreite in mm (unbekannt = 12 mm)."""
+    return RECOMMENDED_LINES.get(width_mm or 12, RECOMMENDED_LINES[12])
 
 
 def line_sizes(n: int) -> list[float]:
@@ -510,8 +504,7 @@ def build_job(width_mm: int, lines: list[str], url: str | None,
     offset, pins = TAB[width_mm]
     s = settings or {}
     hi = bool(s.get("high_res"))
-    # Nur so viele Zeilen, wie aufs eingelegte Band passen
-    lines = [l for l in (lines or []) if l and l.strip()][:max_lines(pins)]
+    lines = [l for l in (lines or []) if l and l.strip()][:MAX_LINES]
     img = render_job(lines, url, pins, s.get("font"), s.get("orientation") or "horizontal", cable, s.get("frame"))
     if not cable:
         img = fit_length(img, max_content_dots(settings), pins)
@@ -638,7 +631,7 @@ def render_preview(lines: list[str], url: str | None, font: str | None,
     """PNG-Vorschau eines Labels (fuer die Einstellungsseite)."""
     import io
 
-    lines = [l for l in (lines or []) if l and l.strip()][:max_lines(height)] or ([" "] if not url and not cable else [])
+    lines = [l for l in (lines or []) if l and l.strip()][:MAX_LINES] or ([" "] if not url and not cable else [])
     img = render_job(lines, url, height, font, orientation, cable, (settings or {}).get("frame"))
     if not cable:
         img = fit_length(img, max_content_dots(settings), height)

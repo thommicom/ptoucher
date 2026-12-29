@@ -163,7 +163,7 @@
     },
     "print_text": {
       "name": "Imprimer un texte libre",
-      "description": "Imprime jusqu'à neuf lignes, avec code QR en option – p. ex. depuis des automatisations ou des scripts. Le nombre de lignes dépend du ruban (12 mm : 5, 18 mm : 8, 24 mm : 9) ; les lignes en trop sont omises.",
+      "description": "Imprime jusqu'à neuf lignes, avec code QR en option – p. ex. depuis des automatisations ou des scripts. Recommandé par largeur : 12 mm 4 lignes, 18 mm 6, 24 mm 8 ; plus est possible, mais très petit.",
       "fields": {
         "line1": {
           "name": "Ligne 1",
@@ -199,6 +199,18 @@
         },
         "line9": {
           "name": "Ligne 9",
+          "description": ""
+        },
+        "line10": {
+          "name": "Ligne 10",
+          "description": ""
+        },
+        "line11": {
+          "name": "Ligne 11",
+          "description": ""
+        },
+        "line12": {
+          "name": "Ligne 12",
           "description": ""
         },
         "qr": {

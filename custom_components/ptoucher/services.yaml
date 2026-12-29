@@ -58,6 +58,18 @@ print_text:
       required: false
       selector:
         text:
+    line10:
+      required: false
+      selector:
+        text:
+    line11:
+      required: false
+      selector:
+        text:
+    line12:
+      required: false
+      selector:
+        text:
     qr:
       required: false
       selector:

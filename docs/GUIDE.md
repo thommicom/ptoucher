@@ -62,7 +62,7 @@ Under **All options** you can change everything for this one print:
 ![All options](img/en/03_options.png)
 
 - **Printer** – choose a printer other than the default.
-- **On the label** – turn name, entity ID, area, integration and QR code on or off (up to four text lines; name, area and QR code are on by default). The text fields take a different text for the label only; empty means as shown in grey.
+- **On the label** – turn name, entity ID, area, integration and QR code on or off (name, area and QR code are on by default), plus up to eight free lines. The text fields take a different text for the label only; empty means as shown in grey.
 - **Font and orientation** – the font, and whether the text runs along the tape, across it, or letter by letter stacked.
 - **Cutting and tape** – cut, margins, maximum length, copies.
 - **Preview** – shows the label with exactly these settings before you print.
@@ -108,7 +108,7 @@ The search starts while you type. The tick boxes below choose where to look: dev
 
 ![Custom label](img/en/06_custom.png)
 
-- **Custom label** – free text with as many lines as fit on the loaded tape (see “How many lines fit?”), optionally with a QR code, e.g. a web address or your Wi-Fi details. **Preview** shows the label first.
+- **Custom label** – up to twelve lines of free text (recommendation per tape width see “How many lines fit?”), optionally with a QR code, e.g. a web address or your Wi-Fi details. **Preview** shows the label first.
 - **Cable label** – *Flag*: the text sits at both ends, the middle goes around the cable and the ends are stuck together. *Wrap*: the text repeats and the label is wrapped around the cable. Enter the cable diameter. Optionally a small QR code goes next to the text, e.g. with the target port.
 - **Print options** – collapsed below: printer, font, orientation, **frame**, cutting, margins and copies for this print. Prefilled from the settings. The preview shows exactly what will be printed.
 - **History** – every custom label you print stays here until you delete it. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing.
@@ -117,18 +117,21 @@ The search starts while you type. The tick boxes below choose where to look: dev
 
 ### How many lines fit?
 
-How many text lines fit on a label depends on the width of the loaded tape. Each line needs about 2 mm of height:
+A label can have up to 12 text lines, on any tape. The narrower the tape, the smaller the text. Recommended:
 
-| Tape width | Lines at most |
+| Tape width | Recommended lines |
 |---|---|
 | 3.5 mm | 1 |
 | 6 mm | 2 |
 | 9 mm | 3 |
-| 12 mm | 5 |
-| 18 mm | 8 |
-| 24 mm | 9 |
+| 12 mm | 4 |
+| 18 mm | 6 |
+| 24 mm | 8 |
+| 36 mm (larger devices only, not supported by P-Toucher) | 12 |
 
-P-Toucher reads the tape width from the printer during the status check. Lines that no longer fit on the loaded tape are greyed out under “Custom label”. For device labels you can only tick as many text fields (name, entity ID, area, integration) as fit on the tape – the rest turn grey. The preview shows the label at the width of the loaded tape. As long as the tape width isn't known yet, P-Toucher assumes 12 mm. If a job arrives with more lines (e.g. from an automation or via MQTT), the extra lines are left out. From four lines on, the text gets very small on 12 mm tape; on 18 or 24 mm it stays easy to read. The page also shows which tape widths a printer supports: above the hint, all tape widths are listed with their line count, the loaded tape is highlighted, and widths the selected printer can't take are crossed out and grey. The PT-P300BT takes tape up to 12 mm, the PT-E310BT and PT-D460BT up to 18 mm, the PT-P710BT, PT-E560BT and PT-D610BT up to 24 mm. 36 mm tape only exists for larger devices that P-Toucher doesn't support. Other widths (such as 8 or 16 mm) don't exist for TZe tape.
+This recommendation is also in the info circle ⓘ next to “On the label”, “On the label by default” and “Custom label” – just hover over it. Nothing is locked: if you want more lines, you get them, just smaller.
+
+For device labels, name, entity ID, area and integration are predefined. Under “More lines (free text)” in the print options you can add up to eight lines of your own (line 5 to 12): tick the box and enter the text – typing ticks the box automatically. When you print several devices as a strip, these lines go on every label. The custom label has twelve lines. The preview shows the label at the width of the loaded tape (unknown: 12 mm).
 
 ## 9. Settings
 
@@ -182,7 +185,7 @@ P-Toucher provides four actions:
 | Action | Does |
 |---|---|
 | `ptoucher.print_device` | print a label for a device (`device_id`, optional `fields`) |
-| `ptoucher.print_text` | custom label with up to nine lines (`line1`–`line9`, as many as fit on the tape) and a QR code |
+| `ptoucher.print_text` | custom label with up to twelve lines (`line1`–`line12`) and a QR code |
 | `ptoucher.print_cable` | cable label (`text`, `diameter`, `type`: `flag` or `wrap`) |
 | `ptoucher.print_last` | label for the most recently detected device |
 

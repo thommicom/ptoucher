@@ -106,7 +106,7 @@ Danach: Einstellungen → Geräte & Dienste → Integration hinzufügen → „P
 
 ## Drucken aus Automationen und Skripten
 
-- `ptoucher.print_text` – bis zu neun Zeilen (`line1`–`line9`; wie viele passen, hängt vom Band ab: 12 mm 5, 18 mm 8, 24 mm 9), optional `qr` und `copies`.
+- `ptoucher.print_text` – bis zu zwölf Zeilen (`line1`–`line12`; empfohlen: 12 mm 4, 18 mm 6, 24 mm 8), optional `qr` und `copies`.
 - `ptoucher.print_cable` – Kabellabel: `text`, `diameter` (mm), `type` (`flag` = Fahne, `wrap` = Umwickeln).
 - `ptoucher.print_device` / `print_last` – Label für ein Gerät bzw. das zuletzt erkannte.
 - `print_text`, `print_cable` und `print_device` nehmen optional `printer` (Name des Druckers); leer = Standarddrucker.
