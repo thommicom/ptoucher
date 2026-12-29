@@ -246,8 +246,11 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
     qr: optional kleiner QR-Code neben jedem Text (passend zur Bandbreite)."""
     import math
 
-    blank = not (text or "").strip()
-    text = (text or "").strip() or " "
+    # Mehrere Zeilen (z. B. Geraet oben, Port darunter): wie beim eigenen Label setzen
+    rows = [r.strip() for r in str(text or "").replace("\r", "").split("\n") if r.strip()]
+    multi = len(rows) > 1
+    blank = not rows
+    text = " ".join(rows) if rows else " "
     tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
     t, f = _fit(tmp, text, int(height * 0.62), 1500, font)
     box = tmp.textbbox((0, 0), t, font=f)
@@ -273,13 +276,14 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
             if qimg:
                 img.paste(qimg, (x + tw + gap, (height - qs) // 2))
 
-    if pic is not None:
-        # Mit Bild: Text, QR-Code und Bild als ein Block (wie beim eigenen Label); am zweiten Fahnenende gespiegelt angeordnet
+    if pic is not None or multi:
+        # Mit Bild oder mehreren Zeilen: Text, QR-Code und Bild als ein Block (wie beim eigenen Label); am zweiten Fahnenende gespiegelt angeordnet
         ip = image_pos if image_pos in POSITIONS else "left"
         qp = qr_pos if qr_pos in POSITIONS else "left"
         flip = {"left": "right", "right": "left"}
-        b1 = _compose([] if blank else [text], qr, height, font, "horizontal", None, invert, pic, ip, qp).convert("L")
-        b2 = _compose([] if blank else [text], qr, height, font, "horizontal", None, invert, pic, flip.get(ip, ip), flip.get(qp, qp)).convert("L")
+        txt = [] if blank else (rows if multi else [text])
+        b1 = _compose(txt, qr, height, font, "horizontal", None, invert, pic, ip, qp).convert("L")
+        b2 = _compose(txt, qr, height, font, "horizontal", None, invert, pic, flip.get(ip, ip), flip.get(qp, qp)).convert("L")
         unit = max(b1.width, b2.width)
 
         def block(img, x, qr_first=True):  # noqa: F811
@@ -290,7 +294,7 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
         img = Image.new("L", (width, height), 255)
         x = m
         while x < width:
-            if pic is not None and x > m and x + unit > width:
+            if (pic is not None or multi) and x > m and x + unit > width:
                 break  # mit Bild nur ganze Bloecke, kein abgeschnittenes Bild am Ende
             block(img, x)
             x += unit + round(4 * DOTS_MM)

@@ -734,7 +734,7 @@ class LabelManager:
                      "diameter": max(1.0, min(60.0, float(cable.get("diameter") or 6))),
                      "kind": "wrap" if cable.get("kind") == "wrap" else "flag",
                      "qr": str(cable.get("qr") or "").strip()[:500] or None}
-            lines, qr, name = [text], None, msgs.t(lg, "cable")
+            lines, qr, name = [r.strip() for r in text.split("\n") if r.strip()] or [text], None, msgs.t(lg, "cable")
         else:
             lines = [l.strip() for l in (lines or []) if l and l.strip()][:MAX_LINES]
             qr = (qr or "").strip() or None
