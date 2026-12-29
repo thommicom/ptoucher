@@ -309,6 +309,9 @@
       "field_integration": {
         "name": "Étiquette : intégration"
       },
+      "field_app": {
+        "name": "Étiquette : app"
+      },
       "field_qr": {
         "name": "Étiquette : code QR"
       }

@@ -14,6 +14,7 @@ print_device:
             - entity
             - area
             - integration
+            - app
             - qr
     printer:
       required: false

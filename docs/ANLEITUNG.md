@@ -62,7 +62,7 @@ Unter **Alle Optionen** kannst du für diesen einen Druck alles anpassen:
 ![Alle Optionen](img/03_options.png)
 
 - **Drucker** – einen anderen Drucker als den Standarddrucker wählen.
-- **Aufs Label** – Name, Entitäts-ID, Bereich, Integration und QR-Code an- oder abwählen (ab Werk sind Name, Bereich und QR-Code an), dazu bis zu acht freie Zeilen. In den Textfeldern kannst du einen abweichenden Text nur fürs Label eintragen. Leer bedeutet: so, wie es grau darin steht. Hat das Gerät mehrere Entitäten, wählst du bei der Entitäts-ID aus einer Liste, welche aufs Label kommt; „Eigener Text …“ öffnet stattdessen ein Textfeld.
+- **Aufs Label** – Name, Entitäts-ID, Bereich, Integration, App und QR-Code an- oder abwählen (ab Werk sind Name, Bereich und QR-Code an), dazu bis zu acht freie Zeilen. In den Textfeldern kannst du einen abweichenden Text nur fürs Label eintragen. Leer bedeutet: so, wie es grau darin steht. Hat das Gerät mehrere Entitäten, wählst du bei der Entitäts-ID aus einer Liste, welche aufs Label kommt; „Eigener Text …“ öffnet stattdessen ein Textfeld.
 - **Schrift und Ausrichtung** – Schriftart und ob der Text entlang des Bands, quer oder Buchstabe für Buchstabe untereinander steht.
 - **Schneiden und Band** – Schnitt, Ränder, maximale Länge, Kopien.
 - **Vorschau** – zeigt das Label mit genau diesen Einstellungen, bevor du druckst.
@@ -143,7 +143,7 @@ Ein Label kann bis zu 12 Textzeilen haben, auf jedem Band. Je schmaler das Band,
 
 Diese Empfehlung steht auch im Info-Kreis ⓘ neben „Aufs Label“, „Standardmäßig aufs Label“ und „Eigenes Label“ – einfach mit der Maus darüberfahren. Gesperrt wird nichts: Wer mehr Zeilen will, bekommt sie, nur eben kleiner.
 
-Bei Gerätelabels sind Name, Entitäts-ID, Bereich und Integration vorgegeben. Unter „Weitere Zeilen (freier Text)“ in den Druckoptionen lassen sich bis zu acht eigene Zeilen dazunehmen (Zeile 5 bis 12): Haken setzen und Text eintragen – beim Tippen wird der Haken von selbst gesetzt. Druckst du mehrere Geräte als Streifen, kommen diese Zeilen auf jedes Label. Beim eigenen Label gibt es zwölf Zeilen. Die Vorschau zeigt das Label in der Breite des eingelegten Bands (unbekannt: 12 mm).
+Bei Gerätelabels sind Name, Entitäts-ID, Bereich, Integration und App vorgegeben. *Integration* ist die Integration in Home Assistant (bei Zigbee2MQTT-Geräten zum Beispiel dein MQTT-Broker), *App* die App (früher Add-on), über die das Gerät kommt – etwa Zigbee2MQTT oder Z-Wave JS UI. Lässt sich keine App erkennen, bleibt die Zeile weg; im Textfeld kannst du selbst eine eintragen. Unter „Weitere Zeilen (freier Text)“ in den Druckoptionen lassen sich bis zu acht eigene Zeilen dazunehmen (Zeile 5 bis 12): Haken setzen und Text eintragen – beim Tippen wird der Haken von selbst gesetzt. Druckst du mehrere Geräte als Streifen, kommen diese Zeilen auf jedes Label. Beim eigenen Label gibt es zwölf Zeilen. Die Vorschau zeigt das Label in der Breite des eingelegten Bands (unbekannt: 12 mm).
 
 ## 9. Einstellungen
 

@@ -309,6 +309,9 @@
       "field_integration": {
         "name": "Label: integration"
       },
+      "field_app": {
+        "name": "Label: app"
+      },
       "field_qr": {
         "name": "Label: QR code"
       }

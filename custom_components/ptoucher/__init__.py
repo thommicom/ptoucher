@@ -42,6 +42,7 @@ from .const import (
     FIELD_AREA,
     FIELD_ENTITY,
     FIELD_INTEGRATION,
+    FIELD_APP,
     EXTRA_FIELDS,
     FIELD_NAME,
     FIELD_QR,
@@ -199,6 +200,35 @@ class LabelManager:
     def entity_id_of(self, device_id: str) -> str:
         ids = self.entity_ids_of(device_id)
         return ids[0] if ids else ""
+
+    # Bekannte Apps (frueher Add-ons), die Geraete per MQTT anlegen: Kennung im Geraet -> Name
+    APP_PREFIXES = {"zigbee2mqtt": "Zigbee2MQTT", "zwavejs": "Z-Wave JS UI", "zwave_js_ui": "Z-Wave JS UI",
+                    "wmbusmeters": "wmbusmeters", "ebusd": "ebusd", "rtl433": "rtl_433", "rtl_433": "rtl_433",
+                    "openmqttgateway": "OpenMQTTGateway", "theengs": "Theengs Gateway"}
+
+    def _app(self, dev) -> str:
+        """App, ueber die das Geraet kommt (z. B. Zigbee2MQTT), soweit erkennbar; sonst leer."""
+        reg = dr.async_get(self.hass)
+        seen = set()
+        d = dev
+        while d is not None and d.id not in seen:
+            seen.add(d.id)
+            for _dom, ident in d.identifiers:
+                low = str(ident).lower()
+                for pre, name in self.APP_PREFIXES.items():
+                    if low.startswith(pre):
+                        return name
+            for txt in (d.model or "", d.name or "", d.manufacturer or ""):
+                for pre, name in self.APP_PREFIXES.items():
+                    if pre in txt.lower().replace(" ", "").replace("-", ""):
+                        return name
+            d = reg.async_get(d.via_device_id) if d.via_device_id else None
+        # App-Geraet selbst (Integration „Supervisor“)
+        for eid in _dev_entry_ids(dev):
+            e = self.hass.config_entries.async_get_entry(eid)
+            if e and e.domain == "hassio":
+                return dev.name or ""
+        return ""
 
     def _integration(self, dev) -> str:
         for eid in _dev_entry_ids(dev):
@@ -595,7 +625,7 @@ class LabelManager:
         return pid, (via or "")
 
     def field_order(self) -> list[str]:
-        base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_INTEGRATION]
+        base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_INTEGRATION, FIELD_APP]
         order = [f for f in (self.setting("field_order") or []) if f in base]
         return list(dict.fromkeys(order)) + [f for f in base if f not in order]
 
@@ -624,6 +654,10 @@ class LabelManager:
                 lines.append(area)
             elif f == FIELD_INTEGRATION:
                 lines.append((texts.get("integration") or "").strip() or self._integration(dev))
+            elif f == FIELD_APP:
+                app = (texts.get("app") or "").strip() or self._app(dev)
+                if app:
+                    lines.append(app)
         # Freie Zusatzzeilen (angehakt und mit Text)
         for f in EXTRA_FIELDS:
             if f in fields and (texts.get(f) or "").strip():
@@ -1050,6 +1084,7 @@ class LabelManager:
             "manufacturer": dev.manufacturer or "",
             "model": dev.model or "",
             "integration": self._integration(dev),
+            "app": self._app(dev),
             "entity_id": self.entity_id_of(dev.id),
             "entities": self.entity_ids_of(dev.id),
             "added": (meta or {}).get("added", 0),
@@ -1661,7 +1696,7 @@ async def ws_set(hass, connection, msg):
                 if value not in mgr.printer_ids():
                     raise ValueError("unbekannter Drucker")
             elif key == "field_order":
-                base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_INTEGRATION]
+                base = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_INTEGRATION, FIELD_APP]
                 value = [f for f in value if f in base]
                 value = list(dict.fromkeys(value)) + [f for f in base if f not in value]
             elif key == "default_fields":

@@ -46,7 +46,9 @@ FIELD_ENTITY = "entity"
 FIELD_AREA = "area"
 FIELD_QR = "qr"
 FIELD_INTEGRATION = "integration"
-ALL_FIELDS = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_INTEGRATION, FIELD_QR]
+# App (frueher Add-on), ueber die das Geraet kommt, z. B. Zigbee2MQTT
+FIELD_APP = "app"
+ALL_FIELDS = [FIELD_NAME, FIELD_ENTITY, FIELD_AREA, FIELD_INTEGRATION, FIELD_APP, FIELD_QR]
 # Freie Zusatzzeilen fuer Geraetelabels (Zeile 5 bis 12), Text kommt beim Druck mit
 EXTRA_FIELDS = [f"x{i}" for i in range(5, 13)]
 DEFAULT_FIELDS = [FIELD_NAME, FIELD_AREA, FIELD_QR]
@@ -78,7 +80,7 @@ DEFAULTS = {
     "mqtt_topic": "ptoucher",
     "mirror": False,
     CONF_LANGUAGE: "auto",
-    "field_order": ["name", "entity", "area", "integration"],
+    "field_order": ["name", "entity", "area", "integration", "app"],
     "default_printer": "",
     # Aufraeumen: 0 = nie
     "keep_new_h": 24,       # neue Geraete: nach X Stunden nach „Ausgeblendet“

@@ -18,6 +18,7 @@ SWITCHES = [
     ("field_entity", "field_entity", "mdi:identifier", "entity"),
     ("field_area", "field_area", "mdi:map-marker-outline", "area"),
     ("field_integration", "field_integration", "mdi:puzzle-outline", "integration"),
+    ("field_app", "field_app", "mdi:apps", "app"),
     ("field_qr", "field_qr", "mdi:qrcode", "qr"),
 ]
 
@@ -49,7 +50,7 @@ class PtouchSwitch(PtouchEntity, SwitchEntity):
                 fields.append(self._field)
             if not on and self._field in fields:
                 fields.remove(self._field)
-            order = ["name", "entity", "area", "integration", "qr"]
+            order = ["name", "entity", "area", "integration", "app", "qr"]
             await self.mgr.set_option("default_fields", [f for f in order if f in fields])
         else:
             await self.mgr.set_option(self._key, on)

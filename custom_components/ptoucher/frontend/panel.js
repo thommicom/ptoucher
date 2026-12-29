@@ -6,6 +6,7 @@ const FIELDS = [
   ["entity", "Entitäts-ID"],
   ["area", "Bereich"],
   ["integration", "Integration"],
+  ["app", "App"],
   ["qr", "QR-Code"],
 ];
 
@@ -16,11 +17,11 @@ const TR_RE = {"en": [["^Labels \\((\\d+) offen\\)$", "Labels ($1 open)"], ["^Fr
 let LANG = "de";
 // Beispieltext fuer Vorschau und Schriftauswahl in der Sprache der Seite
 const SAMPLE = {
-  de: { name: "Küchenlampe", entity: "light.kuechenlampe", area: "Küche", integration: "Philips Hue" },
-  en: { name: "Kitchen lamp", entity: "light.kitchen_lamp", area: "Kitchen", integration: "Philips Hue" },
-  fr: { name: "Lampe cuisine", entity: "light.lampe_cuisine", area: "Cuisine", integration: "Philips Hue" },
-  es: { name: "Lámpara cocina", entity: "light.lampara_cocina", area: "Cocina", integration: "Philips Hue" },
-  it: { name: "Lampada cucina", entity: "light.lampada_cucina", area: "Cucina", integration: "Philips Hue" },
+  de: { name: "Küchenlampe", entity: "light.kuechenlampe", area: "Küche", integration: "MQTT", app: "Zigbee2MQTT" },
+  en: { name: "Kitchen lamp", entity: "light.kitchen_lamp", area: "Kitchen", integration: "MQTT", app: "Zigbee2MQTT" },
+  fr: { name: "Lampe cuisine", entity: "light.lampe_cuisine", area: "Cuisine", integration: "MQTT", app: "Zigbee2MQTT" },
+  es: { name: "Lámpara cocina", entity: "light.lampara_cocina", area: "Cocina", integration: "MQTT", app: "Zigbee2MQTT" },
+  it: { name: "Lampada cucina", entity: "light.lampada_cucina", area: "Cucina", integration: "MQTT", app: "Zigbee2MQTT" },
 };
 const FRAMES = [["none", "Ohne Rahmen"], ["thin", "Dünne Linie"], ["thick", "Dicke Linie"], ["double", "Doppelte Linie"],
   ["round", "Abgerundete Ecken"], ["dashed", "Gestrichelt"], ["dotted", "Gepunktet"], ["corners", "Nur Eckwinkel"]];
@@ -244,7 +245,7 @@ class PtouchLabelPanel extends HTMLElement {
   }
 
   _fieldsOrdered(order) {
-    const base = ["name", "entity", "area", "integration"];
+    const base = ["name", "entity", "area", "integration", "app"];
     const o = (order || []).filter((k) => base.includes(k));
     const full = [...new Set(o)].concat(base.filter((k) => !o.includes(k)));
     return full.concat(["qr"]).map((k) => FIELDS.find(([f]) => f === k));
@@ -969,7 +970,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     const st = (this._cfg && this._cfg.settings) || {};
     this._jo = {
       fields: [...(this._data.default_fields || ["name", "area", "qr"])],
-      t_name: "", t_entity: "", t_area: "", entCustom: false,
+      t_name: "", t_entity: "", t_area: "", t_integration: "", t_app: "", entCustom: false,
       font: st.font || "system", orientation: st.orientation || "horizontal", frame: st.frame || "none",
       auto_cut: !!st.auto_cut && !st.half_cut, half_cut: !!st.half_cut, chain: !!st.chain,
       high_res: !!st.high_res, mirror: !!st.mirror,
@@ -1020,7 +1021,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         ${this._joSections("printer")}
         <section><h4>Aufs Label ${this._tapeHint()}</h4>
           ${this._fieldsOrdered(this._data.field_order).map(([k, l]) => {
-            const ph = { name: shown, entity: r.entity_id || "", area: r.area_name || "", integration: r.integration || "" }[k];
+            const ph = { name: shown, entity: r.entity_id || "", area: r.area_name || "", integration: r.integration || "", app: r.app || "" }[k];
             // Entitaets-ID: bei mehreren Entitaeten Auswahlliste (oder eigener Text)
             const ents = (r && r.entities) || [];
             const entCustom = jo.entCustom || (jo.t_entity && !ents.includes(jo.t_entity));
@@ -1101,7 +1102,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
   _joPayload() {
     const jo = this._jo || {};
     const texts = {};
-    for (const k of ["name", "entity", "area", "integration", ...XFIELDS]) if ((jo["t_" + k] || "").trim()) texts[k] = jo["t_" + k].trim();
+    for (const k of ["name", "entity", "area", "integration", "app", ...XFIELDS]) if ((jo["t_" + k] || "").trim()) texts[k] = jo["t_" + k].trim();
     const opts = {
       font: jo.font, orientation: jo.orientation, frame: jo.frame || "none", auto_cut: !!jo.auto_cut, half_cut: !!jo.half_cut, chain: !!jo.chain,
       high_res: !!jo.high_res, mirror: !!jo.mirror,

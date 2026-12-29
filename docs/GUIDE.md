@@ -62,7 +62,7 @@ Under **All options** you can change everything for this one print:
 ![All options](img/en/03_options.png)
 
 - **Printer** – choose a printer other than the default.
-- **On the label** – turn name, entity ID, area, integration and QR code on or off (name, area and QR code are on by default), plus up to eight free lines. Devices with several entities get a list for the entity ID, so you choose which one goes on the label; “Custom text …” opens a text field instead. The text fields take a different text for the label only; empty means as shown in grey.
+- **On the label** – turn name, entity ID, area, integration, app and QR code on or off (name, area and QR code are on by default), plus up to eight free lines. Devices with several entities get a list for the entity ID, so you choose which one goes on the label; “Custom text …” opens a text field instead. The text fields take a different text for the label only; empty means as shown in grey.
 - **Font and orientation** – the font, and whether the text runs along the tape, across it, or letter by letter stacked.
 - **Cutting and tape** – cut, margins, maximum length, copies.
 - **Preview** – shows the label with exactly these settings before you print.
@@ -143,7 +143,7 @@ A label can have up to 12 text lines, on any tape. The narrower the tape, the sm
 
 This recommendation is also in the info circle ⓘ next to “On the label”, “On the label by default” and “Custom label” – just hover over it. Nothing is locked: if you want more lines, you get them, just smaller.
 
-For device labels, name, entity ID, area and integration are predefined. Under “More lines (free text)” in the print options you can add up to eight lines of your own (line 5 to 12): tick the box and enter the text – typing ticks the box automatically. When you print several devices as a strip, these lines go on every label. The custom label has twelve lines. The preview shows the label at the width of the loaded tape (unknown: 12 mm).
+For device labels, name, entity ID, area, integration and app are predefined. *Integration* is the Home Assistant integration (for Zigbee2MQTT devices, for example, your MQTT broker); *app* is the app (formerly add-on) the device comes through – such as Zigbee2MQTT or Z-Wave JS UI. If no app can be detected, the line is left out; you can enter one yourself in the text field. Under “More lines (free text)” in the print options you can add up to eight lines of your own (line 5 to 12): tick the box and enter the text – typing ticks the box automatically. When you print several devices as a strip, these lines go on every label. The custom label has twelve lines. The preview shows the label at the width of the loaded tape (unknown: 12 mm).
 
 ## 9. Settings
 
