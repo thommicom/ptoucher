@@ -1585,11 +1585,11 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     const font = o.font || (this._cfg && this._cfg.settings.font) || "system";
     if (j.cable) return { font, qr: false, lines: [j.cable.text || ""], cable: j.cable, opts: o };
     if (j.device_id) return { font, device_id: j.device_id, ...(j.fields ? { fields: j.fields } : {}), ...(j.texts ? { texts: j.texts } : {}), opts: o, ...(o.orientation ? { orientation: o.orientation } : {}) };
-    if ((j.lines || []).length || j.url) return { font, qr: false, lines: j.lines || [], qr_text: j.url || "", opts: o, ...(o.orientation ? { orientation: o.orientation } : {}) };
+    if ((j.lines || []).length || j.qr_text) return { font, qr: false, lines: j.lines || [], qr_text: j.qr_text || "", opts: o, ...(o.orientation ? { orientation: o.orientation } : {}) };
     return null;
   }
 
-  _qpKey(j) { return `Q${j.id}|${JSON.stringify([j.lines, j.url, j.cable, j.opts || {}])}`; }
+  _qpKey(j) { return `Q${j.id}|${JSON.stringify([j.lines, j.qr_text, j.cable, j.opts || {}])}`; }
 
   _dpKey(r) { return `D${r.device_id}|${JSON.stringify([r.name_by_user || r.name, r.area_name, r.last || null])}`; }
 
