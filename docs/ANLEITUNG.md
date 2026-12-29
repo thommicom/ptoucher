@@ -192,6 +192,14 @@ Unter **Aussehen → Bild und Anordnung** (als Standard) und in den Druckoptione
 
 Was ein Drucker nicht kann, ist ausgegraut: in den Einstellungen, wenn es keiner deiner Drucker kann, und beim einzelnen Druck, wenn der gewählte Drucker es nicht kann. Ein P-Touch Cube (PT-P300BT) hat zum Beispiel kein Messer, dort sind die Schnitt-Optionen grau. Alle Optionen gibt es auch beim einzelnen Druck unter „Alle Optionen“, geordnet nach Drucker, Schrift, Rahmen, Schnitt, Band und Druckerfunktionen.
 
+### Automatisch ausschalten
+
+Unter **Einstellungen → Drucker** lässt sich einstellen, nach welcher Zeit sich der Drucker von selbst ausschaltet – getrennt für **Netzteil oder USB** und **Akku**: nie, 10 bis 50 Minuten oder 1 Stunde.
+
+- Erst **Vom Drucker lesen** drücken, dann die Zeit wählen und **Am Drucker speichern**. P-Toucher liest danach zur Kontrolle noch einmal nach.
+- Der Drucker muss dabei eingeschaltet sein. Die Zeit wird im Drucker selbst gespeichert und gilt auch ohne Home Assistant.
+- Brother beschreibt diese Einstellung nicht offiziell. Die Befehle stammen aus Brothers „Printer Setting Tool“, getestet ist das nur mit dem PT-P710BT. Bei anderen Modellen und bei Druckern am Browser ist die Einstellung ausgegraut.
+
 ### Aufräumen
 
 Damit die Listen nicht endlos wachsen, räumt P-Toucher selbst auf. 0 heißt jeweils: nie.

@@ -192,6 +192,14 @@ Under **Appearance → Image and layout** (as default) and in the print options 
 
 Anything a printer can't do is greyed out: in the settings when none of your printers can do it, and for a single print when the chosen printer can't. A P-Touch Cube (PT-P300BT), for example, has no cutter, so its cut options are grey. All options are also available for a single print under “All options”, grouped into printer, font, frame, cutting, tape and printer features.
 
+### Automatic power off
+
+Under **Settings → Printer** you can choose after how long the printer switches itself off – separately for **AC adapter or USB** and **battery**: never, 10 to 50 minutes or 1 hour.
+
+- First press **Read from printer**, then choose the time and **Save on printer**. P-Toucher reads it back afterwards to check.
+- The printer has to be switched on. The time is stored in the printer itself and also applies without Home Assistant.
+- Brother does not document this setting officially. The commands come from Brother's “Printer Setting Tool”; it has only been tested with the PT-P710BT. For other models and for printers on the browser the setting is greyed out.
+
 ### Clean-up
 
 So the lists don't grow forever, P-Toucher tidies up by itself. 0 always means never.

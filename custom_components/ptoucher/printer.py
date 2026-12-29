@@ -859,6 +859,75 @@ def query_status(mac: str, adapter: str) -> dict:
         sock.close()
 
 
+# Abschaltzeit (Auto Power Off). Brother beschreibt diese Befehle nicht offiziell; die Bytes stammen
+# aus Brothers „Printer Setting Tool“ (nachgelesen bei github.com/toml0006/brother-label-settings, MIT).
+# Wert = Anzahl 10-Minuten-Schritte, 0 = nie. Getestet nur mit dem PT-P710BT.
+POWER_MODELS = ("PT-P710BT",)
+POWER_VALUES = (0, 1, 2, 3, 4, 5, 6)
+_POWER_CMD = {"ac": b"\x1biUA\x01\x00", "battery": b"\x1biUA\x01\x01"}
+_POWER_SET = {"ac": b"\x1biUA\x00\x00", "battery": b"\x1biUA\x00\x01"}
+
+
+def power_supported(name: str) -> bool:
+    n = (name or "").upper().replace(" ", "")
+    return any(m in n for m in POWER_MODELS)
+
+
+def _drain(sock) -> None:
+    """Alte, nicht abgeholte Antworten verwerfen, sonst verrutscht jede folgende."""
+    sock.settimeout(0.3)
+    for _ in range(8):
+        try:
+            if not sock.recv(64):
+                break
+        except (socket.timeout, TimeoutError, BlockingIOError, OSError):
+            break
+
+
+def _power_read(sock) -> dict:
+    out = {}
+    for key, cmd in _POWER_CMD.items():
+        _drain(sock)
+        sock.sendall(cmd)
+        st = _read_status(sock, 5)
+        if st[:2] != b"\x80\x20":
+            raise PrinterError("Unerwartete Antwort vom Drucker")
+        out[key] = st[30]
+    return out
+
+
+def power_get(mac: str, adapter: str) -> dict:
+    """Blockierend: eingestellte Abschaltzeiten lesen (nur lesen, aendert nichts)."""
+    sock = _open(mac, adapter)
+    try:
+        sock.sendall(b"\x00" * 100 + b"\x1b@" + b"\x1bia\x01")
+        try:
+            return _power_read(sock)
+        finally:
+            sock.sendall(b"\x1bia\xff")
+    finally:
+        sock.close()
+
+
+def power_set(mac: str, adapter: str, values: dict) -> dict:
+    """Blockierend: Abschaltzeiten schreiben, im Drucker speichern und zur Kontrolle neu lesen."""
+    data = b"\x00" * 100 + b"\x1b@" + b"\x1bia\x01"
+    for key, cmd in _POWER_SET.items():
+        if key in values:
+            v = int(values[key])
+            if v not in POWER_VALUES:
+                raise PrinterError("Ungültige Abschaltzeit")
+            data += cmd + bytes([v])
+    data += b"\x1b~S" + b"\x1bia\xff"
+    sock = _open(mac, adapter)
+    try:
+        sock.sendall(data)
+    finally:
+        sock.close()
+    time.sleep(1.5)
+    return power_get(mac, adapter)
+
+
 def render_preview(lines: list[str], url: str | None, font: str | None,
                    height: int = 70, scale: int = 3, orientation: str = "horizontal",
                    cable: dict | None = None, settings: dict | None = None) -> bytes:

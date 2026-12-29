@@ -66,7 +66,7 @@ from .const import (
     USER_FONTS_URL,
 )
 from . import msgs, printer
-from .printer import INIT, PrinterError, build_job, build_strip, check_status, print_label, print_strip, query_status
+from .printer import INIT, PrinterError, build_job, build_strip, check_status, power_get, power_set, power_supported, print_label, print_strip, query_status
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -596,6 +596,20 @@ class LabelManager:
             return next((p for p in ps if p["id"] == pid), None)
         want = self.setting("default_printer")
         return next((p for p in ps if p["id"] == want), ps[0])
+
+    async def power(self, pid: str, values: dict | None = None) -> dict:
+        """Abschaltzeit eines Druckers am Home-Assistant-Server lesen oder (mit values) schreiben."""
+        p = self.printer(pid)
+        if not p:
+            raise PrinterError("Drucker nicht gefunden")
+        if p["kind"] == "browser" or not power_supported(p["name"]):
+            raise PrinterError("Bei diesem Drucker nicht möglich")
+        if any(j["status"] == "druckt" and j.get("printer") == p["id"] for j in self.queue):
+            raise PrinterError("Der Drucker druckt gerade")
+        async with self._lock:
+            if values is None:
+                return await self.hass.async_add_executor_job(power_get, p["mac"], p["adapter"])
+            return await self.hass.async_add_executor_job(power_set, p["mac"], p["adapter"], values)
 
     def tape_mm(self, pid: str | None) -> int | None:
         """Breite des eingelegten Bands in mm, soweit bekannt."""
@@ -1281,6 +1295,7 @@ class LabelManager:
                       for j in self.queue],
             "printer": {**self.printer_state, "name": (self.printer() or {}).get("name") or "P-Touch"},
             "printers": [{**p, **self.state(p["id"]), "id": p["id"], "name": p["name"], "caps": caps_for(p["name"]),
+                          "power": p["kind"] != "browser" and power_supported(p["name"]),
                           **self.tape_info(p["id"])}
                          for p in self.printers()],
             "default_printer": (self.printer() or {}).get("id", ""),
@@ -1672,6 +1687,21 @@ async def ws_browser_done(hass, connection, msg):
         connection.send_result(msg["id"], {"ok": True})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/power", vol.Required("printer"): str,
+                                   vol.Optional("ac"): vol.All(int, vol.Range(min=0, max=6)),
+                                   vol.Optional("battery"): vol.All(int, vol.Range(min=0, max=6))})
+@websocket_api.async_response
+async def ws_power(hass, connection, msg):
+    if mgr := _need(hass, connection, msg):
+        vals = {k: msg[k] for k in ("ac", "battery") if k in msg}
+        try:
+            res = await mgr.power(msg["printer"], vals or None)
+        except (PrinterError, OSError) as err:
+            connection.send_error(msg["id"], "printer", str(err))
+            return
+        connection.send_result(msg["id"], res)
+
+
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/check"})
 @websocket_api.async_response
 async def ws_check(hass, connection, msg):
@@ -1914,7 +1944,7 @@ async def ws_preview(hass, connection, msg):
         connection.send_result(msg["id"], {"png": base64.b64encode(png).decode()})
 
 
-WS_COMMANDS = [ws_font_add, ws_font_remove, ws_font_restore, ws_settings_reset, ws_images, ws_image_add, ws_image_delete, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
+WS_COMMANDS = [ws_power, ws_font_add, ws_font_remove, ws_font_restore, ws_settings_reset, ws_images, ws_image_add, ws_image_delete, ws_data, ws_search, ws_print, ws_print_strip, ws_print_custom, ws_custom, ws_hide, ws_forget, ws_job, ws_check,
                ws_settings, ws_set, ws_preview, ws_browser_status, ws_browser_claim, ws_browser_job, ws_browser_done]
 
 

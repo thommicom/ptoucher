@@ -244,6 +244,7 @@ P-Toucher stands on the shoulders of free software. Thanks to everyone involved:
 | Caveat | The Caveat Project Authors (Impallari Type) | SIL OFL 1.1 |
 | Poppins (title lettering in the banner image only) | Indian Type Foundry | SIL OFL 1.1 |
 | Settings gear icon and the label icons (Material Design Icons) | Pictogrammers | Apache 2.0 |
+| Auto power off commands (read from Brother's Printer Setting Tool) | [brother-label-settings](https://github.com/toml0006/brother-label-settings), Jackson Tomlinson | MIT |
 
 The full license texts of all bundled fonts are in [`custom_components/ptoucher/fonts/LICENSE`](custom_components/ptoucher/fonts/LICENSE). Fonts were converted to TTF/OTF and reduced to a Latin subset; their designs are unchanged. The banner image was rendered with [Blender](https://www.blender.org) (GPL; renders are not covered by the GPL). Logo and screenshots are our own.
 
