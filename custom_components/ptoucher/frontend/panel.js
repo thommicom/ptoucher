@@ -830,6 +830,8 @@ class PtouchLabelPanel extends HTMLElement {
         errs.push(e.message || String(e));
       }
     }
+    // Einstellungen wirken auf alle Label-Vorschauen (Felder, Schrift, Ränder …): zwischengespeicherte Bilder neu berechnen
+    this._histPrev = {};
     if (keys.includes("font") || keys.includes("orientation") || keys.includes("frame") || keys.includes("max_len_mm")) await this._loadPreview();
     this._msg = errs.length ? "Speichern fehlgeschlagen: " + errs.join("; ") : "Änderungen wurden übernommen.";
     this._render();
@@ -839,6 +841,7 @@ class PtouchLabelPanel extends HTMLElement {
     try {
       const r = await this._hass.callWS({ type: "ptoucher/set", key, value });
       this._cfg.settings[key] = r.value;
+      if (key !== "show_previews" && key !== "expert_mode") this._histPrev = {};
       this._msg = "Gespeichert.";
       if (key === "font" || key === "orientation" || key === "frame") await this._loadPreview();
       if (key === "language" && this._data) this._data.language = r.value;
@@ -2416,7 +2419,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
           this._render(); break;
         case "settingsreset":
           if (!confirm(tr("Wirklich alle Einstellungen auf Werkszustand zurücksetzen? Drucker, Verlauf und Warteschlange bleiben erhalten."))) break;
-          try { await this._hass.callWS({ type: "ptoucher/settings_reset" }); this._draft = {}; await this._loadSettings(); await this._load(); this._msg = "Einstellungen auf Werkszustand zurückgesetzt."; } catch (e) { this._msg = String(e.message || e); }
+          try { await this._hass.callWS({ type: "ptoucher/settings_reset" }); this._draft = {}; this._histPrev = {}; await this._loadSettings(); await this._load(); this._msg = "Einstellungen auf Werkszustand zurückgesetzt."; } catch (e) { this._msg = String(e.message || e); }
           this._render(); break;
         case "fontrestore":
           try { await this._hass.callWS({ type: "ptoucher/font_restore" }); await this._loadSettings(); } catch (e) { /* egal */ }
