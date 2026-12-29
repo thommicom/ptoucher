@@ -1485,6 +1485,7 @@ async def ws_font_add(hass, connection, msg):
             connection.send_error(msg["id"], "bad_font", "Das ist keine gültige Schriftdatei")
             return
         mgr.notify()
+        await refresh_user_fonts(hass, mgr)
         connection.send_result(msg["id"], {"id": USER_FONT_PREFIX + fname, "fonts": font_list(mgr)})
 
 
@@ -1509,6 +1510,7 @@ async def ws_font_remove(hass, connection, msg):
         if mgr.setting("font") == fid:
             await mgr.set_option("font", DEFAULT_FONT)
         mgr.notify()
+        await refresh_user_fonts(hass, mgr)
         connection.send_result(msg["id"], {"fonts": font_list(mgr)})
 
 
@@ -1570,6 +1572,7 @@ async def ws_font_restore(hass, connection, msg):
     """Entfernte mitgelieferte Schriften wieder in die Liste holen."""
     if mgr := _need(hass, connection, msg):
         await mgr.set_option("fonts_hidden", [])
+        await refresh_user_fonts(hass, mgr)
         connection.send_result(msg["id"], {"fonts": font_list(mgr)})
 
 
@@ -1859,21 +1862,38 @@ def font_valid(fid) -> bool:
     if fid in FONTS:
         return True
     if isinstance(fid, str) and fid.startswith(USER_FONT_PREFIX) and printer.USER_FONT_DIR is not None:
-        return (printer.USER_FONT_DIR / Path(fid[len(USER_FONT_PREFIX):]).name).is_file()
+        # aus der zwischengespeicherten Liste statt Dateizugriff in der Ereignisschleife
+        return Path(fid[len(USER_FONT_PREFIX):]).name in _USER_FONTS
     return False
 
 
+_USER_FONTS: set[str] = set()
+
+
+def _scan_user_fonts() -> list[str]:
+    """Dateinamen der eigenen Schriften (Dateizugriff: nur im Hintergrund aufrufen, nicht in der Ereignisschleife)."""
+    d = printer.USER_FONT_DIR
+    if d is None or not d.is_dir():
+        return []
+    return sorted(f.name for f in d.iterdir() if f.suffix.lower() in (".ttf", ".otf"))
+
+
+async def refresh_user_fonts(hass, mgr) -> None:
+    """Liste der eigenen Schriften im Hintergrund neu einlesen (beim Start und nach Hinzufuegen/Entfernen)."""
+    mgr.user_fonts = await hass.async_add_executor_job(_scan_user_fonts)
+    _USER_FONTS.clear()
+    _USER_FONTS.update(mgr.user_fonts)
+
+
 def font_list(mgr) -> list[dict]:
-    """Schriften fuer die Auswahl: mitgelieferte (ohne entfernte) und eigene."""
+    """Schriften fuer die Auswahl: mitgelieferte (ohne entfernte) und eigene (aus der zwischengespeicherten Liste,
+    damit die Ereignisschleife nie auf Dateizugriffe wartet)."""
     hidden = set(mgr.setting("fonts_hidden") or [])
     out = [{"id": fid, "label": label, "url": f"{FONTS_URL}/{fname}" if fname else "", "user": False}
            for fid, (label, fname) in FONTS.items() if fid == DEFAULT_FONT or fid not in hidden]
-    d = printer.USER_FONT_DIR
-    if d is not None and d.is_dir():
-        for f in sorted(d.iterdir()):
-            if f.suffix.lower() in (".ttf", ".otf"):
-                out.append({"id": USER_FONT_PREFIX + f.name, "label": f.stem.replace("_", " "),
-                            "url": f"{USER_FONTS_URL}/{f.name}", "user": True})
+    for name in getattr(mgr, "user_fonts", None) or []:
+        out.append({"id": USER_FONT_PREFIX + name, "label": Path(name).stem.replace("_", " "),
+                    "url": f"{USER_FONTS_URL}/{name}", "user": True})
     return out
 
 
@@ -1887,8 +1907,8 @@ SETTING_KEYS = {
 
 
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/settings"})
-@callback
-def ws_settings(hass, connection, msg):
+@websocket_api.async_response
+async def ws_settings(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
         connection.send_result(msg["id"], {
             "settings": {**{k: mgr.setting(k) for k in SETTING_KEYS},
@@ -2112,6 +2132,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     printer.USER_FONT_DIR = Path(hass.config.path("ptoucher_fonts"))
     await hass.async_add_executor_job(lambda: printer.USER_FONT_DIR.mkdir(parents=True, exist_ok=True))
     mgr = LabelManager(hass, entry)
+    await refresh_user_fonts(hass, mgr)
     await mgr.async_start()
     await mgr.mqtt_update()
     entry.runtime_data = mgr
