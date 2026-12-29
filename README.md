@@ -241,6 +241,7 @@ P-Toucher stands on the shoulders of free software. Thanks to everyone involved:
 | Courier Prime | The Courier Prime Project Authors (Quote-Unquote Apps) | SIL OFL 1.1 |
 | Caveat | The Caveat Project Authors (Impallari Type) | SIL OFL 1.1 |
 | Poppins (title lettering in the banner image only) | Indian Type Foundry | SIL OFL 1.1 |
+| Settings gear icon (Material Design Icons “cog”) | Pictogrammers | Apache 2.0 |
 
 The full license texts of all bundled fonts are in [`custom_components/ptoucher/fonts/LICENSE`](custom_components/ptoucher/fonts/LICENSE). Fonts were converted to TTF/OTF and reduced to a Latin subset; their designs are unchanged. The banner image was rendered with [Blender](https://www.blender.org) (GPL; renders are not covered by the GPL). Logo and screenshots are our own.
 
