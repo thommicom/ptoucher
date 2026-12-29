@@ -2080,8 +2080,8 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     const when = p.at ? " (" + new Date(p.at * 1000).toLocaleTimeString("de-DE") + ")" : "";
 
     // Waagerechte Scrollposition der Liste merken: sonst springt sie beim Neuaufbau (neue Daten) nach links
-    const oldCard = this.shadowRoot.querySelector(".card");
-    const keepX = oldCard && this._lastTab === this._tab ? oldCard.scrollLeft : 0;
+    // (alle Kästen, z. B. „Erkannte Geräte“ und „Gerät suchen“ getrennt)
+    const keepX = this._lastTab === this._tab ? [...this.shadowRoot.querySelectorAll(".card")].map((c) => c.scrollLeft) : [];
     this._lastTab = this._tab;
     this.shadowRoot.innerHTML = `
       <style>
@@ -2261,7 +2261,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     if (this._en()) translateTree(root);
     if (this._tab === "custom") this._loadHistPrev();
     if (["printed", "hidden", "queue", "new"].includes(this._tab)) this._loadLabelPrev();
-    if (keepX) { const c = root.querySelector(".card"); if (c) c.scrollLeft = keepX; }
+    if (keepX.some((x) => x)) root.querySelectorAll(".card").forEach((c, i) => { if (keepX[i]) c.scrollLeft = keepX[i]; });
     root.querySelectorAll("button[data-tab]").forEach((b) => b.addEventListener("click", () => {
       if (this._tab === "settings" && Object.keys(this._draft || {}).length && b.dataset.tab !== "settings"
           && !confirm(tr("Ungespeicherte Änderungen verwerfen?"))) return;
