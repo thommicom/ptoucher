@@ -1667,9 +1667,9 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     const tabs = [
       ["new", `Neue Geräte (${d.new.length})`],
       [inGroup ? this._tab : (pending ? "queue" : "printed"), `Labels (${pending} offen)`, inGroup],
-      ["search", "Geräte suchen"],
-      ["custom", "Eigenes Label"],
       ["cable", "Kabellabel"],
+      ["custom", "Eigenes Label"],
+      ["search", "Geräte suchen"],
     ];
     const subtabs = inGroup ? `<div class="tabs sub">${[
       ["queue", `Warteschlange (${pending})`],

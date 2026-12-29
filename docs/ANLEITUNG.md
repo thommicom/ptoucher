@@ -40,7 +40,7 @@ P-Toucher bringt eine eigene Seite in der Seitenleiste mit:
 ![Die P-Toucher-Seite](img/01_main.png)
 
 - Oben steht der Zustand jedes Druckers. **⟳ Status prüfen** prüft alle Drucker, den am Browser prüft der Browser selbst.
-- Darunter die Reiter **Neue Geräte**, **Labels**, **Geräte suchen**, **Eigenes Label** und **Kabellabel**.
+- Darunter die Reiter **Neue Geräte**, **Labels**, **Kabellabel**, **Eigenes Label** und **Geräte suchen**.
 - Das **Zahnrad** oben rechts öffnet die Einstellungen.
 
 ### Neue Geräte
