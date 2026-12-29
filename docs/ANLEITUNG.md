@@ -232,7 +232,14 @@ Wie beim eigenen Label: Bild oder Icon dazu und festlegen, wo Bild und QR-Code s
 
 ## 10. Einstellungen
 
-**Expertenmodus** – ganz oben in den Einstellungen, ab Werk aus. Ohne ihn zeigt P-Toucher nur das Nötigste: Labels auswählen, Vorschau, Drucken. Ausgeblendet sind dann Schnitt, Band und Ränder, Druckerfunktionen, die Abschaltzeit, Aufräumen, Schnittstellen und der Werkszustand – auch im Druckdialog unter „Alle Optionen“. Was dort eingestellt ist, gilt trotzdem weiter. Er schaltet sofort um, ohne Rückfrage. Darunter steht dann die Warnung, dass sich jetzt wirklich alles einstellen lässt.
+**Expertenmodus** – ganz oben in den Einstellungen, ab Werk aus. Ein Klick auf das Häkchen schaltet sofort um, ohne Rückfrage.
+
+Ohne Expertenmodus zeigt P-Toucher nur das Nötigste: Labels auswählen, Vorschau, Drucken. Ausgeblendet sind dann:
+
+- in den Einstellungen die Bereiche **Schnitt**, **Band und Ränder**, **Druckerfunktionen**, **Aufräumen** und **Schnittstellen**, beim Drucker die **Abschaltzeit** und unten der Knopf für den **Werkszustand**,
+- im Druckdialog unter „Alle Optionen“ die Abschnitte **Schnitt**, **Band und Ränder** und **Druckerfunktionen**.
+
+Wichtig: Ausblenden heißt nicht abschalten. Was du im Expertenmodus eingestellt hast, bleibt gespeichert und gilt weiter, auch wenn du den Expertenmodus danach wieder ausschaltest. Hast du zum Beispiel Kettendruck oder hohe Auflösung eingeschaltet, druckt P-Toucher auch ohne Expertenmodus weiter so. Um so eine Einstellung zu ändern, schaltest du den Expertenmodus kurz wieder ein. Ist er an, steht unter dem Häkchen die Warnung, dass sich jetzt wirklich alles einstellen lässt und falsche Werte Band verschwenden oder Labels unbrauchbar machen können.
 
 Alle Bereiche sind eingeklappt. Klapp den gewünschten auf, ändere etwas und drück **Speichern**.
 

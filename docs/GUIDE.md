@@ -232,7 +232,14 @@ As for custom labels: add an image or icon and choose where image and QR code si
 
 ## 10. Settings
 
-**Expert mode** – at the very top of the settings, off by default. Without it P-Toucher shows only the essentials: pick labels, preview, print. Hidden then are cutting, tape and margins, printer functions, auto power-off, clean-up, interfaces and factory reset – also in the print dialog under “All options”. Whatever is set there still applies. It switches right away, without asking. A warning below it then says that you can now really change everything.
+**Expert mode** – at the very top of the settings, off by default. Clicking the checkbox switches right away, without asking.
+
+Without expert mode P-Toucher shows only the essentials: pick labels, preview, print. Hidden then are:
+
+- in the settings the sections **Cutting**, **Tape and margins**, **Printer features**, **Clean-up** and **Interfaces**, the **auto power-off time** for the printer and the **factory reset** button at the bottom,
+- in the print dialog under “All options” the sections **Cutting**, **Tape and margins** and **Printer features**.
+
+Important: hiding is not switching off. Whatever you set in expert mode stays saved and keeps applying, even after you turn expert mode off again. If you turned on chain printing or high resolution, for example, P-Toucher keeps printing that way without expert mode. To change such a setting, turn expert mode back on for a moment. While it is on, a warning below the checkbox says that you can now really change everything and that wrong values can waste tape or ruin labels.
 
 All sections start folded. Open the one you need, change something and press **Save**.
 
