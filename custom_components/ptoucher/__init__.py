@@ -36,7 +36,6 @@ from .const import (
     CONF_SHOW_SIDEBAR,
     DEFAULTS,
     DOMAIN,
-    FEATURES,
     FRAME_KEYS,
     POS_KEYS,
     caps_for,
@@ -1345,7 +1344,9 @@ class LabelManager:
             "hidden": self.list_devices("hidden"),
             "queue": [{k: v for k, v in j.items() if k != "url"}
                       | {"qr": bool(j["url"]), "qr_text": "" if j["device_id"] else (j["url"] or "")}
-                      for j in self.queue],
+                      for j in self.queue
+                      # fertige Auftraege nur kurz mitschicken (fuer die Meldung „wurde gedruckt“), sonst nur offene
+                      if j.get("status") != "fertig" or time.time() - float(j.get("done") or 0) < 300],
             "printer": {**self.printer_state, "name": (self.printer() or {}).get("name") or "P-Touch"},
             "printers": [{**p, **self.state(p["id"]), "id": p["id"], "name": p["name"], "caps": caps_for(p["name"]),
                           "power": p["kind"] != "browser" and power_supported(p["name"]),

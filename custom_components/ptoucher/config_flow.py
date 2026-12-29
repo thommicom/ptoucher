@@ -78,13 +78,6 @@ def _external_url(hass: HomeAssistant) -> str:
         return ""
 
 
-def _default_url(hass: HomeAssistant) -> str:
-    try:
-        return get_url(hass, allow_external=False, allow_cloud=False)
-    except NoURLAvailableError:
-        return "http://homeassistant.local:8123"
-
-
 def _settings_schema(hass: HomeAssistant, v: dict, lang: str = "en") -> vol.Schema:
     return vol.Schema(
         {

@@ -106,7 +106,7 @@ class PtouchLabelPanel extends HTMLElement {
           }).catch(() => {});
           return;
         }
-        if (!busy || this._tab === "queue") this._load();
+        if (!busy || this._tab === "queue") this._load(true);
       }, 4000);
     }
   }
@@ -155,9 +155,20 @@ class PtouchLabelPanel extends HTMLElement {
   set panel(v) { this._panel = v; }
   disconnectedCallback() { clearInterval(this._timer); this._loaded = false; if (this._hideTip) this._hideTip(); }
 
-  async _load() {
+  async _load(fromTimer) {
     try {
-      this._data = await this._hass.callWS({ type: "ptoucher/data" });
+      const d = await this._hass.callWS({ type: "ptoucher/data" });
+      // Regelmaessige Abfrage: nichts geaendert = nicht neu zeichnen (spart Rechenzeit, nichts springt)
+      const sig = JSON.stringify(d);
+      const same = fromTimer && sig === this._dataSig;
+      this._dataSig = sig;
+      this._data = d;
+      if (same) {
+        this._usbPickup();
+        // noch fehlende Vorschaubilder nachladen (z. B. wenn eine Berechnung unterbrochen wurde)
+        if (["printed", "hidden", "queue", "new"].includes(this._tab)) this._loadLabelPrev();
+        return;
+      }
       await this._openFromLink();
       if (this._usbName === undefined && (this._usbOn() || this._printers().some((x) => x.kind === "browser"))) { this._usbName = null; this._usbInfo(); }
       this._usbPickup();

@@ -317,8 +317,10 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
                 # Invertiert: weisse Ruhezone links und rechts vom QR-Code, sonst lesen ihn viele Handys nicht
                 q0, q1, qz = sp
                 d = ImageDraw.Draw(img)
-                d.rectangle((max(0, x + q0 - qz), 0, x + q0 - 1, height - 1), fill=255)
-                d.rectangle((x + q1, 0, min(img.width - 1, x + q1 + qz - 1), height - 1), fill=255)
+                for x0, x1 in ((max(0, x + q0 - qz), min(img.width - 1, x + q0 - 1)),
+                               (max(0, x + q1), min(img.width - 1, x + q1 + qz - 1))):
+                    if x1 >= x0:  # am Bandende kann die Ruhezone ganz ausserhalb liegen
+                        d.rectangle((x0, 0, x1, height - 1), fill=255)
 
     # Invertiert: schwarzer Grund, weisse Striche; der QR-Code bleibt schwarz auf weiss (wie beim eigenen Label)
     bg, ink = (0, 255) if invert else (255, 0)
@@ -494,7 +496,10 @@ def qr_box(img, rerender):
             x += 1
             continue
         a = x
-        while x < len(cols) and (cols[x] or any(cols[x:x + 6])):  # kleine Luecken im QR-Muster ueberbruecken
+        # Luecken im QR-Muster (gleiche Modulspalten) ueberbruecken; getrennt wird erst bei einer
+        # Luecke von mehr als einem Drittel der Bandhoehe (z. B. Text zwischen zwei QR-Codes)
+        bridge = max(6, diff.height // 3)
+        while x < len(cols) and (cols[x] or any(cols[x:x + bridge])):
             x += 1
         bb = diff.crop((a, 0, x, diff.height)).getbbox()
         boxes.append((a + bb[0], bb[1], a + bb[2], bb[3]))
@@ -1175,10 +1180,50 @@ def power_set(mac: str, adapter: str, values: dict) -> dict:
     return power_get(mac, adapter)
 
 
+_PREVIEW_CACHE: dict = {}
+_PREVIEW_MAX = 200
+_PREVIEW_LOCK = _threading.Lock()
+
+
+def _file_stamp(path) -> float | None:
+    try:
+        return path.stat().st_mtime if path is not None else None
+    except OSError:
+        return None
+
+
 def render_preview(lines: list[str], url: str | None, font: str | None,
                    height: int = 70, scale: int = 3, orientation: str = "horizontal",
                    cable: dict | None = None, settings: dict | None = None) -> bytes:
-    """PNG-Vorschau eines Labels (fuer die Einstellungsseite)."""
+    """PNG-Vorschau eines Labels. Gleiche Anfragen kommen aus einem kleinen Zwischenspeicher:
+    der Schluessel enthaelt alles, was das Bild bestimmt, dazu das Aenderungsdatum von Bild- und Schriftdatei."""
+    import json
+    st = settings or {}
+    img_id = st.get("image") or ""
+    stamps = (
+        _file_stamp(IMAGE_DIR / f"{img_id}.png") if img_id and IMAGE_DIR is not None else None,
+        _file_stamp(USER_FONT_DIR / Path(font[5:]).name) if font and str(font).startswith("user:") and USER_FONT_DIR is not None else None,
+    )
+    try:
+        key = json.dumps([lines, url, font, height, scale, orientation, cable, settings, stamps], sort_keys=True, default=str)
+    except (TypeError, ValueError):
+        key = None
+    if key is not None:
+        with _PREVIEW_LOCK:
+            hit = _PREVIEW_CACHE.pop(key, None)
+            if hit is not None:
+                _PREVIEW_CACHE[key] = hit  # nach hinten: zuletzt benutzt
+                return hit
+    png = _render_preview(lines, url, font, height, scale, orientation, cable, settings)
+    if key is not None:
+        with _PREVIEW_LOCK:
+            _PREVIEW_CACHE[key] = png
+            while len(_PREVIEW_CACHE) > _PREVIEW_MAX:
+                _PREVIEW_CACHE.pop(next(iter(_PREVIEW_CACHE)))
+    return png
+
+
+def _render_preview(lines, url, font, height=70, scale=3, orientation="horizontal", cable=None, settings=None) -> bytes:
     import io
 
     lines = [l for l in (lines or []) if l and l.strip()][:MAX_LINES] or ([" "] if not url and not cable else [])
