@@ -33,13 +33,14 @@ Kein Tippen. Keine Klebezettel. Kein Rätselraten.
 | | |
 |---|---|
 | 📱 **Fragt aufs Handy** | Neues Gerät? Eine Push-Nachricht mit Knopf **Drucken**. Oder ganz automatisch drucken. |
-| 🏷️ **Schlaue Gerätelabels** | Name, Bereich, Entitäts-ID und ein QR-Code direkt zur Geräteseite. |
+| 🏷️ **Schlaue Gerätelabels** | Name, Bereich, Entitäts-ID, Integration und ein QR-Code direkt zur Geräteseite – dazu bis zu acht freie Zeilen, insgesamt 12. |
+| 🎨 **Dein Look, je Druck** | Schriften, Rahmen, hohe Auflösung, Spiegelschrift – Standard in den Einstellungen, bei jedem Druck änderbar. „Erneut drucken“ merkt sich die letzten Optionen. |
 | 🧵 **Streifen statt Verschnitt** | Mehrere Geräte anhaken, sie kommen als ein Streifen mit Halbschnitt – weniger Band, kein Gefummel. |
 | ✂️ **Eigene Labels & Kabellabels** | Freier Text mit QR-Code (WLAN, Webadressen …) und Kabellabels als Fahne oder zum Umwickeln. |
 | 🖨️ **Mehrere Drucker** | Bluetooth, USB am Server, **USB direkt im Browser** (WebUSB) – beliebig gemischt. |
 | 🔎 **Alles finden** | Live-Suche über Geräte, Entitäten, Bereiche, Hersteller und Modelle. |
 | 🧹 **Räumt selbst auf** | Listen räumen sich auf, Geräte ohne Entität nerven nicht. |
-| 🤖 **Automationen** | `ptoucher.print_text` und Co. – zum Beispiel ein Knopf an der Gefriertruhe, der das Datum druckt. |
+| 🤖 **Automationen & MQTT** | `ptoucher.print_text` und Co. – zum Beispiel ein Knopf an der Gefriertruhe, der das Datum druckt. Andere Programme drucken über MQTT. |
 | 🌍 **Fünf Sprachen** | Deutsch, Englisch, Französisch, Spanisch, Italienisch. |
 
 ## 🚀 In drei Schritten startklar
