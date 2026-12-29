@@ -70,7 +70,7 @@ P-Toucher adds its own page to the sidebar:
 ![The P-Toucher page](img/en/01_main.png)
 
 - At the top you see the state of each printer. **⟳ Check status** checks all of them; a browser printer is checked by the browser itself.
-- Below are the tabs **Device labels**, **Labels**, **Cable label** and **Custom label**. The **Device labels** tab shows how many new devices are waiting, e.g. “Device labels (2 new)”. Inside, the new devices are at the top and the device search below.
+- Below are the tabs **Device labels**, **Cable label**, **Custom label** and **Labels**. The **Device labels** tab shows how many new devices are waiting, e.g. “Device labels (2 new)”. Inside, the new devices are at the top under **Detected devices** – the heading stays even when the list is empty – and **Find a device** below.
 - The **gear** at the top right opens the settings.
 
 ### New devices
