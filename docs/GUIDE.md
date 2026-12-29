@@ -102,7 +102,7 @@ The **Labels** tab has three lists.
 
 *Status* tells you what went wrong. Once the printer is ready again, print the job with **Retry**. Failed jobs are not retried on their own, so no tape is used without you noticing.
 
-**Printed** – at the top, all devices that already got a device label; **Print again** prints it once more. Below, under **Custom and cable labels**, all printed custom and cable labels, newest first, each with preview, type and date. **Print again** prints the label as it was, **Delete** removes it from the list without asking. The same label appears only once and moves to the top when printed again.
+**Printed** – everything printed so far in one list, newest first: device labels, custom labels and cable labels. The buttons above filter by origin: **All**, **Device labels**, **Custom labels** or **Cable labels**, each with its count. **Print again** prints a label once more; custom and cable labels show a small preview, and **Delete** removes them from the list without asking. The same label appears only once and moves to the top when printed again.
 
 ![Printed](img/en/08_printed.png)
 

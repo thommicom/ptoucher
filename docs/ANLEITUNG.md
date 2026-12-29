@@ -102,7 +102,7 @@ Der Reiter **Labels** hat drei Listen.
 
 Unter *Status* steht, was schiefging. Ist der Drucker wieder bereit, druckst du den Auftrag mit **Erneut**. Fehlgeschlagene Aufträge werden nicht von selbst wiederholt, damit nicht unbemerkt Band verbraucht wird.
 
-**Gedruckt** – oben alle Geräte, für die schon ein Gerätelabel gedruckt wurde; mit **Erneut drucken** druckst du es noch einmal. Darunter stehen unter **Eigene Labels und Kabellabel** alle gedruckten eigenen Labels und Kabellabel, neueste zuerst, jeweils mit Vorschau, Art und Datum. **Erneut drucken** druckt das Label so, wie es war, **Löschen** nimmt es ohne Rückfrage aus der Liste. Dasselbe Label steht nur einmal da und rückt beim nächsten Druck nach oben.
+**Gedruckt** – alles, was schon gedruckt wurde, in einer Liste, neueste zuerst: Gerätelabels, eigene Labels und Kabellabel. Die Knöpfe darüber filtern nach Herkunft: **Alle**, **Gerätelabels**, **Eigene Labels** oder **Kabellabel**, jeweils mit Anzahl. **Erneut drucken** druckt ein Label noch einmal; eigene Labels und Kabellabel zeigen dazu eine kleine Vorschau, und **Löschen** nimmt sie ohne Rückfrage aus der Liste. Dasselbe Label steht nur einmal da und rückt beim nächsten Druck nach oben.
 
 ![Gedruckt](img/08_printed.png)
 
