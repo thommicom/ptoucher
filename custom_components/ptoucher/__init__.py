@@ -285,9 +285,11 @@ class LabelManager:
                             and not j.get("items") and (j.get("lines") or j.get("url"))):
                         self._remember_custom(j)
             self._job_no = data.get("job_no", 0)
+            # Nach einem Neustart nichts von selbst drucken: offene Auftraege warten, bis man sie mit "Erneut" anstoesst
             for j in self.queue:
-                if j.get("status") == "druckt":
-                    j["status"] = "wartet"
+                if j.get("status") in ("druckt", "wartet") and not j.get("via"):
+                    j["status"] = "Fehler"
+                    j["error"] = "Nach einem Neustart angehalten – mit „Erneut“ drucken."
         # Alte Einstellungen bereinigen: Schnittarten und Neue-Geraete-Modi schliessen sich aus.
         # Es bleibt, was schon bisher galt: Halbschnitt vor ganzem Schnitt, Sofortdruck vor Nachfragen.
         # Schrift gibt es nicht mehr (z. B. aus einer frueheren Fassung): zurueck zur Standardschrift

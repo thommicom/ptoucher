@@ -132,7 +132,7 @@ Der Reiter **Labels** hat drei Listen. In allen dreien zeigt P-Toucher zu jedem 
 
 ![Warteschlange](img/07_queue.png)
 
-Unter *Status* steht, was schiefging. Ist der Drucker wieder bereit, druckst du den Auftrag mit **Erneut**. Fehlgeschlagene Aufträge werden nicht von selbst wiederholt, damit nicht unbemerkt Band verbraucht wird.
+Unter *Status* steht, was schiefging. Ist der Drucker wieder bereit, druckst du den Auftrag mit **Erneut**. Fehlgeschlagene Aufträge werden nicht von selbst wiederholt, damit nicht unbemerkt Band verbraucht wird. Dasselbe gilt nach einem Neustart von Home Assistant: Aufträge, die noch offen waren, bleiben mit dem Hinweis „Nach einem Neustart angehalten“ stehen, bis du sie mit **Erneut** druckst – so kommt nichts doppelt heraus.
 
 **Gedruckt** – alles, was schon gedruckt wurde, in einer Liste, neueste zuerst: Gerätelabels, eigene Labels und Kabellabel. Die Knöpfe darüber filtern nach Herkunft: **Alle**, **Gerätelabels**, **Eigene Labels** oder **Kabellabel**, jeweils mit Anzahl. **Erneut drucken** öffnet den Druckdialog mit Vorschau, vorbelegt mit Inhalt und Optionen vom letzten Druck – bei eigenen Labels und Kabellabeln im jeweiligen Reiter, wo du vor dem Druck noch alles ändern kannst; jedes Label zeigt eine kleine Vorschau (Gerätelabels so, wie sie zuletzt gedruckt wurden), und bei eigenen Labels und Kabellabeln nimmt **Löschen** sie ohne Rückfrage aus der Liste. Dasselbe Label steht nur einmal da und rückt beim nächsten Druck nach oben.
 
