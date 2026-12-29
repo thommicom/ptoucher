@@ -1629,7 +1629,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     this._histPrev = this._histPrev || {};
     const todo = L.filter((it) => !(this._lpKey(it) in this._histPrev));
     const tab = this._tab;
-    const devs = (tab === "printed" ? (this._data.printed || []) : tab === "hidden" ? (this._data.hidden || []) : [])
+    const devs = (tab === "printed" ? (this._data.printed || []) : tab === "hidden" ? (this._data.hidden || []) : tab === "new" ? (this._data.new || []) : [])
       .filter((r) => !(this._dpKey(r) in this._histPrev));
     const jobs = tab === "queue" ? (this._data.queue || []).filter((j) => j.status !== "fertig" && this._qpReq(j) && !(this._qpKey(j) in this._histPrev)) : [];
     if (tab !== "printed") todo.length = 0;
@@ -1768,7 +1768,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     return `
       <tr class="${r.default_name ? "warn" : ""}">
         <td class="c"><input type="checkbox" class="sel" data-id="${id}" ${this._sel.has(r.device_id) ? "checked" : ""}/></td>
-        <td>${(this._tab === "printed" || this._tab === "hidden") && this._prevOn() ? `<div class="hprev" data-dev="${id}">${(this._histPrev || {})[this._dpKey(r)] ? `<img src="${this._histPrev[this._dpKey(r)]}" alt="Vorschau"/>` : '<span class="sub">Vorschau …</span>'}</div>` : ""}<b>${this._esc(shown)}</b>
+        <td>${(this._tab === "printed" || this._tab === "hidden" || (this._tab === "new" && (this._data.new || []).some((x) => x.device_id === r.device_id))) && this._prevOn() ? `<div class="hprev" data-dev="${id}">${(this._histPrev || {})[this._dpKey(r)] ? `<img src="${this._histPrev[this._dpKey(r)]}" alt="Vorschau"/>` : '<span class="sub">Vorschau …</span>'}</div>` : ""}<b>${this._esc(shown)}</b>
           ${r.default_name ? '<div class="hint">nur Standardname – gegebenenfalls umbenennen</div>' : ""}
           ${this._entsHtml(r)}</td>
         <td>${this._esc(r.area_name || "")}</td>
@@ -2058,7 +2058,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     let body = "";
     if (this._tab === "new") {
       const shown = d.new.slice(0, this._newLimit);
-      body = `<h3 class="newsec">Erkannte Geräte</h3>` + this._table(shown, "Keine neuen Geräte.");
+      body = `<div class="pfilter"><h3 class="newsec">Erkannte Geräte</h3>${this._prevChk()}</div>` + this._table(shown, "Keine neuen Geräte.");
       if (d.new.length > this._newLimit) {
         body += `<div class="more"><button data-act="more">10 weitere anzeigen</button>
           <span class="sub">${shown.length} von ${d.new.length}</span></div>`;
@@ -2171,7 +2171,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
         [hidden] { display:none !important; }
         .searchsec { margin-top:22px; padding-top:14px; border-top:2px solid var(--divider-color); }
         .searchsec h3 { margin:0 0 4px; }
-        h3.newsec { margin:0 0 6px; }
+        h3.newsec { margin:0 10px 0 0; }
         .xmode { margin:0 0 10px; padding:8px 12px; border:1px solid var(--divider-color); border-radius:8px; background:var(--secondary-background-color); }
         .pfilter { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 8px; }
         .pfilter label.pprev { display:flex; align-items:center; gap:4px; margin-left:8px; cursor:pointer; }
@@ -2254,7 +2254,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     const root = this.shadowRoot;
     if (this._en()) translateTree(root);
     if (this._tab === "custom") this._loadHistPrev();
-    if (["printed", "hidden", "queue"].includes(this._tab)) this._loadLabelPrev();
+    if (["printed", "hidden", "queue", "new"].includes(this._tab)) this._loadLabelPrev();
     if (keepX) { const c = root.querySelector(".card"); if (c) c.scrollLeft = keepX; }
     root.querySelectorAll("button[data-tab]").forEach((b) => b.addEventListener("click", () => {
       if (this._tab === "settings" && Object.keys(this._draft || {}).length && b.dataset.tab !== "settings"
