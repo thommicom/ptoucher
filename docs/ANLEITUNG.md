@@ -180,6 +180,19 @@ data:
   line2: "{{ now().strftime('%d.%m.%Y') }}"
 ```
 
+### Andere Programme über MQTT
+
+Unter *Einstellungen → Schnittstellen* lässt sich **„Druckaufträge über MQTT annehmen“** einschalten. P-Toucher nutzt dafür den MQTT-Broker, der in Home Assistant schon eingerichtet ist. Dann können zum Beispiel Node-RED, ioBroker, openHAB oder ein eigenes Skript Labels drucken lassen:
+
+```
+ptoucher/print          {"lines": ["Gäste-WLAN", "Passwort hinten"], "qr": "WIFI:T:WPA;S:Gast;P:geheim;;"}
+ptoucher/print          Zeile 1|Zeile 2
+ptoucher/print_device   {"entity_id": "light.kueche"}
+ptoucher/print_cable    {"text": "Patch 12", "diameter": 6, "qr": "Switch 3 Port 12"}
+```
+
+Freiwillig dazu: `"copies"`, `"printer"` (ID des Druckers), `"options"` (zum Beispiel `{"frame": "round", "font": "arimo"}`) und `"ref"`. Die Rückmeldung zu jedem Auftrag kommt auf `ptoucher/job` mit `queued`, `printed` oder `error`, samt deinem `ref`. Das Thema „ptoucher“ lässt sich in den Einstellungen ändern.
+
 ## 11. Wenn etwas nicht klappt
 
 - **„Drucker nicht erreichbar“** – Ist der P-Touch an? Hängt er vielleicht gerade per USB an einem Rechner? Dann ist er für Bluetooth belegt.

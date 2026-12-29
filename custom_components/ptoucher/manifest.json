@@ -4,6 +4,7 @@
   "after_dependencies": [
     "bluetooth",
     "mobile_app",
+    "mqtt",
     "notify",
     "persistent_notification",
     "zeroconf"
@@ -26,5 +27,5 @@
     "segno==1.6.1"
   ],
   "single_config_entry": true,
-  "version": "0.15.0"
+  "version": "0.16.0"
 }

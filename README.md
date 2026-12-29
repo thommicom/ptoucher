@@ -122,6 +122,19 @@ data:
 
 If the tape is empty, the cassette is missing or inserted wrongly, you get a warning; the job stays in the queue.
 
+### Other programs via MQTT
+
+Under *Settings → Interfaces* you can turn on **“Accept print jobs via MQTT”**. P-Toucher uses the MQTT broker already set up in Home Assistant. Then Node-RED, ioBroker, openHAB or your own script can print labels:
+
+```
+ptoucher/print          {"lines": ["Guest Wi-Fi", "Password on the back"], "qr": "WIFI:T:WPA;S:Guest;P:secret;;"}
+ptoucher/print          Line 1|Line 2
+ptoucher/print_device   {"entity_id": "light.kitchen"}
+ptoucher/print_cable    {"text": "Patch 12", "diameter": 6, "qr": "Switch 3 port 12"}
+```
+
+Optional: `"copies"`, `"printer"` (printer ID), `"options"` (e.g. `{"frame": "round", "font": "arimo"}`) and `"ref"`. Feedback for every job comes on `ptoucher/job` with `queued`, `printed` or `error`, plus your `ref`. The topic “ptoucher” can be changed in the settings.
+
 ## Languages
 English, German, French, Spanish, Italian. Default: the Home Assistant system language.
 You can change it during setup, in the sidebar under P-Toucher → Settings, and on the device page.

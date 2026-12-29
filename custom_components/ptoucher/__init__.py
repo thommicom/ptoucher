@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
 import time
@@ -270,6 +271,92 @@ class LabelManager:
         for u in self._unsubs:
             u()
         self._unsubs.clear()
+        self._mqtt_stop()
+
+    # ---------- Schnittstelle fuer andere Programme (MQTT) ----------
+    def _mqtt_stop(self) -> None:
+        for u in getattr(self, "_mqtt_unsubs", []):
+            u()
+        self._mqtt_unsubs = []
+
+    def mqtt_base(self) -> str:
+        return str(self.setting("mqtt_topic") or "ptoucher").strip("/")
+
+    async def mqtt_update(self) -> None:
+        """MQTT ein- oder ausschalten: lauscht auf <thema>/print, /print_device und /print_cable."""
+        self._mqtt_stop()
+        if not self.setting("mqtt_enabled"):
+            return
+        if "mqtt" not in self.hass.config.components:
+            _LOGGER.warning("P-Toucher: MQTT ist eingeschaltet, aber in Home Assistant ist keine MQTT-Integration eingerichtet")
+            return
+        from homeassistant.components import mqtt
+
+        base = self.mqtt_base()
+        for cmd in ("print", "print_device", "print_cable"):
+            self._mqtt_unsubs.append(await mqtt.async_subscribe(
+                self.hass, f"{base}/{cmd}", self._mqtt_handler(cmd)))
+        await self._mqtt_send("status", {"online": True})
+
+    def _mqtt_handler(self, cmd: str):
+        @callback
+        def _handle(msg) -> None:
+            self.hass.async_create_task(self._on_mqtt(cmd, msg.payload))
+        return _handle
+
+    async def _mqtt_send(self, sub: str, data: dict) -> None:
+        if not self.setting("mqtt_enabled") or "mqtt" not in self.hass.config.components:
+            return
+        from homeassistant.components import mqtt
+        try:
+            await mqtt.async_publish(self.hass, f"{self.mqtt_base()}/{sub}", json.dumps(data, ensure_ascii=False),
+                                     retain=sub == "status")
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("MQTT senden fehlgeschlagen: %s", err)
+
+    def mqtt_job(self, job: dict) -> None:
+        """Stand eines Auftrags auf <thema>/job melden (fuer Programme, die drucken lassen)."""
+        state = {"wartet": "queued", "druckt": "printing", "fertig": "printed", "Fehler": "error"}.get(job.get("status"), job.get("status"))
+        self.hass.async_create_task(self._mqtt_send("job", {
+            "job": job.get("id"), "state": state, "error": job.get("error") or "", "ref": job.get("ref") or ""}))
+
+    async def _on_mqtt(self, cmd: str, payload) -> None:
+        """Druckauftrag aus MQTT. Nutzlast: JSON, oder bei print einfach Text (Zeilen mit | trennen)."""
+        if isinstance(payload, bytes):
+            payload = payload.decode("utf-8", "replace")
+        try:
+            data = json.loads(payload) if str(payload).strip().startswith("{") else {"text": str(payload)}
+        except ValueError:
+            data = {"text": str(payload)}
+        ref = str(data.get("ref") or "")[:64]
+        common = {"copies": data.get("copies"), "printer": data.get("printer") or None,
+                  "opts": data.get("options") or data.get("opts")}
+        job = None
+        try:
+            if cmd == "print":
+                lines = data.get("lines")
+                if lines is None:
+                    lines = str(data.get("text") or "").replace("\n", "|").split("|")
+                job = self.enqueue_custom([str(x) for x in lines][:3], str(data.get("qr") or ""), **common)
+            elif cmd == "print_device":
+                did = str(data.get("device_id") or "")
+                if not did and data.get("entity_id"):
+                    ent = er.async_get(self.hass).async_get(str(data["entity_id"]))
+                    did = ent.device_id if ent and ent.device_id else ""
+                if did:
+                    job = self.enqueue(did, data.get("fields"), copies=common["copies"],
+                                       printer=common["printer"], opts=common["opts"])
+            elif cmd == "print_cable":
+                job = self.enqueue_custom([], None, {"text": data.get("text"), "diameter": data.get("diameter", 6),
+                                                     "kind": data.get("kind", "flag"), "qr": data.get("qr")}, **common)
+        except Exception as err:  # noqa: BLE001
+            await self._mqtt_send("job", {"job": None, "state": "rejected", "error": str(err), "ref": ref})
+            return
+        if job is None:
+            await self._mqtt_send("job", {"job": None, "state": "rejected", "error": "nothing to print", "ref": ref})
+            return
+        job["ref"] = ref
+        self.mqtt_job(job)
 
     # ---------- neue Geraete ----------
     @callback
@@ -406,6 +493,8 @@ class LabelManager:
         )
         if key.startswith("keep_"):
             self.hass.async_create_task(self._cleanup())
+        if key in ("mqtt_enabled", "mqtt_topic"):
+            await self.mqtt_update()
         if key == CONF_SHOW_SIDEBAR:
             frontend.async_remove_panel(self.hass, PANEL_URL, warn_if_unknown=False)
             await _setup_panel(self.hass, bool(value))
@@ -690,6 +779,7 @@ class LabelManager:
             except (PrinterError, OSError) as err:
                 job["status"] = "Fehler"
                 job["error"] = str(err)
+                self.mqtt_job(job)
                 self.set_state(prn["id"], {**self.state(prn["id"]), "ok": False, "text": str(err), "at": time.time()})
                 _LOGGER.warning("Druckauftrag %s: %s", job["id"], err)
                 self.notify()
@@ -709,6 +799,7 @@ class LabelManager:
     async def _job_done(self, job: dict) -> None:
         """Auftrag als gedruckt abschliessen (Drucker in Home Assistant oder am Browser)."""
         job["status"] = "fertig"
+        self.mqtt_job(job)
         job["done"] = time.time()
         self.notify()
         self.set_state(job.get("printer"), {**self.state(job.get("printer")), "ok": True, "text": "zuletzt erfolgreich gedruckt", "at": time.time()})
@@ -1429,7 +1520,7 @@ def font_list(mgr) -> list[dict]:
 
 SETTING_KEYS = {
     "auto_cut": bool, "half_cut": bool, "chain": bool, "ask_on_new": bool, "auto_print": bool,
-    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str, "frame": str, "high_res": bool, "mirror": bool,
+    "show_sidebar": bool, "margin_mm": float, "trail_mm": float, "max_len_mm": float, "copies": int, "font": str, "orientation": str, "frame": str, "high_res": bool, "mirror": bool, "mqtt_enabled": bool, "mqtt_topic": str,
     "default_fields": list, "field_order": list, "default_printer": str, "notify_targets": list, "language": str,
     "keep_new_h": float, "keep_hidden_d": float, "keep_printed_d": float, "keep_queue_d": float, "url_mode": str, "custom_url": str,
     "fonts_hidden": list,
@@ -1489,6 +1580,10 @@ async def ws_set(hass, connection, msg):
             elif key == "frame":
                 if value not in FRAME_KEYS:
                     raise ValueError("unbekannter Rahmen")
+            elif key == "mqtt_topic":
+                value = str(value).strip().strip("/")
+                if not value or any(c in value for c in "#+ "):
+                    raise ValueError("ungueltiges Thema (keine Leerzeichen, kein # oder +)")
             elif key == "url_mode":
                 if value not in ("internal", "custom"):
                     raise ValueError("unbekannter Modus")
@@ -1644,6 +1739,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.async_add_executor_job(lambda: printer.USER_FONT_DIR.mkdir(parents=True, exist_ok=True))
     mgr = LabelManager(hass, entry)
     await mgr.async_start()
+    await mgr.mqtt_update()
     entry.runtime_data = mgr
     hass.data[DOMAIN] = mgr
 
