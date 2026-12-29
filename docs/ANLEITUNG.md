@@ -114,7 +114,7 @@ Ein gelber Balken mit „nur Standardname“ heißt: Das Gerät hat noch seinen 
 
 Die Suche startet schon beim Tippen. Mit den Haken darunter legst du fest, worin gesucht wird: Gerätename, Entitäten, Bereich, Hersteller und Modell. Die Suche findet alle Geräte in Home Assistant, auch ältere und solche ohne Entität.
 
-Jedes Gerät steht dort – wie in allen Listen – in einer Zeile. Unter dem Namen steht die erste Entität des Geräts. Hat es mehrere (etwa Temperatur und Luftfeuchtigkeit), steht daneben „+1 weitere“; ein Tipp darauf klappt alle Entitäten des Geräts auf. Ein Tipp auf eine Entität öffnet sie in Home Assistant.
+Jedes Gerät steht dort – wie in allen Listen – in einer Zeile. Unter dem Namen steht, wie viele Entitäten das Gerät hat (etwa „3 Entitäten“ für Temperatur, Luftfeuchtigkeit und Luftdruck); ein Tipp darauf klappt sie alle auf. Ein Tipp auf eine Entität öffnet sie in Home Assistant.
 
 ## 8. Eigenes Label und Kabellabel
 
