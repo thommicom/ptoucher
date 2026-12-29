@@ -1256,7 +1256,8 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     if (!kt.dev) {
       // Ohne Ziel: gleich ein freies Feld, leer = kein QR-Code
       return `<label class="row">QR-Code (optional) <input id="kqr" class="wide" placeholder="z. B. Zielport, Patchfeld oder Webadresse" value="${this._esc(this._cable.qr || "")}"/></label>
-      <div class="sub">Leer lassen, dann kommt kein QR-Code aufs Label.</div>`;
+      <div class="sub">Leer lassen, dann kommt kein QR-Code aufs Label.</div>
+      ${this._qrPosCtrl("jok", this._jo || {})}`;
     }
     const mode = kt.qrMode !== undefined ? kt.qrMode : ((this._cable.qr || "").trim() ? "own" : "");
     return `<label class="row">QR-Code <select id="ktqrmode">
