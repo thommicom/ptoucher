@@ -1249,6 +1249,10 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     const dot = p.ok === true ? "ok" : p.ok === false ? "bad" : "unk";
     const when = p.at ? " (" + new Date(p.at * 1000).toLocaleTimeString("de-DE") + ")" : "";
 
+    // Waagerechte Scrollposition der Liste merken: sonst springt sie beim Neuaufbau (neue Daten) nach links
+    const oldCard = this.shadowRoot.querySelector(".card");
+    const keepX = oldCard && this._lastTab === this._tab ? oldCard.scrollLeft : 0;
+    this._lastTab = this._tab;
     this.shadowRoot.innerHTML = `
       <style>
         :host { display:block; padding:16px; font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif);
@@ -1371,6 +1375,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
 
     const root = this.shadowRoot;
     if (this._en()) translateTree(root);
+    if (keepX) { const c = root.querySelector(".card"); if (c) c.scrollLeft = keepX; }
     root.querySelectorAll("button[data-tab]").forEach((b) => b.addEventListener("click", () => {
       if (this._tab === "settings" && Object.keys(this._draft || {}).length && b.dataset.tab !== "settings"
           && !confirm(tr("Ungespeicherte Änderungen verwerfen?"))) return;
