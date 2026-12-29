@@ -276,7 +276,7 @@ class PtouchLabelPanel extends HTMLElement {
   _tapeHint(pid) {
     const p = this._prnInfo(pid);
     const head = p.tape_mm ? `Eingelegt: ${p.tape_mm}-mm-Band – bis ${p.max_lines} Zeilen.` : `Band noch nicht erkannt („Status prüfen“) – bis dahin gilt 12 mm: bis 5 Zeilen.`;
-    return `<span>${head}</span> <span>Wie viele Zeilen passen, hängt von der Bandbreite ab: 6 mm 2, 9 mm 3, 12 mm 5, 18 mm 8, 24 mm 9. Was nicht aufs Band passt, ist ausgegraut. Ab vier Zeilen auf 12-mm-Band wird die Schrift sehr klein.</span>`;
+    return `<span>${head}</span> <span class="info" title="Wie viele Zeilen passen, hängt von der Bandbreite ab: 6 mm 2, 9 mm 3, 12 mm 5, 18 mm 8, 24 mm 9. Was nicht aufs Band passt, ist ausgegraut. Ab vier Zeilen auf 12-mm-Band wird die Schrift sehr klein.">ⓘ</span>`;
   }
 
   // Geraetelabel: Felder ausgrauen, sobald so viele Textzeilen gewaehlt sind, wie aufs Band passen
