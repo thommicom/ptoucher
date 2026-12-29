@@ -929,21 +929,24 @@ class LabelManager:
         job["done"] = time.time()
         self.notify()
         self.set_state(job.get("printer"), {**self.state(job.get("printer")), "ok": True, "text": "zuletzt erfolgreich gedruckt", "at": time.time()})
+        # Aussehen zum Zeitpunkt des Drucks festhalten: Vorschau und „Erneut drucken“ unter Gedruckt bleiben so,
+        # wie das Label herauskam – auch wenn sich danach die Einstellungen aendern
+        snap = {**job, "opts": clean_job_opts({**self.print_settings(), **(job.get("opts") or {})})}
         for did in [job["device_id"]] if job.get("device_id") else [it["device_id"] for it in job.get("items") or [] if it.get("device_id")]:
             meta = self.devices.setdefault(did, {"added": time.time(), "printed": False, "hidden": False})
             meta["printed"] = True
             meta["printed_at"] = time.time()
             if job.get("fields"):
                 # Optionen dieses Drucks merken: „Erneut drucken“ belegt den Dialog damit vor
-                meta["last"] = {"fields": job["fields"], "texts": job.get("texts") or {}, "opts": job.get("opts") or {},
+                meta["last"] = {"fields": job["fields"], "texts": job.get("texts") or {}, "opts": snap["opts"],
                                 "copies": job.get("copies") or 1, "printer": job.get("printer") or "", "at": time.time()}
             # Nachfrage zu diesem Geraet erledigt: Meldung in Home Assistant und auf dem Handy entfernen
             self.pending.discard(did)
             await self._clear(did)
         if job.get("custom"):
-            self._remember_custom(job)
+            self._remember_custom(snap)
         if job.get("custom") or job.get("cable"):
-            self._remember_label(job)
+            self._remember_label(snap)
         # nur die letzten 100 fertigen behalten
         done = [j for j in self.queue if j["status"] == "fertig"]
         for old in done[:-100]:
