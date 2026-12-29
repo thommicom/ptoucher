@@ -62,7 +62,7 @@ Unter **Alle Optionen** kannst du für diesen einen Druck alles anpassen:
 ![Alle Optionen](img/03_options.png)
 
 - **Drucker** – einen anderen Drucker als den Standarddrucker wählen.
-- **Aufs Label** – Name, Entitäts-ID, Bereich, Integration und QR-Code an- oder abwählen (ab Werk sind Name, Bereich und QR-Code an), dazu bis zu acht freie Zeilen. In den Textfeldern kannst du einen abweichenden Text nur fürs Label eintragen. Leer bedeutet: so, wie es grau darin steht.
+- **Aufs Label** – Name, Entitäts-ID, Bereich, Integration und QR-Code an- oder abwählen (ab Werk sind Name, Bereich und QR-Code an), dazu bis zu acht freie Zeilen. In den Textfeldern kannst du einen abweichenden Text nur fürs Label eintragen. Leer bedeutet: so, wie es grau darin steht. Hat das Gerät mehrere Entitäten, wählst du bei der Entitäts-ID aus einer Liste, welche aufs Label kommt; „Eigener Text …“ öffnet stattdessen ein Textfeld.
 - **Schrift und Ausrichtung** – Schriftart und ob der Text entlang des Bands, quer oder Buchstabe für Buchstabe untereinander steht.
 - **Schneiden und Band** – Schnitt, Ränder, maximale Länge, Kopien.
 - **Vorschau** – zeigt das Label mit genau diesen Einstellungen, bevor du druckst.
