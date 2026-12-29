@@ -1036,9 +1036,23 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
 
   _ktIntegrations(devId) {
     const doms = new Set();
-    for (const e of Object.values(this._hass.entities || {})) if (e.device_id === devId && e.platform) doms.add(e.platform);
+    const d = (this._hass.devices || {})[devId];
+    // Integration ueber die Konfigurationseintraege des Geraets (klappt auch ohne aktive Entitaeten)
+    for (const id of (d && d.config_entries) || []) if (this._ktEntries && this._ktEntries[id]) doms.add(this._ktEntries[id]);
+    if (!doms.size) for (const e of Object.values(this._hass.entities || {})) if (e.device_id === devId && e.platform) doms.add(e.platform);
     return [...doms];
   }
+
+  _ktLoadEntries() {
+    if (this._ktEntries || this._ktEntLoading) return;
+    this._ktEntLoading = true;
+    this._hass.callWS({ type: "config_entries/get" })
+      .then((l) => { this._ktEntries = Object.fromEntries(l.map((e) => [e.entry_id, e.domain])); })
+      .catch(() => { this._ktEntries = {}; })
+      .finally(() => { this._ktEntLoading = false; });
+  }
+
+  _ktIsPortDev(d) { return !!(d && d.via_device_id && /^port\s*\d+/i.test(d.name_by_user || d.name || "")); }
 
   _ktDomTitle(dom) {
     let t = "";
@@ -1051,15 +1065,17 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     if (q.length < 2) return [];
     const areas = this._hass.areas || {};
     const out = [];
+    this._ktLoadEntries();
     for (const d of Object.values(this._hass.devices || {})) {
-      if (d.entry_type === "service") continue;
+      if (d.entry_type === "service" || this._ktIsPortDev(d)) continue;
       const doms = this._ktIntegrations(d.id);
       const hay = [d.name, d.name_by_user, d.manufacturer, d.model, (areas[d.area_id] || {}).name, ...doms, ...doms.map((x) => this._ktDomTitle(x))]
         .filter(Boolean).join(" ").toLowerCase();
-      if (hay.includes(q)) out.push({ id: d.id, name: d.name_by_user || d.name || "?", area: (areas[d.area_id] || {}).name || "", dom: doms[0] || "" });
-      if (out.length >= 60) break;
+      if (hay.includes(q)) out.push({ id: d.id, name: d.name_by_user || d.name || "?", area: (areas[d.area_id] || {}).name || "", dom: doms[0] || "", ports: this._ktPorts(d.id).length });
+      if (out.length >= 80) break;
     }
-    out.sort((a, b) => (a.dom + a.name).localeCompare(b.dom + b.name));
+    // Nach Integration gruppiert; Geraete mit Ports (Switches, Router) zuerst
+    out.sort((a, b) => (a.dom || "~").localeCompare(b.dom || "~") || (b.ports > 0) - (a.ports > 0) || a.name.localeCompare(b.name));
     return out;
   }
 
@@ -1071,6 +1087,12 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
       const label = [e.entity_id, e.name, st && st.attributes.friendly_name].filter(Boolean).join(" ");
       for (const m of label.matchAll(/port[ _-]?(\d{1,3})/gi)) nums.add(Number(m[1]));
     }
+    // Ports als eigene Unter-Geraete (z. B. UniFi: „Port 5“ haengt am Switch)
+    for (const d of Object.values(this._hass.devices || {})) {
+      if (d.via_device_id !== devId) continue;
+      const m = /^port\s*(\d{1,3})/i.exec(d.name_by_user || d.name || "");
+      if (m) nums.add(Number(m[1]));
+    }
     return [...nums].sort((a, b) => a - b);
   }
 
@@ -1079,7 +1101,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     let html = "", last = null;
     for (const x of list) {
       if (x.dom !== last) { html += `<div class="ktgrp">${this._esc(x.dom ? this._ktDomTitle(x.dom) : "Sonstige")}</div>`; last = x.dom; }
-      html += `<button class="flat ktdev" data-act="ktpick" data-dev="${this._esc(x.id)}">${this._esc(x.name)}${x.area ? ` <span class="sub">(${this._esc(x.area)})</span>` : ""}</button>`;
+      html += `<button class="flat ktdev" data-act="ktpick" data-dev="${this._esc(x.id)}">${this._esc(x.name)}${x.ports ? ` <span class="sub">· ${x.ports} Ports</span>` : ""}${x.area ? ` <span class="sub">(${this._esc(x.area)})</span>` : ""}</button>`;
     }
     return html;
   }
