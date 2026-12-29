@@ -16,7 +16,7 @@ P-Toucher druckt Labels für deine Geräte in Home Assistant auf einem Brother P
   - [Standard und einzelner Druck](#standard-und-einzelner-druck)
 - [5. Nachfrage aufs Handy](#5-nachfrage-aufs-handy)
 - [6. Labels: Warteschlange, Gedruckt, Ausgeblendet](#6-labels-warteschlange-gedruckt-ausgeblendet)
-- [7. Geräte](#7-geräte)
+- [7. Gerät suchen](#7-gerät-suchen)
 - [8. Eigenes Label](#8-eigenes-label)
   - [Wie viele Zeilen passen?](#wie-viele-zeilen-passen)
 - [9. Kabellabel](#9-kabellabel)
@@ -70,7 +70,7 @@ P-Toucher bringt eine eigene Seite in der Seitenleiste mit:
 ![Die P-Toucher-Seite](img/01_main.png)
 
 - Oben steht der Zustand jedes Druckers. **⟳ Status prüfen** prüft alle Drucker, den am Browser prüft der Browser selbst.
-- Darunter die Reiter **Neue Geräte**, **Labels**, **Kabellabel**, **Eigenes Label** und **Geräte**.
+- Darunter die Reiter **Neue Geräte**, **Labels**, **Kabellabel** und **Eigenes Label**. Die Gerätesuche steht im Reiter **Neue Geräte** unter der Liste.
 - Das **Zahnrad** oben rechts öffnet die Einstellungen.
 
 ### Neue Geräte
@@ -79,7 +79,7 @@ Hier landet jedes Gerät, das neu in Home Assistant auftaucht. Mit **Label druck
 
 Mehrere Geräte auf einmal: links anhaken, dann **Ausgewählte drucken**, **Ausgewählte ausblenden** oder **Aus der Liste löschen**. **Ausgewählte drucken** bietet dieselben Optionen wie der Einzeldruck. Die Labels kommen dann als ein Streifen in einem Durchgang heraus, das spart den Vorlauf vor jedem Label. Mit Halbschnitt hängen sie zusammen und lassen sich einzeln abziehen.
 
-Geräte ohne Entität tauchen hier nicht auf, zum Beispiel WLAN-Geräte, die nur der Router gesehen hat. Über die Suche findest und druckst du sie trotzdem.
+Geräte ohne Entität tauchen hier nicht auf, zum Beispiel WLAN-Geräte, die nur der Router gesehen hat. Über die Suche darunter findest und druckst du sie trotzdem. Ein neues Gerät erscheint ohne Neuladen nach wenigen Sekunden in der Liste und verschwindet wieder, sobald sein Label gedruckt ist.
 
 ## 4. Ein Label drucken
 
@@ -140,7 +140,9 @@ Ein gelber Balken mit „nur Standardname“ heißt: Das Gerät hat noch seinen 
 
 **Ausgeblendet** – Geräte, die du nicht drucken willst. Von hier aus kannst du sie wieder einblenden oder endgültig aus der Liste löschen.
 
-## 7. Geräte
+## 7. Gerät suchen
+
+Die Suche steht im Reiter **Neue Geräte** unter der Liste der neuen Geräte, durch eine Linie abgesetzt. Geräte, die schon oben als neu stehen, tauchen in den Treffern nicht noch einmal auf.
 
 ![Suche](img/09_search.png)
 
@@ -230,7 +232,7 @@ Wie beim eigenen Label: Bild oder Icon dazu und festlegen, wo Bild und QR-Code s
 
 ## 10. Einstellungen
 
-**Expertenmodus** – ganz oben in den Einstellungen, ab Werk aus. Ohne ihn zeigt P-Toucher nur das Nötigste: Labels auswählen, Vorschau, Drucken. Ausgeblendet sind dann Schnitt, Band und Ränder, Druckerfunktionen, die Abschaltzeit, Aufräumen, Schnittstellen und der Werkszustand – auch im Druckdialog unter „Alle Optionen“. Was dort eingestellt ist, gilt trotzdem weiter. Beim Einschalten fragt P-Toucher mit einer Warnung nach, weil man dann wirklich alles einstellen kann.
+**Expertenmodus** – ganz oben in den Einstellungen, ab Werk aus. Ohne ihn zeigt P-Toucher nur das Nötigste: Labels auswählen, Vorschau, Drucken. Ausgeblendet sind dann Schnitt, Band und Ränder, Druckerfunktionen, die Abschaltzeit, Aufräumen, Schnittstellen und der Werkszustand – auch im Druckdialog unter „Alle Optionen“. Was dort eingestellt ist, gilt trotzdem weiter. Er schaltet sofort um, ohne Rückfrage. Darunter steht dann die Warnung, dass sich jetzt wirklich alles einstellen lässt.
 
 Alle Bereiche sind eingeklappt. Klapp den gewünschten auf, ändere etwas und drück **Speichern**.
 

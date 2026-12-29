@@ -16,7 +16,7 @@ P-Toucher prints labels for your Home Assistant devices on a Brother P-Touch: na
   - [Defaults and the single print](#defaults-and-the-single-print)
 - [5. Asking on your phone](#5-asking-on-your-phone)
 - [6. Labels: queue, printed, hidden](#6-labels-queue-printed-hidden)
-- [7. Devices](#7-devices)
+- [7. Find a device](#7-find-a-device)
 - [8. Custom labels](#8-custom-labels)
   - [How many lines fit?](#how-many-lines-fit)
 - [9. Cable labels](#9-cable-labels)
@@ -70,7 +70,7 @@ P-Toucher adds its own page to the sidebar:
 ![The P-Toucher page](img/en/01_main.png)
 
 - At the top you see the state of each printer. **⟳ Check status** checks all of them; a browser printer is checked by the browser itself.
-- Below are the tabs **New devices**, **Labels**, **Cable label**, **Custom label** and **Devices**.
+- Below are the tabs **New devices**, **Labels**, **Cable label** and **Custom label**. The device search sits in the **New devices** tab below the list.
 - The **gear** at the top right opens the settings.
 
 ### New devices
@@ -79,7 +79,7 @@ Every device that newly appears in Home Assistant lands here. **Print label** op
 
 Several at once: tick them on the left, then **Print selected**, **Hide selected** or **Delete from list**. **Print selected** offers the same options as a single print. The labels then come out as one strip in a single pass, which saves the lead-in before every label. With half cut they stay together and peel off one by one.
 
-Devices without any entity don't show up here, for example Wi-Fi clients that only the router has seen. You can still find and print them through the search.
+Devices without any entity don't show up here, for example Wi-Fi clients that only the router has seen. You can still find and print them through the search below. A new device shows up in the list within a few seconds without reloading and disappears once its label is printed.
 
 ## 4. Printing a label
 
@@ -140,7 +140,9 @@ A yellow bar saying “default name only” means the device still has its techn
 
 **Hidden** – devices you don't want to print. From here you can show them again or delete them from the list for good.
 
-## 7. Devices
+## 7. Find a device
+
+The search sits in the **New devices** tab below the list of new devices, separated by a line. Devices already listed as new at the top do not show up again in the results.
 
 ![Search](img/en/09_search.png)
 
@@ -230,7 +232,7 @@ As for custom labels: add an image or icon and choose where image and QR code si
 
 ## 10. Settings
 
-**Expert mode** – at the very top of the settings, off by default. Without it P-Toucher shows only the essentials: pick labels, preview, print. Hidden then are cutting, tape and margins, printer functions, auto power-off, clean-up, interfaces and factory reset – also in the print dialog under “All options”. Whatever is set there still applies. Turning it on asks with a warning, because you can then really change everything.
+**Expert mode** – at the very top of the settings, off by default. Without it P-Toucher shows only the essentials: pick labels, preview, print. Hidden then are cutting, tape and margins, printer functions, auto power-off, clean-up, interfaces and factory reset – also in the print dialog under “All options”. Whatever is set there still applies. It switches right away, without asking. A warning below it then says that you can now really change everything.
 
 All sections start folded. Open the one you need, change something and press **Save**.
 
