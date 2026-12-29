@@ -276,8 +276,8 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
             if qimg:
                 img.paste(qimg, (x + tw + gap, (height - qs) // 2))
 
-    if pic is not None or multi:
-        # Mit Bild oder mehreren Zeilen: Text, QR-Code und Bild als ein Block (wie beim eigenen Label); am zweiten Fahnenende gespiegelt angeordnet
+    if pic is not None or multi or invert:
+        # Mit Bild, mehreren Zeilen oder invertiert: Text, QR-Code und Bild als ein Block (wie beim eigenen Label); am zweiten Fahnenende gespiegelt angeordnet
         ip = image_pos if image_pos in POSITIONS else "left"
         qp = qr_pos if qr_pos in POSITIONS else "left"
         flip = {"left": "right", "right": "left"}
@@ -285,34 +285,57 @@ def render_cable(text, height=70, font=None, diameter_mm=6.0, kind="flag", qr=No
         b1 = _compose(txt, qr, height, font, "horizontal", None, invert, pic, ip, qp).convert("L")
         b2 = _compose(txt, qr, height, font, "horizontal", None, invert, pic, flip.get(ip, ip), flip.get(qp, qp)).convert("L")
         unit = max(b1.width, b2.width)
+        spans = {}
+        if invert and qr:
+            # Wo liegt der QR-Code im Block? Dort sind normale und invertierte Fassung gleich
+            nmod = segno.make(qr, error="l", micro=False).symbol_size(scale=1, border=0)[0]
+            for key, pos_i, pos_q, blk in ((1, ip, qp, b1), (2, flip.get(ip, ip), flip.get(qp, qp), b2)):
+                ref = _compose(txt, qr, height, font, "horizontal", None, False, pic, pos_i, pos_q).convert("L")
+                if ref.size != blk.size:
+                    continue
+                a, b = ref.load(), blk.load()
+                cols = [x for x in range(blk.width)
+                        if all(a[x, y] == b[x, y] for y in range(0, blk.height, 3)) and any(b[x, y] < 128 for y in range(blk.height))]
+                if cols:
+                    q0, q1 = cols[0], cols[-1] + 1
+                    spans[key] = (q0, q1, max(4, -(-3 * (q1 - q0) // nmod)))
 
         def block(img, x, qr_first=True):  # noqa: F811
             img.paste(b1 if qr_first else b2, (x, 0))
+            sp = spans.get(1 if qr_first else 2)
+            if sp:
+                # Invertiert: weisse Ruhezone links und rechts vom QR-Code, sonst lesen ihn viele Handys nicht
+                q0, q1, qz = sp
+                d = ImageDraw.Draw(img)
+                d.rectangle((max(0, x + q0 - qz), 0, x + q0 - 1, height - 1), fill=255)
+                d.rectangle((x + q1, 0, min(img.width - 1, x + q1 + qz - 1), height - 1), fill=255)
 
+    # Invertiert: schwarzer Grund, weisse Striche; der QR-Code bleibt schwarz auf weiss (wie beim eigenen Label)
+    bg, ink = (0, 255) if invert else (255, 0)
     if kind == "wrap":
         width = max(unit + 2 * m, circ + round(10 * DOTS_MM))
-        img = Image.new("L", (width, height), 255)
+        img = Image.new("L", (width, height), bg)
         x = m
         while x < width:
-            if (pic is not None or multi) and x > m and x + unit > width:
+            if (pic is not None or multi or invert) and x > m and x + unit > width:
                 break  # mit Bild nur ganze Bloecke, kein abgeschnittenes Bild am Ende
             block(img, x)
             x += unit + round(4 * DOTS_MM)
     else:
         width = m + unit + m + circ + m + unit + m
-        img = Image.new("L", (width, height), 255)
+        img = Image.new("L", (width, height), bg)
         d = ImageDraw.Draw(img)
         block(img, m, qr_first=True)
         block(img, width - m - unit, qr_first=False)
         a, b = 2 * m + unit, 2 * m + unit + circ
         for x in (a, b):
-            d.line((x, 0, x, height // 6), fill=0)
-            d.line((x, height - height // 6, x, height), fill=0)
+            d.line((x, 0, x, height // 6), fill=ink)
+            d.line((x, height - height // 6, x, height), fill=ink)
         # Mittelstrich: gestrichelte Knicklinie, hier liegt das Kabel – so treffen sich die Enden genau
         mx = (a + b) // 2
         dash = max(3, height // 14)
         for y in range(0, height, dash * 2):
-            d.line((mx, y, mx, min(height - 1, y + dash - 1)), fill=0)
+            d.line((mx, y, mx, min(height - 1, y + dash - 1)), fill=ink)
     return img.point(lambda v: 0 if v < 128 else 255).convert("1")
 
 
@@ -445,13 +468,11 @@ def render_job(lines, url, height=70, font=None, orientation="horizontal", cable
             return _compose(lines, url, height, font, orientation, frame, invert, pic,
                             image_pos if image_pos in POSITIONS else "left",
                             qr_pos if qr_pos in POSITIONS else default_qr)
-    if invert and cable and image and load_image(image) is not None:
-        # Mit Bild: Text und Bild umgekehrt, der QR-Code bleibt schwarz auf weiss (wie beim eigenen Label)
+    if invert and cable:
+        # Text, Bild und Grund umgekehrt, der QR-Code bleibt schwarz auf weiss (wie beim eigenen Label)
         return render_cable(cable.get("text", ""), height, "dejavu_condensed" if font == "system" else font,
                             cable.get("diameter", 6.0), cable.get("kind", "flag"), cable.get("qr") or None,
-                            load_image(image), image_pos, qr_pos, True)
-    if invert and cable:
-        return _neg(render_job(lines, url, height, font, orientation, cable, frame, False, image, image_pos, qr_pos)).convert("1")
+                            load_image(image) if image else None, image_pos, qr_pos, True)
     if invert:
         return _render_inverted(lines, url, height, font, orientation, cable, frame)
     if font == "system":
