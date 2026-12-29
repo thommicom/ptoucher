@@ -656,13 +656,32 @@ class LabelManager:
                      "qr": str(cable.get("qr") or "").strip()[:500] or None}
             lines, qr, name = [text], None, msgs.t(lg, "cable")
         else:
-            lines = [l.strip() for l in (lines or []) if l and l.strip()][:3]
+            lines = [l.strip() for l in (lines or []) if l and l.strip()][:5]
             qr = (qr or "").strip() or None
             if not lines and not qr:
                 return None
             name = msgs.t(lg, "custom")
         return self._push({"name": name, "lines": lines, "url": qr, "cable": cable, "custom": not cable,
                            "copies": self._copies(copies), "opts": clean_job_opts(opts)}, printer, via)
+
+    def enqueue_custom_strip(self, labels: list[dict], opts: dict | None = None, copies: int | None = None,
+                             via: str = "", printer: str | None = None) -> dict | None:
+        """Mehrere eigene Labels (Zeilen + QR) als ein Streifen in einem Durchgang."""
+        items = []
+        for lab in labels or []:
+            lines = [str(l).strip() for l in (lab.get("lines") or []) if l and str(l).strip()][:5]
+            qr = str(lab.get("qr") or "").strip()[:500] or None
+            if lines or qr:
+                items.append({"name": lines[0] if lines else "QR", "lines": lines, "url": qr})
+        if not items:
+            return None
+        if len(items) == 1:
+            return self.enqueue_custom(items[0]["lines"], items[0]["url"], copies=copies, via=via,
+                                       printer=printer, opts=opts)
+        lg = msgs.lang_of(self.hass, self.setting("language"))
+        return self._push({"name": msgs.t(lg, "strip", n=len(items)), "lines": [it["name"] for it in items],
+                           "url": None, "items": items, "copies": self._copies(copies),
+                           "opts": clean_job_opts(opts)}, printer, via)
 
     def enqueue_strip(self, device_ids: list[str], fields: list[str] | None = None, opts: dict | None = None,
                       copies: int | None = None, via: str = "", printer: str | None = None) -> dict | None:
@@ -803,7 +822,7 @@ class LabelManager:
         job["done"] = time.time()
         self.notify()
         self.set_state(job.get("printer"), {**self.state(job.get("printer")), "ok": True, "text": "zuletzt erfolgreich gedruckt", "at": time.time()})
-        for did in [job["device_id"]] if job.get("device_id") else [it["device_id"] for it in job.get("items") or []]:
+        for did in [job["device_id"]] if job.get("device_id") else [it["device_id"] for it in job.get("items") or [] if it.get("device_id")]:
             meta = self.devices.setdefault(did, {"added": time.time(), "printed": False, "hidden": False})
             meta["printed"] = True
             meta["printed_at"] = time.time()
@@ -1173,7 +1192,8 @@ def ws_print(hass, connection, msg):
 
 @websocket_api.websocket_command({
     vol.Required("type"): "ptoucher/print_strip",
-    vol.Required("device_ids"): [str],
+    vol.Optional("device_ids", default=[]): [str],
+    vol.Optional("labels"): [dict],
     vol.Optional("fields"): [str],
     vol.Optional("opts"): dict,
     vol.Optional("copies"): vol.All(vol.Coerce(int), vol.Range(min=1, max=10)),
@@ -1183,8 +1203,12 @@ def ws_print(hass, connection, msg):
 @callback
 def ws_print_strip(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
-        job = mgr.enqueue_strip(msg["device_ids"], msg.get("fields"), msg.get("opts"),
-                                msg.get("copies"), msg["via"], msg["printer"] or None)
+        if msg.get("labels"):
+            job = mgr.enqueue_custom_strip(msg["labels"], msg.get("opts"), msg.get("copies"),
+                                           msg["via"], msg["printer"] or None)
+        else:
+            job = mgr.enqueue_strip(msg["device_ids"], msg.get("fields"), msg.get("opts"),
+                                    msg.get("copies"), msg["via"], msg["printer"] or None)
         if job:
             connection.send_result(msg["id"], {"job": job["id"], "via": job.get("via", "")})
         else:

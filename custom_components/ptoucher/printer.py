@@ -370,6 +370,10 @@ def render_any(lines, url, height=70, font=None, orientation="horizontal"):
     return render_label(lines, url, height, font)
 
 
+# Bis zu fuenf Zeilen; ab vier Zeilen wird die Schrift auf 12-mm-Band sehr klein
+MAX_LINES = 5
+
+
 def render_label(lines: list[str], url: str | None, height: int = 70,
                  font: str | None = None) -> Image.Image:
     """Bis zu drei Textzeilen links, optional QR-Code rechts ueber volle Hoehe."""
@@ -391,8 +395,9 @@ def render_label(lines: list[str], url: str | None, height: int = 70,
                         fill=0,
                     )
 
-    sizes = {1: [0.62], 2: [0.46, 0.36], 3: [0.36, 0.28, 0.28]}[min(len(lines), 3)]
-    lines = lines[:3]
+    sizes = {1: [0.62], 2: [0.46, 0.36], 3: [0.36, 0.28, 0.28], 4: [0.25, 0.22, 0.22, 0.22],
+             5: [0.2, 0.18, 0.18, 0.18, 0.18]}[min(len(lines), MAX_LINES)]
+    lines = lines[:MAX_LINES]
     tmp = ImageDraw.Draw(Image.new("L", (10, 10), 255))
     fitted = [_fit(tmp, t, int(height * s), 700, font) for t, s in zip(lines, sizes)]
     text_w = int(max(tmp.textlength(t, font=f) for t, f in fitted))
