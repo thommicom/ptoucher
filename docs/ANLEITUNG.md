@@ -122,7 +122,8 @@ Jedes Gerät steht dort – wie in allen Listen – in einer Zeile. Unter dem Na
 
 - **Eigenes Label** – bis zu zwölf Zeilen freier Text (Empfehlung je Bandbreite siehe „Wie viele Zeilen passen?“), auf Wunsch mit QR-Code, zum Beispiel einer Webadresse oder dem WLAN-Zugang. **Vorschau** zeigt das Label vorher.
 - **Kabellabel** – *Fahne*: der Text steht an beiden Enden, die Mitte kommt ums Kabel und die Enden werden zusammengeklebt. *Umwickeln*: der Text wiederholt sich, das Label wird ums Kabel gewickelt. Dazu den Kabeldurchmesser eintragen. Auf Wunsch kommt neben den Text ein kleiner QR-Code, zum Beispiel mit dem Zielport.
-- **Druckoptionen** – eingeklappt darunter: Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien für diesen Druck. Vorbelegt mit den Einstellungen. Die Vorschau zeigt genau das, was gedruckt wird.
+- **Bild und Anordnung** – beim eigenen Label direkt unter den Zeilen: Bild oder Icon und wo Bild und QR-Code sitzen.
+- **Drucken …** – öffnet den Druckdialog wie bei den Geräten: „Jetzt drucken“ mit den Einstellungen, oder „Alle Optionen“ für Drucker, Schrift, Ausrichtung, **Rahmen**, Schnitt, Ränder und Kopien nur für diesen Druck. Die Vorschau zeigt genau das, was gedruckt wird.
 - **Verlauf** – jedes gedruckte eigene Label bleibt hier stehen, bis du es löschst. **Erneut drucken** druckt es gleich nochmal, **Übernehmen** holt Text, QR-Code und Optionen zum Bearbeiten in die Felder.
 
 **Rahmen:** dünne, dicke oder doppelte Linie, abgerundete Ecken, gestrichelt, gepunktet oder nur Eckwinkel. Den Standard legst du in den Einstellungen unter *Aussehen → Rahmen* fest; bei jedem einzelnen Druck lässt er sich in den Optionen ändern.

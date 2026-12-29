@@ -122,7 +122,8 @@ Each device has one row there – as in all lists. Below the name you see how ma
 
 - **Custom label** – up to twelve lines of free text (recommendation per tape width see “How many lines fit?”), optionally with a QR code, e.g. a web address or your Wi-Fi details. **Preview** shows the label first.
 - **Cable label** – *Flag*: the text sits at both ends, the middle goes around the cable and the ends are stuck together. *Wrap*: the text repeats and the label is wrapped around the cable. Enter the cable diameter. Optionally a small QR code goes next to the text, e.g. with the target port.
-- **Print options** – collapsed below: printer, font, orientation, **frame**, cutting, margins and copies for this print. Prefilled from the settings. The preview shows exactly what will be printed.
+- **Image and layout** – for the custom label right below the lines: image or icon and where image and QR code sit.
+- **Print …** – opens the print dialog like for devices: “Print now” with the settings, or “All options” for printer, font, orientation, **frame**, cutting, margins and copies for this print only. The preview shows exactly what will be printed.
 - **History** – every custom label you print stays here until you delete it. **Print again** prints it right away, **Use** loads text, QR code and options back into the fields for editing.
 
 **Frames:** thin, thick or double line, rounded corners, dashed, dotted or corner marks only. Set the default in the settings under *Appearance → Frame*; it can be changed for every single print in the options.
