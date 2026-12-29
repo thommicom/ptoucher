@@ -1887,7 +1887,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
     const more = this._joMore ? `
       <div class="jomore">
         ${this._joLast ? `<div class="lastnote">Vorbelegt mit den Optionen vom letzten Druck (${this._esc(this._lastWhen())}).
-          <button data-act="joreset" data-id="${id}" class="outline jodef">Standard aus den Einstellungen übernehmen</button></div>` : ""}
+          <button data-act="joreset" data-id="${id}" class="outline jodef">Auf Standard zurücksetzen</button></div>` : ""}
         ${this._joSections("printer")}
         <section><h4>Aufs Label ${this._tapeHint()}</h4>
           ${this._fieldsOrdered(this._data.field_order).map(([k, l]) => {
