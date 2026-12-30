@@ -209,12 +209,9 @@ class PtouchConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # 1c) Auf gut Glueck: Netzwerk, USB, schon in Home Assistant
     # 1b) USB am Home-Assistant-Server
     async def async_step_usb(self, user_input=None):
-        from .transport import usb_candidates, usb_product
+        from .transport import usb_printers
         self._unsuitable = set()
-        found = {}
-        for k in usb_candidates():
-            prod = usb_product(k)
-            found[k] = f"{prod} (USB {k[4:]})" if prod else f"USB {k[4:]}"
+        found = await self.hass.async_add_executor_job(usb_printers)
         return await self._pick("usb", found, user_input)
 
     # 1c) USB am Webbrowser: kein Test von hier aus, gedruckt wird ueber die P-Toucher-Seite

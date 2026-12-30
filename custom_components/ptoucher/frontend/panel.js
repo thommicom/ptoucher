@@ -823,7 +823,7 @@ class PtouchLabelPanel extends HTMLElement {
       for (const f of this._cfg.fonts) {
         const fam = "ptl_" + f.id;
         if (f.url && ![...document.fonts].some((x) => x.family === fam)) {
-          const ff = new FontFace(fam, `url(${f.url})`);
+          const ff = new FontFace(fam, `url("${f.url}")`);
           document.fonts.add(ff);
           ff.load().then(() => this._tab === "settings" && this._render()).catch(() => {});
         }
@@ -2546,7 +2546,7 @@ ${this._esc(st.mqtt_topic || "ptoucher")}/print_cable    {"text": "Patch 12", "d
           this._render(); break;
         case "imgdel":
           if (!confirm(tr("Bild aus der Bibliothek löschen?"))) break;
-          try { await this._hass.callWS({ type: "ptoucher/image_delete", id: b.dataset.img }); await this._loadImages(); await this._loadSettings(); } catch (e) { this._msg = String(e.message || e); }
+          try { await this._hass.callWS({ type: "ptoucher/image_delete", image_id: b.dataset.img }); await this._loadImages(); await this._loadSettings(); } catch (e) { this._msg = String(e.message || e); }
           this._render(); break;
         case "settingsreset":
           if (!confirm(tr("Wirklich alle Einstellungen auf Werkszustand zurücksetzen? Drucker, Verlauf und Warteschlange bleiben erhalten."))) break;

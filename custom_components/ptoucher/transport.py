@@ -108,3 +108,12 @@ def usb_candidates() -> list[str]:
         return [f"usb:{base}/{n}" for n in sorted(os.listdir(base)) if n.startswith("lp")]
     except OSError:
         return []
+
+
+def usb_printers() -> dict[str, str]:
+    """USB-Drucker mit Anzeigenamen. Liest Dateien: im Executor aufrufen."""
+    found = {}
+    for k in usb_candidates():
+        prod = usb_product(k)
+        found[k] = f"{prod} (USB {k[4:]})" if prod else f"USB {k[4:]}"
+    return found

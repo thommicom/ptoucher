@@ -6,15 +6,19 @@ import json
 import logging
 import re
 import time
+from datetime import timedelta
 from pathlib import Path
+from urllib.parse import quote
 
 import voluptuous as vol
+from aiohttp import web
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components import persistent_notification as pn
-from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.http import HomeAssistantView, StaticPathConfig
+from homeassistant.components.http.auth import async_sign_path
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import area_registry as ar
@@ -68,6 +72,8 @@ from . import msgs, printer
 from .printer import INIT, MAX_LINES, PrinterError, build_job, build_strip, check_status, power_get, power_set, power_supported, print_label, print_strip, query_status
 
 _LOGGER = logging.getLogger(__name__)
+
+USER_FONT_URL_LIFETIME = timedelta(hours=24)
 
 def _dev_entry_ids(dev) -> list:
     """Config-Entry-ID eines Geraets."""
@@ -1384,6 +1390,7 @@ def _need(hass, connection, msg):
 
 
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/data"})
+@websocket_api.require_admin
 @callback
 def ws_data(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1392,6 +1399,7 @@ def ws_data(hass, connection, msg):
 
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/search", vol.Required("query"): str,
                                   vol.Optional("scope"): [vol.In(["device", "entity", "area", "maker"])]})
+@websocket_api.require_admin
 @callback
 def ws_search(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1408,6 +1416,7 @@ def ws_search(hass, connection, msg):
     vol.Optional("via", default=""): vol.In(["", "browser"]),
     vol.Optional("printer", default=""): str,
 })
+@websocket_api.require_admin
 @callback
 def ws_print(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1430,6 +1439,7 @@ def ws_print(hass, connection, msg):
     vol.Optional("via", default=""): vol.In(["", "browser"]),
     vol.Optional("printer", default=""): str,
 })
+@websocket_api.require_admin
 @callback
 def ws_print_strip(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1450,6 +1460,7 @@ def ws_print_strip(hass, connection, msg):
     vol.Required("name"): str,
     vol.Required("data"): str,
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_font_add(hass, connection, msg):
     """Eigene Schrift (TTF/OTF) hochladen."""
@@ -1496,6 +1507,7 @@ async def ws_font_add(hass, connection, msg):
     vol.Required("type"): "ptoucher/font_remove",
     vol.Required("font"): str,
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_font_remove(hass, connection, msg):
     """Schrift aus der Liste nehmen: eigene wird geloescht, mitgelieferte ausgeblendet."""
@@ -1518,6 +1530,7 @@ async def ws_font_remove(hass, connection, msg):
 
 
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/images"})
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_images(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1530,6 +1543,7 @@ async def ws_images(hass, connection, msg):
     vol.Optional("name", default=""): str,
     vol.Optional("kind", default="upload"): str,
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_image_add(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1541,15 +1555,17 @@ async def ws_image_add(hass, connection, msg):
         connection.send_result(msg["id"], item)
 
 
-@websocket_api.websocket_command({vol.Required("type"): "ptoucher/image_delete", vol.Required("id"): str})
+@websocket_api.websocket_command({vol.Required("type"): "ptoucher/image_delete", vol.Required("image_id"): str})
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_image_delete(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
-        await mgr.image_delete(msg["id"])
+        await mgr.image_delete(msg["image_id"])
         connection.send_result(msg["id"], {"ok": True})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/settings_reset"})
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_settings_reset(hass, connection, msg):
     """Alle Einstellungen auf Werkszustand; die Drucker und der Standarddrucker bleiben."""
@@ -1570,6 +1586,7 @@ async def ws_settings_reset(hass, connection, msg):
 
 
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/font_restore"})
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_font_restore(hass, connection, msg):
     """Entfernte mitgelieferte Schriften wieder in die Liste holen."""
@@ -1590,6 +1607,7 @@ async def ws_font_restore(hass, connection, msg):
     vol.Optional("printer", default=""): str,
     vol.Optional("history", default=False): bool,
 })
+@websocket_api.require_admin
 @callback
 def ws_print_custom(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1608,6 +1626,7 @@ def ws_print_custom(hass, connection, msg):
     vol.Optional("via", default=""): vol.In(["", "browser"]),
     vol.Optional("printer", default=""): str,
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_label_hist(hass, connection, msg):
     """Gedruckte eigene Labels und Kabellabel: erneut drucken oder aus der Liste loeschen."""
@@ -1628,6 +1647,7 @@ async def ws_label_hist(hass, connection, msg):
     vol.Optional("via", default=""): vol.In(["", "browser"]),
     vol.Optional("printer", default=""): str,
 })
+@websocket_api.require_admin
 @callback
 def ws_feed_cut(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1642,6 +1662,7 @@ def ws_feed_cut(hass, connection, msg):
     vol.Optional("via", default=""): vol.In(["", "browser"]),
     vol.Optional("printer", default=""): str,
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_custom(hass, connection, msg):
     """Verlauf eigener Labels: erneut drucken oder loeschen."""
@@ -1661,6 +1682,7 @@ async def ws_custom(hass, connection, msg):
     vol.Required("type"): "ptoucher/forget",
     vol.Required("device_ids"): [str],
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_forget(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1673,6 +1695,7 @@ async def ws_forget(hass, connection, msg):
     vol.Required("device_id"): str,
     vol.Required("hidden"): bool,
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_hide(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1686,6 +1709,7 @@ async def ws_hide(hass, connection, msg):
     vol.Required("action"): vol.In(["delete", "retry", "reprint", "clear"]),
     vol.Optional("via"): vol.In(["", "browser"]),
 })
+@websocket_api.require_admin
 @callback
 def ws_job(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1710,6 +1734,7 @@ def ws_job(hass, connection, msg):
     vol.Optional("status", default=""): str,
     vol.Optional("error", default=""): str,
 })
+@websocket_api.require_admin
 @callback
 def ws_browser_status(hass, connection, msg):
     """Statusabfrage des Druckers am Browser: Ergebnis fuer Anzeige und Sensoren uebernehmen."""
@@ -1738,6 +1763,7 @@ def ws_browser_status(hass, connection, msg):
     vol.Required("type"): "ptoucher/browser_claim",
     vol.Required("job_id"): int,
 })
+@websocket_api.require_admin
 @callback
 def ws_browser_claim(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1749,6 +1775,7 @@ def ws_browser_claim(hass, connection, msg):
     vol.Required("job_id"): int,
     vol.Required("status"): str,
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_browser_job(hass, connection, msg):
     import base64
@@ -1779,6 +1806,7 @@ async def ws_browser_job(hass, connection, msg):
     vol.Optional("status", default=""): str,
     vol.Optional("unreachable", default=False): bool,
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_browser_done(hass, connection, msg):
     import base64
@@ -1796,6 +1824,7 @@ async def ws_browser_done(hass, connection, msg):
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/power", vol.Required("printer"): str,
                                    vol.Optional("ac"): vol.All(int, vol.Range(min=0, max=6)),
                                    vol.Optional("battery"): vol.All(int, vol.Range(min=0, max=6))})
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_power(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1809,6 +1838,7 @@ async def ws_power(hass, connection, msg):
 
 
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/check"})
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_check(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1889,6 +1919,27 @@ async def refresh_user_fonts(hass, mgr) -> None:
     _USER_FONTS.update(mgr.user_fonts)
 
 
+def _user_font_url(hass, name: str) -> str:
+    """Signierte Adresse einer eigenen Schrift: FontFace im Browser kann keinen Anmelde-Header mitschicken."""
+    path = f"{USER_FONTS_URL}/{quote(name)}"
+    signed = async_sign_path(hass, path, USER_FONT_URL_LIFETIME)
+    return f"{path}?{signed.rpartition('?')[2]}"
+
+
+class UserFontView(HomeAssistantView):
+    """Eigene Schriften nur mit Anmeldung oder signierter Adresse ausliefern."""
+
+    url = USER_FONTS_URL + "/{name}"
+    name = "api:ptoucher:userfont"
+    requires_auth = True
+
+    async def get(self, request: web.Request, name: str) -> web.StreamResponse:
+        # nur Dateien aus der eingelesenen Liste - damit ist auch kein Pfad ausserhalb moeglich
+        if name not in _USER_FONTS or printer.USER_FONT_DIR is None:
+            raise web.HTTPNotFound
+        return web.FileResponse(printer.USER_FONT_DIR / name)
+
+
 def font_list(mgr) -> list[dict]:
     """Schriften fuer die Auswahl: mitgelieferte (ohne entfernte) und eigene (aus der zwischengespeicherten Liste,
     damit die Ereignisschleife nie auf Dateizugriffe wartet)."""
@@ -1897,7 +1948,7 @@ def font_list(mgr) -> list[dict]:
            for fid, (label, fname) in FONTS.items() if fid == DEFAULT_FONT or fid not in hidden]
     for name in getattr(mgr, "user_fonts", None) or []:
         out.append({"id": USER_FONT_PREFIX + name, "label": Path(name).stem.replace("_", " "),
-                    "url": f"{USER_FONTS_URL}/{name}", "user": True})
+                    "url": _user_font_url(mgr.hass, name), "user": True})
     return out
 
 
@@ -1911,6 +1962,7 @@ SETTING_KEYS = {
 
 
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/settings"})
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_settings(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -1950,6 +2002,7 @@ def _printer_device_id(hass, mgr) -> str:
     vol.Required("key"): vol.In(list(SETTING_KEYS)),
     vol.Required("value"): vol.Any(bool, int, float, str, list),
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_set(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -2033,6 +2086,7 @@ async def ws_set(hass, connection, msg):
     vol.Optional("texts"): {str: str},
     vol.Optional("printer"): str,
 })
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_preview(hass, connection, msg):
     if mgr := _need(hass, connection, msg):
@@ -2085,9 +2139,9 @@ async def _setup_panel(hass: HomeAssistant, show: bool) -> None:
                     str(Path(__file__).parent / "fonts"),
                     True,
                 ),
-                StaticPathConfig(USER_FONTS_URL, str(printer.USER_FONT_DIR), False),
             ]
         )
+        hass.http.register_view(UserFontView())
         for cmd in WS_COMMANDS:
             websocket_api.async_register_command(hass, cmd)
         hass.data[f"{DOMAIN}_static"] = True
