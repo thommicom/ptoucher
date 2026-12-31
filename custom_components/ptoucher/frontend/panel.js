@@ -255,6 +255,7 @@ class PtouchLabelPanel extends HTMLElement {
       this._search = await this._hass.callWS({ type: "ptoucher/search", query: this._query, scope });
       this._smsg = `${this._search.length} Treffer.`;
     } catch (e) {
+      this._search = [];   // sonst stehen die Treffer der vorigen Suche unter der Fehlermeldung
       this._smsg = "Suche fehlgeschlagen: " + (e.message || e);
     }
     this._render();

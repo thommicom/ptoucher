@@ -222,8 +222,9 @@ class LabelManager:
         d = dev
         while d is not None and d.id not in seen:
             seen.add(d.id)
-            for _dom, ident in d.identifiers:
-                low = str(ident).lower()
+            # manche Integrationen liefern Kennungen mit mehr (oder weniger) als zwei Teilen
+            for ident in d.identifiers:
+                low = str(ident[1]).lower() if len(ident) > 1 else ""
                 for pre, name in self.APP_PREFIXES.items():
                     if low.startswith(pre):
                         return name
@@ -1293,7 +1294,7 @@ class LabelManager:
                 parts += [dev.manufacturer or "", dev.model or ""]
             if "entity" in scope:
                 parts += ents.get(dev.id, [])
-            # nur auf Wunsch (Häkchen ist standardmäßig aus): Integration und App
+            # Integration und App (in der Oberfläche standardmäßig angehakt)
             if "integration" in scope:
                 parts += [self._integration(dev), self._app(dev)]
             hay = " ".join(parts).lower()
