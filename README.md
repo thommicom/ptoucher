@@ -38,7 +38,7 @@ No typing. No sticky notes. No guessing.
 | 🧵 **Strips instead of waste** | Select several devices and they come out as one strip in a single pass (with half cuts where the printer supports them) – less tape, no fiddling. |
 | ✂️ **Custom & cable labels** | Free text with QR code (Wi-Fi, URLs …) and cable labels as flag or wrap. |
 | 🖨️ **Several printers** | Bluetooth, USB on the server, **USB right in your browser** (WebUSB) – mix as you like. |
-| 🔎 **Find anything** | Live search over devices, entities, areas, manufacturers and models. |
+| 🔎 **Find anything** | Live search over devices, entities, areas, manufacturers, models, integrations and apps. |
 | 🧹 **Tidies up by itself** | Lists clean themselves; devices without entities don't bother you. |
 | 🖼️ **Images & icons** | Upload your own image or pick a bundled icon; place image and QR code left, right, above, below or on both sides. Inverted printing too. With a maximum label length, the text shrinks first and the image second, both keeping their aspect ratio – the QR code always stays complete and readable. |
 | 🤖 **Automations & MQTT** | `ptoucher.print_text` and friends – e.g. a freezer button that prints today's date. Other programs can print via MQTT. |

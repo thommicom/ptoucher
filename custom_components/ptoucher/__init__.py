@@ -1293,6 +1293,9 @@ class LabelManager:
                 parts += [dev.manufacturer or "", dev.model or ""]
             if "entity" in scope:
                 parts += ents.get(dev.id, [])
+            # nur auf Wunsch (Häkchen ist standardmäßig aus): Integration und App
+            if "integration" in scope:
+                parts += [self._integration(dev), self._app(dev)]
             hay = " ".join(parts).lower()
             if q in hay:
                 out.append(self._row(dev, self.devices.get(dev.id)))
@@ -1400,7 +1403,7 @@ def ws_data(hass, connection, msg):
 
 
 @websocket_api.websocket_command({vol.Required("type"): "ptoucher/search", vol.Required("query"): str,
-                                  vol.Optional("scope"): [vol.In(["device", "entity", "area", "maker"])]})
+                                  vol.Optional("scope"): [vol.In(["device", "entity", "area", "maker", "integration"])]})
 @websocket_api.require_admin
 @callback
 def ws_search(hass, connection, msg):
