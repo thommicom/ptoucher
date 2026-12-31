@@ -228,7 +228,7 @@ class LabelManager:
                 for pre, name in self.APP_PREFIXES.items():
                     if low.startswith(pre):
                         return name
-            for txt in (d.model or "", d.name or "", d.manufacturer or ""):
+            for txt in (str(d.model or ""), str(d.name or ""), str(d.manufacturer or "")):
                 for pre, name in self.APP_PREFIXES.items():
                     if pre in txt.lower().replace(" ", "").replace("-", ""):
                         return name
@@ -1232,13 +1232,13 @@ class LabelManager:
             area_name = a.name if a else ""
         return {
             "device_id": dev.id,
-            "name": dev.name or "",
-            "name_by_user": dev.name_by_user or "",
-            "default_name": not dev.name_by_user and bool(DEFAULT_NAME_RE.match(dev.name or "")),
+            "name": str(dev.name or ""),
+            "name_by_user": str(dev.name_by_user or ""),
+            "default_name": not dev.name_by_user and bool(DEFAULT_NAME_RE.match(str(dev.name or ""))),
             "area_id": dev.area_id or "",
             "area_name": area_name,
-            "manufacturer": dev.manufacturer or "",
-            "model": dev.model or "",
+            "manufacturer": str(dev.manufacturer or ""),
+            "model": str(dev.model or ""),
             "integration": self._integration(dev),
             "app": self._app(dev),
             "entity_id": self.entity_id_of(dev.id),
@@ -1297,7 +1297,7 @@ class LabelManager:
             # Integration und App (in der Oberfläche standardmäßig angehakt)
             if "integration" in scope:
                 parts += [self._integration(dev), self._app(dev)]
-            hay = " ".join(parts).lower()
+            hay = " ".join(str(x) for x in parts if x).lower()   # Namen sind nicht immer Text
             if q in hay:
                 out.append(self._row(dev, self.devices.get(dev.id)))
             if len(out) >= 300:
