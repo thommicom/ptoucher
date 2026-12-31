@@ -1280,7 +1280,9 @@ class LabelManager:
                 ents.setdefault(e.device_id, []).extend([e.entity_id, e.name or "", e.original_name or ""])
         out = []
         for dev in _all_devices(dr.async_get(self.hass)):
-            if not self._relevant(dev):
+            # Anders als bei „Neue Geräte“ zählen hier auch die eigenen Geräte (Drucker):
+            # wer gezielt sucht, will auch für sie ein Label drucken können.
+            if dev.entry_type == dr.DeviceEntryType.SERVICE:
                 continue
             parts = []
             if "device" in scope:
